@@ -293,7 +293,9 @@
         if (!stacked) it.segs[0].classList.toggle('is-met', metNow);
         const text = mv ? show(f, tot * unit) : it.v == null ? '' : show(f, it.v);
         if (it.exT !== text) { it.exT = text; it.ex.textContent = text; }
-        const a = labA(it), sc = labS(it), ex = cx, ey = yv - 5;
+        // 합계는 막대 끝 위에 적습니다. 목표에 못 닿은 막대의 끝이 목표선 바로 밑이라 글자가 선에 걸리면, 선 위로 올려 적습니다.
+        // 그대로 두면 목표선이 합계 숫자를 가로질러 지운 숫자처럼 보이기 때문입니다(글자 높이 14px에 위아래 3px).
+        const a = labA(it), sc = labS(it), ex = cx, ey0 = yv - 5, ey = ey0 - 14 < ygC + 3 && ey0 + 3 > ygC - 3 ? ygC - 5 : ey0;
         it.ex.setAttribute('x', fx(ex));
         it.ex.setAttribute('y', fx(ey));
         it.ex.setAttribute('transform', sc === 1 ? '' : `translate(${fx(ex)} ${fx(ey - 5)}) scale(${sc.toFixed(3)}) translate(${fx(-ex)} ${fx(-(ey - 5))})`);

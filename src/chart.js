@@ -2,7 +2,9 @@
      키보드는 그래프에 포커스한 뒤 화살표로 옮깁니다(가로 그래프는 좌우, 목록은 위아래). */
   let tip, tipDark = false;
   // value는 글자나 요소입니다. side가 참이면 점 위가 아니라 세로선 옆, 그래프 윗선에 맞춰 둡니다(선 · 막대 차트).
-  function showTip(x, y, label, value, side) {
+  // avoid는 덮으면 안 되는 레이블들의 화면 자리({ left, right, top, bottom, weight } 목록)입니다. 주면 짚은 자리의 옆 · 위 · 아래 자리 가운데
+  // 레이블을 덮는 넓이가 가장 작은 곳에 둡니다. weight(기본 1)로 짚은 항목의 레이블을 흐려진 레이블보다 무겁게 셉니다.
+  function showTip(x, y, label, value, side, avoid) {
     if (!tip) {
       tip = el('div', 'vzb-tip');
       tip.setAttribute('aria-hidden', 'true');
@@ -12,6 +14,23 @@
     tip.replaceChildren(el('span', 'vzb-tip-label', label), typeof value === 'string' ? el('span', 'vzb-tip-value', value) : value);
     tip.classList.add('is-on');
     const w = tip.offsetWidth, h = tip.offsetHeight, W = window.innerWidth, H = window.innerHeight;
+    if (avoid && avoid.length) {
+      const cl = (v, lo, hi) => Math.min(Math.max(lo, v), hi);
+      const at = (l, t) => ({ l: cl(l, 8, W - w - 8), t: cl(t, 8, H - h - 8) });
+      // 덮는 넓이(틈 4px 포함)가 가장 작은 자리를 고르고, 같으면 앞의 자리를 씁니다.
+      const cover = (c) => avoid.reduce((a, r) => a + (r.weight ?? 1) * Math.max(0, Math.min(c.l + w + 4, r.right) - Math.max(c.l - 4, r.left)) * Math.max(0, Math.min(c.t + h + 4, r.bottom) - Math.max(c.t - 4, r.top)), 0);
+      // 자리는 가까운 것부터: 옆(먼저 쓸 쪽 → 반대쪽)에서 높이를 24px씩 위아래로 옮겨 보고, 짚은 자리의 위 · 아래도 봅니다.
+      const sides = side === 'left' ? [x - w - 14, x + 14] : [x + 14, x - w - 14];
+      const list = [];
+      for (let k = 0; k <= 6; k++) [k, -k].forEach((j, n) => { if (!n || k) sides.forEach((l) => list.push(at(l, y - h / 2 + j * 24))); });
+      list.push(at(x - w / 2, y - h - 12), at(x - w / 2, y + 16));
+      list.sort((a, b) => Math.hypot(a.l + w / 2 - x, a.t + h / 2 - y) - Math.hypot(b.l + w / 2 - x, b.t + h / 2 - y));
+      let best = list[0], bc = Infinity;
+      list.forEach((c) => { const v = cover(c); if (v < bc - 0.5) { bc = v; best = c; } });
+      tip.style.left = `${best.l}px`;
+      tip.style.top = `${best.t}px`;
+      return;
+    }
     if (side) {
       // side가 'left'이면 짚은 자리의 왼쪽을 먼저, 그 밖에는 오른쪽을 먼저 씁니다. 자리가 모자라면 반대쪽으로 넘기고, 높이는 짚은 자리에 가운데를 맞춥니다.
       // 짚은 표시의 위(머리의 대표 수치나 레이블)를 덮지 않아야 하는 차트가 씁니다.
@@ -105,7 +124,7 @@
       idx = i;
       const p = point(i);
       tipDark = !!plot.closest('.vzb-dark');
-      showTip(p.x, p.y, p.label, p.value, p.side);
+      showTip(p.x, p.y, p.label, p.value, p.side, p.avoid && p.avoid());
       live.textContent = p.text || `${p.label} ${p.value}`;
     };
     const end = () => {

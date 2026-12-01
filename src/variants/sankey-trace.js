@@ -413,6 +413,12 @@
     // 짚는 자리: 노드와 띠. 마우스는 요소 위에서 짚고, 키보드는 위아래로 차례로, 좌우로 흐름을 따라 옮깁니다.
     // 툴팁은 짚은 곳의 값을 되풀이하지 않습니다. 노드는 들어온 띠와 나간 띠를 값 · 상대 노드 · 몫으로, 띠는 값과 두 노드에서 차지하는 몫으로 적습니다.
     // 이름표는 늘 남기므로 툴팁은 노드의 값을 적지 않고, 이름표가 없는 띠의 값만 적습니다. 툴팁은 이름표가 있는 쪽의 반대쪽에 둡니다.
+    // 띠의 툴팁은 열 사이에 뜨므로 노드의 이름표를 덮기 쉽습니다. 툴팁은 남겨 둔 이름표를 덮지 않는 자리를 고릅니다.
+    // 짚은 경로의 이름표(is-lit)는 꼭 피하고, 흐려진 이름표는 가볍게 셉니다.
+    const labRects = () => nodes.filter((n) => n.tx.textContent && n.tx.getAttribute('opacity') !== '0').map((n) => {
+      const r = n.tx.getBoundingClientRect();
+      return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, weight: n.lg.classList.contains('is-lit') ? 1 : 0.15 };
+    });
     const ctl = interact(plot,
       () => stops.length,
       (cx, cy) => {
@@ -429,13 +435,13 @@
           o.outs.slice().sort((a, b) => a.t.y - b.t.y).forEach((l) => rows.push({ tone: 'f1', box: true, value: show(f, l.v), name: `→ ${l.t.name} · ${pct1(l.v / out(o))}` }));
           const tb = tipBody({ rows, note: tx(d, o.ins.length && o.outs.length ? '유입 · 유출의 몫' : o.ins.length ? '유입의 몫' : '유출의 몫') }, o.name);
           const first = o.col === 0, x = gx(o.col) + (first ? NW : 0);
-          return { x: r.left + x * k2, y: r.top + (nY(o) + nH(o) / 2) * k2, side: first ? 'right' : 'left', label: o.name, value: tb.node, text: tb.text };
+          return { x: r.left + x * k2, y: r.top + (nY(o) + nH(o) / 2) * k2, side: first ? 'right' : 'left', label: o.name, value: tb.node, text: tb.text, avoid: labRects };
         }
         const rows = [{ tone: 'f1', box: true, value: pct1(o.v / out(o.s)), name: tx(d, '%s 유출 중', o.s.name) }];
         if (o.t.ins.length > 1) rows.push({ tone: 'f1', box: true, value: pct1(o.v / inn(o.t)), name: tx(d, '%s 유입 중', o.t.name) });
         const tb = tipBody({ value: show(f, o.v), big: true, rows }, `${o.s.name} → ${o.t.name}`);
         const mx = (gx(o.s.col) + NW + gx(o.t.col)) / 2;
-        return { x: r.left + mx * k2, y: r.top + ((lSY(o) + lTY(o)) / 2 + lW(o) / 2) * k2, side: mx < W / 2 ? 'right' : 'left', label: `${o.s.name} → ${o.t.name}`, value: tb.node, text: tb.text };
+        return { x: r.left + mx * k2, y: r.top + ((lSY(o) + lTY(o)) / 2 + lW(o) / 2) * k2, side: mx < W / 2 ? 'right' : 'left', label: `${o.s.name} → ${o.t.name}`, value: tb.node, text: tb.text, avoid: labRects };
       },
       unlight, true);
     plot.addEventListener('keydown', (e) => {

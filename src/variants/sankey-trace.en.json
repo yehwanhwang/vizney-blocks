@@ -1,0 +1,21 @@
+{
+  "title": "Order Fulfillment",
+  "subtitle": "Orders from placement to delivery outcome, October 2026",
+  "lang": "en",
+  "format": "count",
+  "links": [
+    { "source": "Placed", "target": "Paid", "value": 2800 },
+    { "source": "Placed", "target": "Payment failed", "value": 200 },
+    { "source": "Paid", "target": "Own warehouse", "value": 1750 },
+    { "source": "Paid", "target": "Partner 3PL", "value": 780 },
+    { "source": "Paid", "target": "Backordered", "value": 270 },
+    { "source": "Own warehouse", "target": "Delivered", "value": 1580 },
+    { "source": "Own warehouse", "target": "Returned", "value": 105 },
+    { "source": "Own warehouse", "target": "Cancelled", "value": 65 },
+    { "source": "Partner 3PL", "target": "Delivered", "value": 690 },
+    { "source": "Partner 3PL", "target": "Returned", "value": 55 },
+    { "source": "Partner 3PL", "target": "Cancelled", "value": 35 },
+    { "source": "Backordered", "target": "Delivered", "value": 110 },
+    { "source": "Backordered", "target": "Cancelled", "value": 160 }
+  ]
+}

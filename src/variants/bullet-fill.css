@@ -1,0 +1,28 @@
+/* Bullet Fill: 높이 2단위. 줄마다 이름과 달성률(14px 굵게)이 위에, 막대(굵기 12~22px, 항목이 하나면 16~32px)가 가운데에, 실적(14px 굵게)과 목표(12px)가 아래에 놓입니다.
+   막대 칸(옅은 면)은 줄 폭 전체이고, 실적 막대는 목표를 이루면 첫째 색(--vzb-primary), 못 미치면 회색(--vzb-base)입니다. 목표 눈금은 글자색 2px 선이고
+   카드 바탕색 선 위에 겹쳐 그려 막대 위에서도 또렷이 갈립니다. 항목이 하나면 달성률을 34px 대표 수치로 크게 적습니다. 튀는 크기와 색은 스크립트가 그립니다. */
+.vzb-card[data-vzb="bullet-fill"] { min-height: max(var(--vzb-unit) * 2, 100%); }   /* 2단위가 바닥이고, 놓인 자리가 더 높으면 그 높이를 채웁니다 */
+.vzb-bf.vzb-foot { padding-top: 12px; }
+.vzb-bf-svg { display: block; overflow: visible; font-family: var(--vzb-font); }
+.vzb-bf-name { font-size: 14px; fill: var(--vzb-ink-2); }
+.vzb-bf-att { font-size: 14px; font-weight: 700; fill: var(--vzb-ink-2); font-variant-numeric: tabular-nums; }
+.vzb-bf-att.is-met { fill: var(--vzb-ink); }
+.vzb-bf.vzb-foot[data-big] .vzb-bf-att { font-size: 34px; }
+.vzb-bf-track { fill: var(--vzb-track); }
+.vzb-bf-fill { fill: var(--vzb-base); transition: fill var(--vzb-fade); }
+.vzb-bf-fill.is-met { fill: var(--vzb-primary); }
+.vzb-bf-halo { stroke: var(--vzb-card); stroke-width: 6; }
+.vzb-bf-tick { stroke: var(--vzb-ink); stroke-width: 2; }
+.vzb-bf-act { font-size: 14px; font-weight: 700; fill: var(--vzb-ink); font-variant-numeric: tabular-nums; }
+.vzb-bf-goal { font-size: 12px; fill: var(--vzb-muted); font-variant-numeric: tabular-nums; }
+.vzb-bf-row { transition: opacity var(--vzb-fade); }
+.vzb-bf-svg.is-hover .vzb-bf-row:not(.is-on) { opacity: 0.3; }
+.vzb-bf-ctl { display: flex; align-items: center; gap: 10px; min-height: 28px; margin-top: 8px; }
+.vzb-card[data-vzb="bullet-fill"] .vzb-hd { position: relative; padding-right: 40px; }   /* 오른쪽 위 다시 보기 단추 자리 */
+.vzb-bf-btn { position: absolute; top: -4px; right: 0; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--vzb-radius-control, 50%); background: var(--vzb-track); color: var(--vzb-ink); cursor: pointer; }
+.vzb-bf-btn:hover { background: var(--vzb-other); }
+.vzb-bf-btn:focus-visible { outline: 2px solid var(--vzb-focus, var(--vzb-primary)); outline-offset: 2px; }
+.vzb-bf-ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.vzb-bf-sum { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; color: var(--vzb-ink); font-variant-numeric: tabular-nums; }
+.vzb-bf-none { margin: auto 0; color: var(--vzb-muted); text-align: center; }
+.vzb-bf-key { display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: min(var(--vzb-radius-mark, 2px), 2px); background: var(--vzb-primary); }

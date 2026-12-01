@@ -1,0 +1,14 @@
+{
+  "title": "Orders by Channel",
+  "subtitle": "Mar – Oct 2026, against a monthly goal of 1,200",
+  "lang": "en",
+  "format": "count",
+  "goal": 1200,
+  "goalLabel": "Goal",
+  "labels": ["Mar '26", "Apr '26", "May '26", "Jun '26", "Jul '26", "Aug '26", "Sep '26", "Oct '26"],
+  "series": [
+    { "name": "App", "values": [410, 430, 465, 520, 590, 660, 735, 812] },
+    { "name": "Web", "values": [380, 372, 366, 352, 345, 338, 330, 322] },
+    { "name": "Marketplace", "values": [250, 244, 236, 232, 228, 224, 218, 214] }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "title": "주문 처리 경로",
+  "subtitle": "주문 접수에서 배송 결과까지, 2026년 10월",
+  "format": "count",
+  "unit": "건",
+  "links": [
+    { "source": "신규 주문", "target": "결제 완료", "value": 2800 },
+    { "source": "신규 주문", "target": "결제 실패", "value": 200 },
+    { "source": "결제 완료", "target": "자사 창고", "value": 1750 },
+    { "source": "결제 완료", "target": "제휴 물류", "value": 780 },
+    { "source": "결제 완료", "target": "재고 부족", "value": 270 },
+    { "source": "자사 창고", "target": "배송 완료", "value": 1580 },
+    { "source": "자사 창고", "target": "반품", "value": 105 },
+    { "source": "자사 창고", "target": "취소", "value": 65 },
+    { "source": "제휴 물류", "target": "배송 완료", "value": 690 },
+    { "source": "제휴 물류", "target": "반품", "value": 55 },
+    { "source": "제휴 물류", "target": "취소", "value": 35 },
+    { "source": "재고 부족", "target": "배송 완료", "value": 110 },
+    { "source": "재고 부족", "target": "취소", "value": 160 }
+  ]
+}

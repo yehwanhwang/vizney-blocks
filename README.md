@@ -27,11 +27,12 @@ Copy-paste HTML cards: charts you read through their motion, and the dashboard c
 
 ## 카드
 
-차트 카드의 이름은 차트 종류 뒤에 그 카드의 움직임을 붙여 짓고(Bar Overflow: 막대가 한도를 넘침, Waffle Flip: 와플 칸이 뒤집힘, Bump Race: 범프 차트의 순위 다툼, Waterfall Walk: 워터폴의 단계를 한 걸음씩 걸어감, Funnel Wave: 퍼널의 단계를 물결처럼 흘러내림, Butterfly Fold: 버터플라이의 두 날개를 접었다 펼침, Donut Tick: 도넛이 조각 하나씩 째깍 넘어감, Line Cross: 라인 차트의 두 선이 엇갈림, Heatmap Slice: 히트맵을 짚은 칸에서 가로세로로 잘라 봄), 컨트롤은 찾는 말 그대로 짓습니다. 카드 id는 카드 이름을 소문자와 하이픈으로 적은 것입니다(Bump Race → `bump-race`). 카드 코드는 `https://blocks.vizney.com/ko/cards/<id>.txt`(영어는 `/cards/<id>.txt`)에, 그 카드만 그린 페이지는 같은 자리의 `.html`에 있습니다.
+차트 카드의 이름은 차트 종류 뒤에 그 카드의 움직임을 붙여 짓고(Bar Overflow: 막대가 한도를 넘침, Waffle Flip: 와플 칸이 뒤집힘, Bump Race: 범프 차트의 순위 다툼, Waterfall Walk: 워터폴의 단계를 한 걸음씩 걸어감, Funnel Wave: 퍼널의 단계를 물결처럼 흘러내림, Butterfly Fold: 버터플라이의 두 날개를 접었다 펼침, Donut Tick: 도넛이 조각 하나씩 째깍 넘어감, Line Cross: 라인 차트의 두 선이 엇갈림, Heatmap Slice: 히트맵을 짚은 칸에서 가로세로로 잘라 봄, Bar Stack: 막대가 조각으로 쌓여 목표에 닿음, Sankey Trace: 생키의 흐름을 따라가 봄, Table Tint: 표의 칸이 목표와 견준 색으로 물듦, Bullet Fill: 불릿 차트의 막대가 목표 눈금을 향해 차오름, Area Trace: 면적 차트의 선이 그어지며 면이 채워지고 숫자가 따라 셈, Treemap Drill: 트리맵의 그룹을 눌러 그 안으로 들어감, Scatter Spotlight: 산점도의 점이 떠올라 추세선이 그어짐, Gauge Sweep: 게이지의 호가 차올라 목표 눈금에 닿음, Box Plot Spread: 박스 플롯의 상자와 수염이 중앙값에서 벌어짐), 컨트롤은 찾는 말 그대로 짓습니다. 카드 id는 카드 이름을 소문자와 하이픈으로 적은 것입니다(Bump Race → `bump-race`). 카드 코드는 `https://blocks.vizney.com/ko/cards/<id>.txt`(영어는 `/cards/<id>.txt`)에, 그 카드만 그린 페이지는 같은 자리의 `.html`에 있습니다.
 
 | 카드 | 종류 | 쓰는 때 |
 |---|---|---|
 | [Bar Overflow](https://blocks.vizney.com/ko/cards/bar-overflow.html) | 막대 차트 | 월 예산이나 월 처리량처럼 기간마다 같은 한도가 있는 값의 추이. 한도선을 넘긴 구간만 빨갛게 깜빡입니다 |
+| [Bar Stack](https://blocks.vizney.com/ko/cards/bar-stack.html) | 막대 차트 | 월 목표 대비 주문 수나 채널별 매출처럼 기간마다 같은 목표가 있고 넘을수록 좋은 값의 추이. 막대(여럿이면 계열별 조각)가 차오르고, 목표에 닿은 기간의 합계가 초록으로 튑니다 |
 | [Waffle Flip](https://blocks.vizney.com/ko/cards/waffle-flip.html) | 와플 차트 | 시장 점유율이나 매출 구성비처럼 한 항목의 비중이 두 기간 사이에 얼마나 늘거나 줄었는지. 바뀐 만큼의 칸이 한 칸씩 뒤집힙니다 |
 | [Bump Race](https://blocks.vizney.com/ko/cards/bump-race.html) | 범프 차트 | 상품 · 채널 · 지점의 순위가 기간마다 어떻게 오르내렸는지. 기간을 하나씩 넘기며 앞지르는 순간을 보여 줍니다 |
 | [Waterfall Walk](https://blocks.vizney.com/ko/cards/waterfall-walk.html) | 워터폴 차트 | 시작 값에서 끝 값까지 무엇이 얼마나 늘리고 줄였는지. 점이 다음 항목으로 걸어가며 막대를 하나씩 이어 붙이고, 끝 막대의 말풍선이 끝 값과 증감을 알립니다 |
@@ -40,6 +41,14 @@ Copy-paste HTML cards: charts you read through their motion, and the dashboard c
 | [Donut Tick](https://blocks.vizney.com/ko/cards/donut-tick.html) | 도넛 차트 | 채널별 매출이나 결제 수단별 주문처럼 한 시점의 구성비에서 항목 하나씩 짚어 볼 때. 짚은 조각이 조각 하나씩 째깍 넘어가며 12시에 서고, 가운데에 그 비중을 크게 적습니다 |
 | [Line Cross](https://blocks.vizney.com/ko/cards/line-cross.html) | 라인 차트 | 앱과 웹, 자사와 경쟁사처럼 두 항목의 추이를 견주면서 언제 앞뒤가 바뀌었고 지금 얼마나 벌어졌는지 전할 때. 두 선이 시간 순서로 그어지다가 엇갈리는 자리에서 고리가 튀어 오르고, 머리의 숫자와 배지가 선을 따라 셉니다. |
 | [Heatmap Slice](https://blocks.vizney.com/ko/cards/heatmap-slice.html) | 히트맵 | 요일 × 시간대별 주문처럼 두 갈래로 나눈 값에서 어디에 몰리는지 보고, 한 줄 안에서 크기를 견줄 때. 처음에는 열 · 행마다의 평균이 막대로 서고, 칸을 짚으면 그 행과 열이 막대로 서며 머리의 숫자가 그 칸의 값과 평균 대비를 적습니다. |
+| [Sankey Trace](https://blocks.vizney.com/ko/cards/sankey-trace.html) | 생키 다이어그램 | 주문이 접수에서 배송 결과까지, 방문자가 페이지를 거쳐 어디로 나가는지처럼 한 흐름이 단계마다 갈라지는 양을 전할 때. 띠가 왼쪽에서 오른쪽으로 그어지고, 노드나 띠를 짚으면 앞뒤 경로 전체가 켜집니다 |
+| [Table Tint](https://blocks.vizney.com/ko/cards/table-tint.html) | 표 | 팀별 서비스 지표 점수표처럼 값을 하나하나 읽되 목표에서 벗어난 칸부터 눈이 가야 할 때. 칸의 색이 위 행부터 한 줄씩 번져 나오고, 미달 칸만 한 번 자리를 잡습니다 |
+| [Bullet Fill](https://blocks.vizney.com/ko/cards/bullet-fill.html) | 불릿 차트 | 분기 KPI처럼 단위가 다른 지표 몇 개를 목표와 견줄 때. 목표 눈금 하나와 차오르는 막대로 달성 여부와 모자란 양을 봅니다 |
+| [Area Trace](https://blocks.vizney.com/ko/cards/area-trace.html) | 면적 차트 | 월별 주문 수나 재고, 월간 활성 사용자처럼 KPI 타일에서 지금 값과 지난 13개월의 흐름을 함께 전할 때. 선이 그어지며 그 아래 면이 채워지고, 머리의 숫자와 배지가 선 끝을 따라 셉니다. 그래프를 짚으면 숫자가 그 기간의 값으로 바뀝니다. |
+| [Treemap Drill](https://blocks.vizney.com/ko/cards/treemap-drill.html) | 트리맵 | 카테고리별 매출이나 상품 · 채널별 매출처럼 항목이 10~30개로 많은 전체를 면적으로 보고, 그룹을 눌러 그 안의 세부 항목을 크게 볼 때. 칸이 자라며 차오르고, 그룹을 누르면 그 안으로 들어갑니다 |
+| [Scatter Spotlight](https://blocks.vizney.com/ko/cards/scatter-spotlight.html) | 산점도 | 매장 · 상품별 주문 금액과 배달 시간처럼 항목 25~60개의 두 값 관계와 추세에서 벗어난 항목을 볼 때. 점이 차례로 떠오른 뒤 추세선이 그어지고, 짚은 점에서 두 축으로 안내선이 뻗습니다 |
+| [Gauge Sweep](https://blocks.vizney.com/ko/cards/gauge-sweep.html) | 게이지 차트 | 월 매출처럼 지표 하나가 목표에 얼마나 다가왔는지 볼 때. 호가 차오르며 목표 눈금에 닿고, 가운데 숫자가 호와 함께 셉니다 |
+| [Box Plot Spread](https://blocks.vizney.com/ko/cards/box-plot-spread.html) | 박스 플롯 | 카테고리별 주문 금액이나 매장별 배송 일수처럼 그룹마다 값이 어디에 몰리고 얼마나 흩어졌는지를 견줄 때. 중앙값 선이 먼저 그어지고 상자 · 수염 · 이상치 점이 차례로 나타납니다 |
 | [Date Picker](https://blocks.vizney.com/ko/cards/date-picker.html) | 컨트롤 | 주문일이나 기준일처럼 날짜로 화면을 거를 때. 날짜 둘을 고르는 동안 기간과 일수가 따라오고, 고르면 띠가 시작일에서 끝일까지 그어집니다. 날짜를 직접 치거나 연월 제목을 눌러 먼 달 · 해로 바로 갈 수 있습니다 |
 | [Range Slider](https://blocks.vizney.com/ko/cards/range-slider.html) | 컨트롤 | 주문 금액이나 수량처럼 이어지는 값으로 화면을 거를 때. 끄는 동안 범위에 드는 분포가 레일 위에 뜨고, 값을 눌러 금액을 직접 칠 수 있습니다 |
 | [Filter Chips](https://blocks.vizney.com/ko/cards/filter-chips.html) | 컨트롤 | 채널이나 지역처럼 몇 개 안 되는 이름으로 화면을 거를 때. 전체 칩이 지금 몇 개를 골랐는지 보여 줍니다 |
@@ -49,14 +58,14 @@ Copy-paste HTML cards: charts you read through their motion, and the dashboard c
 
 카드마다의 규칙과 필드는 [llms.txt](https://blocks.vizney.com/ko/llms.txt)의 그 카드 줄에 있습니다.
 
-v0.56에서 이전 방향의 카드와 차트 페이지를 모두 지웠습니다. 지금 있는 열다섯 장이 전부이고, 카드는 하나씩 다시 더해 갑니다. 갤러리를 다시 채우는 동안에는 카드 이름이 바뀌면 id와 주소도 함께 바뀌고, 예전 주소는 남기지 않습니다(없는 주소는 첫 화면으로 안내하는 404 화면이 받습니다). 지운 내용은 [releases/v0.56.md](releases/v0.56.md)에 있습니다.
+v0.56에서 이전 방향의 카드와 차트 페이지를 모두 지웠습니다. 지금 있는 스물네 장이 전부이고, 카드는 하나씩 다시 더해 갑니다. 갤러리를 다시 채우는 동안에는 카드 이름이 바뀌면 id와 주소도 함께 바뀌고, 예전 주소는 남기지 않습니다(없는 주소는 첫 화면으로 안내하는 404 화면이 받습니다). 지운 내용은 [releases/v0.56.md](releases/v0.56.md)에 있습니다.
 
 ## 컨트롤과 차트 잇기
 
 컨트롤과 차트는 서로를 모릅니다. 페이지의 짧은 스크립트가 컨트롤의 이벤트를 받아 차트 카드의 JSON을 바꿔 적습니다.
 
 - 컨트롤은 값이 바뀌면 카드에서 `vzb-change` 이벤트(`detail: { name, value }`)를 보내고, 지금 값을 `data-vzb-value`에 적습니다. 처음 그릴 때는 이벤트를 보내지 않습니다.
-- 차트 카드는 안의 JSON 글자가 바뀌면 그 카드만 다시 그립니다. 처음부터 재생하지 않고, 보는 사람이 고른 기간과 항목은 그대로 둡니다. Bar Overflow · Waterfall Walk의 막대와 Funnel Wave의 물은 화면에 있던 자리에서 새 자리로 옮겨 가고, Waffle Flip은 달라진 칸만 뒤집히고, Bump Race는 선이 새 순위 자리로, Butterfly Fold는 막대가 새 길이와 줄로, Donut Tick은 조각이 새 크기로, Line Cross는 선이 새 높이로, Heatmap Slice는 막대가 새 길이로 옮겨 갑니다.
+- 차트 카드는 안의 JSON 글자가 바뀌면 그 카드만 다시 그립니다. 처음부터 재생하지 않고, 보는 사람이 고른 기간과 항목은 그대로 둡니다. Bar Overflow · Bar Stack · Waterfall Walk의 막대와 Funnel Wave의 물은 화면에 있던 자리에서 새 자리로 옮겨 가고, Waffle Flip은 달라진 칸만 뒤집히고, Bump Race는 선이 새 순위 자리로, Butterfly Fold는 막대가 새 길이와 줄로, Donut Tick은 조각이 새 크기로, Line Cross는 선이 새 높이로, Heatmap Slice는 막대가 새 길이로, Sankey Trace는 노드와 띠가 새 자리와 폭으로, Table Tint는 칸의 숫자가 새 값으로, Bullet Fill은 막대와 목표 눈금이 새 자리로, Area Trace는 선이 새 높이로, Treemap Drill은 칸이 새 자리와 크기로, Scatter Spotlight는 점과 추세선이 새 자리로, Gauge Sweep는 호와 목표 눈금이 새 값으로, Box Plot Spread는 상자와 수염이 새 값으로 옮겨 갑니다.
 - Download Button은 `target`에 적은 종류(`data-vzb`)의 카드 가운데 페이지에서 처음 만나는 카드의 지금 JSON을 받습니다. 받기 전에 `vzb-download` 이벤트를 보내고, 페이지가 `preventDefault()`를 부르면 파일을 만들지 않습니다.
 
 ```html

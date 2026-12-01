@@ -1,0 +1,10 @@
+{
+  "title": "Monthly Orders",
+  "subtitle": "Monthly total, Nov 2025 – Nov 2026",
+  "lang": "en",
+  "format": "count",
+  "unit": "orders",
+  "compare": "last month",
+  "labels": ["Nov '25", "Dec '25", "Jan '26", "Feb '26", "Mar '26", "Apr '26", "May '26", "Jun '26", "Jul '26", "Aug '26", "Sep '26", "Oct '26", "Nov '26"],
+  "values": [14200, 16900, 13100, 12800, 13600, 14400, 15200, 14900, 16100, 17300, 18600, 20400, 22150]
+}

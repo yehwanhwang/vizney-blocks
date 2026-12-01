@@ -1,0 +1,31 @@
+/* Scatter Spotlight: 높이 2단위. 머리(제목 · 부제, 큰 숫자 r와 설명) 아래 남은 높이를 그래프가 채웁니다.
+   점은 모두 회색(--vzb-muted)이고 카드 바탕색 2px 테두리로 겹친 점과 떼어 냅니다. 짚은 점만 첫째 데이터 색이고, 나머지는 흐려집니다(Fade).
+   추세선은 글자색 1.5px 점선이고 이름(12px)을 끝에 적습니다. 안내선은 글자색 얇은 점선, 축에 닿은 값은 글자색 알약(12px 굵게)입니다. 데이터 색과 겨루지 않게 하기 위해서입니다.
+   눈금 값 · 축 이름은 12px, 짚은 점의 이름은 14px 굵게(카드 바탕색 테두리로 선 위에서도 읽힙니다)입니다. 움직임은 스크립트가 그립니다. */
+.vzb-card[data-vzb="scatter-spotlight"] { min-height: max(var(--vzb-unit) * 2, 100%); }   /* 2단위가 바닥이고, 놓인 자리가 더 높으면 그 높이를 채웁니다 */
+.vzb-card[data-vzb="scatter-spotlight"] .vzb-hd { position: relative; padding-right: 40px; }   /* 오른쪽 위 다시 보기 단추 자리 */
+.vzb-sc-btn { position: absolute; top: -4px; right: 0; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--vzb-radius-control, 50%); background: var(--vzb-track); color: var(--vzb-ink); cursor: pointer; }
+.vzb-sc-btn:hover { background: var(--vzb-other); }
+.vzb-sc-btn:focus-visible { outline: 2px solid var(--vzb-focus, var(--vzb-primary)); outline-offset: 2px; }
+.vzb-sc-ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.vzb-sc-num { font-variant-numeric: tabular-nums; }
+.vzb-sc.vzb-foot { padding-top: 12px; }
+.vzb-sc-plot { cursor: default; }
+.vzb-sc-svg { display: block; overflow: visible; font-family: var(--vzb-font); }
+.vzb-sc-grid { stroke: var(--vzb-grid); stroke-width: 1; }
+.vzb-sc-tick, .vzb-sc-axis, .vzb-sc-tlab { font-size: 12px; fill: var(--vzb-muted); font-variant-numeric: tabular-nums; }
+.vzb-sc-tlab { fill: var(--vzb-ink-2); paint-order: stroke; stroke: var(--vzb-card); stroke-width: 3px; stroke-linejoin: round; }
+.vzb-sc-tline { stroke: var(--vzb-ink); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.vzb-sc-trend { transition: opacity var(--vzb-fade); }
+.vzb-sc-svg.is-spot .vzb-sc-trend { opacity: 0.45; }
+.vzb-sc-pt { transition: opacity var(--vzb-fade); }
+.vzb-sc-pt.is-dim { opacity: 0.35; }
+.vzb-sc-dot { fill: var(--vzb-muted); stroke: var(--vzb-card); stroke-width: 2; transition: fill var(--vzb-fade); }
+.vzb-sc-pt.is-spot .vzb-sc-dot { fill: var(--vzb-primary); }
+.vzb-sc-gone { fill: var(--vzb-muted); }
+.vzb-sc-guide { stroke: var(--vzb-ink); stroke-width: 1; stroke-dasharray: 2 3; }
+.vzb-sc-pill { fill: var(--vzb-ink); }
+.vzb-sc-pillt { font-size: 12px; font-weight: 700; fill: var(--vzb-card); font-variant-numeric: tabular-nums; }
+.vzb-sc-ring { fill: none; stroke: var(--vzb-ink); stroke-width: 2; }
+.vzb-sc-slab { font-size: 14px; font-weight: 700; fill: var(--vzb-ink); paint-order: stroke; stroke: var(--vzb-card); stroke-width: 3px; stroke-linejoin: round; }
+.vzb-sc-none { margin: auto 0; color: var(--vzb-muted); text-align: center; }

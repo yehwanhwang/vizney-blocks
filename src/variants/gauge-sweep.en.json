@@ -1,0 +1,16 @@
+{
+  "title": "Monthly Revenue",
+  "subtitle": "Online store sales, November 2026",
+  "lang": "en",
+  "format": "usd",
+  "value": 842000,
+  "min": 0,
+  "max": 1000000,
+  "goal": 900000,
+  "zones": [
+    { "to": 600000, "tone": "bad" },
+    { "to": 900000, "tone": "near" },
+    { "to": 1000000, "tone": "good" }
+  ],
+  "compare": { "label": "last month", "value": 781000 }
+}

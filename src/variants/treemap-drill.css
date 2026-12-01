@@ -1,0 +1,39 @@
+/* Treemap Drill: 높이 2단위. 머리(제목 · 부제, 큰 숫자와 그 설명) 아래 남은 자리를 칸이 모두 씁니다. 칸은 면적이 값입니다.
+   짚은 그룹(들어간 그룹이 있으면 그 그룹)의 칸만 첫째 데이터 색이고(글자는 카드 바탕색), 나머지 그룹은 글자색을 38 · 31 · 25 · 20 · 16 · 12 · 9 · 7% 깐 회색 단계입니다(큰 그룹부터).
+   칸 사이는 카드 바탕색 2px, 그룹 사이는 카드 바탕색 4px 선입니다. 칸의 이름은 14px(자리가 없으면 12px), 값과 그룹 이름은 12px이고 그룹 이름은 굵게 적습니다.
+   칸에 마우스를 올리거나 포커스하면 나머지 칸이 옅어집니다. 칸이 움직이는 동안 글은 숨었다가 자리를 잡으면 나타납니다.
+   칸이 자라고 옮겨 가는 움직임은 스크립트가 그립니다. 다시 보기 · 돌아가기 단추는 머리의 오른쪽 위입니다(32px, 머리 안 조작부와 같은 크기). */
+.vzb-card[data-vzb="treemap-drill"] { min-height: max(var(--vzb-unit) * 2, 100%); }   /* 2단위가 바닥이고, 놓인 자리가 더 높으면 그 높이를 채웁니다 */
+.vzb-card[data-vzb="treemap-drill"] .vzb-hd { position: relative; padding-right: 76px; }   /* 오른쪽 위 단추 둘의 자리 */
+.vzb-tm-num { font-variant-numeric: tabular-nums; }
+.vzb-tm.vzb-foot { padding-top: 12px; }
+.vzb-tm-plot { min-height: 120px; touch-action: pan-y; }
+.vzb-tm-plot.is-over { cursor: pointer; }   /* 들어갈 수 있는 그룹 위에서만 손 모양입니다 */
+.vzb-tm-svg { display: block; overflow: visible; font-family: var(--vzb-font); }
+.vzb-tm-tile { fill: var(--vzb-ink); fill-opacity: 0.38; transition: fill var(--vzb-fade), fill-opacity var(--vzb-fade); }
+.vzb-tm-g1 { fill-opacity: 0.31; }
+.vzb-tm-g2 { fill-opacity: 0.25; }
+.vzb-tm-g3 { fill-opacity: 0.2; }
+.vzb-tm-g4 { fill-opacity: 0.16; }
+.vzb-tm-g5 { fill-opacity: 0.12; }
+.vzb-tm-g6 { fill-opacity: 0.09; }
+.vzb-tm-g7 { fill-opacity: 0.07; }
+.vzb-tm-leaf.is-hot .vzb-tm-tile { fill: var(--vzb-primary); fill-opacity: 1; }
+.vzb-tm-leaf, .vzb-tm-out, .vzb-tm-tile { transition: opacity var(--vzb-fade), fill var(--vzb-fade), fill-opacity var(--vzb-fade); }
+.vzb-tm-leaf.is-off, .vzb-tm-out.is-off, .vzb-tm-tile.is-off { opacity: 0; pointer-events: none; }   /* 들어간 그룹 밖의 칸은 흐려집니다 */
+.vzb-tm-svg.is-hover .vzb-tm-leaf:not(.is-on):not(.is-off) { opacity: 0.35; }
+.vzb-tm-out { fill: none; stroke: var(--vzb-card); stroke-width: 4; pointer-events: none; }   /* 그룹 사이: 카드 바탕색 4px(칸 사이 2px보다 굵게) */
+.vzb-tm-lab { fill: var(--vzb-ink); pointer-events: none; transition: opacity var(--vzb-fade); }
+.vzb-tm-leaf.is-hot .vzb-tm-lab { fill: var(--vzb-card); }   /* 색 칸의 글자: 밝은 바탕은 파랑 위 흰 글자, 어두운 바탕은 노랑 위 검정 글자 */
+.vzb-tm-leaf.is-moving .vzb-tm-lab { opacity: 0; }
+.vzb-tm-gn { font-size: 12px; font-weight: 700; }
+.vzb-tm-nm { font-size: 14px; font-weight: 400; }
+.vzb-tm-nm.is-sm { font-size: 12px; }
+.vzb-tm-vl { font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.vzb-tm-none { margin: auto 0; color: var(--vzb-muted); text-align: center; }
+.vzb-tm-btn { position: absolute; top: -4px; right: 0; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--vzb-radius-control, 50%); background: var(--vzb-track); color: var(--vzb-ink); cursor: pointer; }
+.vzb-tm-btn[hidden] { display: none; }
+.vzb-tm-back { right: 40px; }
+.vzb-tm-btn:hover { background: var(--vzb-other); }
+.vzb-tm-btn:focus-visible { outline: 2px solid var(--vzb-focus, var(--vzb-primary)); outline-offset: 2px; }
+.vzb-tm-ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }

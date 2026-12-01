@@ -1,0 +1,27 @@
+/* Area Trace: 높이 1.5단위. 머리(제목 · 부제, 큰 숫자와 배지) 아래 남은 높이를 그래프가 채웁니다(놓인 자리가 더 높으면 그만큼 늘어납니다).
+   선은 2px 곧은 선이고 첫째 데이터 색입니다. 그 아래 면은 같은 색을 옅게 깔고, 어두운 바탕에서는 노랑이 탁해지지 않게 글자색(흰색)을 옅게 깝니다.
+   선 끝 점(지름 10px)과 짚은 기간의 점(8px)은 카드 바탕색 2px 테두리로 선과 떼어 냅니다. 가로 눈금선은 옅은 선이고 눈금 값(12px)은 왼쪽에 적습니다.
+   0의 선이 면의 바닥입니다. 기간 이름(12px)은 아래에 적고, 머리의 숫자가 가리키는 기간은 굵게 적습니다.
+   최고 · 최저의 표시(고리 지름 8px)와 값(12px 굵게)은 글자색입니다. 데이터 색과 겨루지 않게 하기 위해서입니다.
+   선이 그어지는 움직임과 최고 · 최저 표시의 움직임은 스크립트가 그립니다. */
+.vzb-card[data-vzb="area-trace"] { min-height: max(var(--vzb-unit) * 1.5, 100%); }   /* 1.5단위가 바닥이고, 놓인 자리가 더 높으면 그 높이를 채웁니다 */
+.vzb-card[data-vzb="area-trace"] .vzb-hd { position: relative; padding-right: 40px; }   /* 오른쪽 위 다시 보기 단추 자리 */
+.vzb-ar-btn { position: absolute; top: -4px; right: 0; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--vzb-radius-control, 50%); background: var(--vzb-track); color: var(--vzb-ink); cursor: pointer; }
+.vzb-ar-btn:hover { background: var(--vzb-other); }
+.vzb-ar-btn:focus-visible { outline: 2px solid var(--vzb-focus, var(--vzb-primary)); outline-offset: 2px; }
+.vzb-ar-ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.vzb-ar-num { font-variant-numeric: tabular-nums; }   /* 선을 따라 세는 동안 숫자 폭이 흔들리지 않게 */
+.vzb-ar.vzb-foot { padding-top: 12px; }
+.vzb-ar-svg { display: block; overflow: visible; font-family: var(--vzb-font); }
+.vzb-ar-grid { stroke: var(--vzb-grid); stroke-width: 1; }
+.vzb-ar-tick { font-size: 12px; fill: var(--vzb-muted); font-variant-numeric: tabular-nums; }
+.vzb-ar-name { font-size: 12px; fill: var(--vzb-muted); }
+.vzb-ar-name.is-now { font-weight: 700; fill: var(--vzb-ink); }
+.vzb-ar-guide { stroke: var(--vzb-other); stroke-width: 1; }
+.vzb-ar-area { fill: color-mix(in srgb, var(--vzb-primary) 14%, transparent); stroke: none; }
+.vzb-dark .vzb-ar-area { fill: color-mix(in srgb, var(--vzb-ink) 12%, transparent); }
+.vzb-ar-line { fill: none; stroke: var(--vzb-primary); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vzb-ar-head, .vzb-ar-dot { fill: var(--vzb-primary); stroke: var(--vzb-card); stroke-width: 2; }
+.vzb-ar-ring { fill: var(--vzb-card); stroke: var(--vzb-ink); stroke-width: 2; }
+.vzb-ar-mlab { font-size: 12px; font-weight: 700; fill: var(--vzb-ink); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--vzb-card); stroke-width: 3px; stroke-linejoin: round; }   /* 선이나 눈금선 위에서도 읽히게 카드 바탕색 테두리를 두릅니다 */
+.vzb-ar-none { margin: auto 0; color: var(--vzb-muted); text-align: center; }

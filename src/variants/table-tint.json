@@ -1,0 +1,20 @@
+{
+  "title": "카테고리별 판매 성과",
+  "subtitle": "47주차, 지표별 목표 대비",
+  "tolerance": 0.1,
+  "rows": ["의류", "뷰티", "가전", "식품", "리빙", "스포츠"],
+  "columns": [
+    { "name": "전환율", "goal": 3, "better": "up", "format": "pct", "decimals": 1 },
+    { "name": "객단가", "goal": 50000, "better": "up", "format": "krw" },
+    { "name": "반품률", "goal": 8, "better": "down", "format": "pct", "decimals": 1 },
+    { "name": "품절률", "goal": 4, "better": "down", "format": "pct", "decimals": 1 }
+  ],
+  "values": [
+    [3.4, 58000, 12.4, 3.2],
+    [4.1, 31000, 5.2, 2.6],
+    [1.9, 98000, 4.8, 5.1],
+    [4.6, 27000, 2.1, 6.4],
+    [2.8, 68000, 7.4, 3.8],
+    [3.2, 52000, 8.6, 4.2]
+  ]
+}

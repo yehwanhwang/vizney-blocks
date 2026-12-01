@@ -1,0 +1,30 @@
+/* Box Plot Spread: 높이 2단위. 세로 상자 수염 그림. 상자(Q1–Q3)는 굵기 56px까지, 모서리는 --vzb-radius-mark이고 짚은 그룹만 첫째 색(--vzb-primary), 나머지는 회색(--vzb-base)입니다.
+   중앙값 선은 글자색 2px이고 카드 바탕색 선을 아래에 깔아 상자 위에서도 또렷이 갈립니다. 수염과 이상치 점은 상자와 같은 색입니다.
+   눈금 값은 왼쪽에 12px 옅게, 그룹 이름은 바닥선 아래 12px로 적습니다. 그룹을 짚으면 나머지는 옅어집니다.
+   그래프 아래 줄에는 다시 보기 단추와 카드가 계산한 한 줄(짚은 그룹의 사분위 범위와 범위)을 둡니다. */
+.vzb-card[data-vzb="box-plot-spread"] { min-height: max(var(--vzb-unit) * 2, 100%); }   /* 2단위가 바닥이고, 놓인 자리가 더 높으면 그 높이를 채웁니다 */
+.vzb-bp.vzb-foot { padding-top: 12px; }
+.vzb-bp-svg { display: block; overflow: visible; font-family: var(--vzb-font); }
+.vzb-bp-grid { stroke: var(--vzb-grid); stroke-width: 1; }
+.vzb-bp-base { stroke: var(--vzb-ink-2); stroke-width: 1; }
+.vzb-bp-tick { font-size: 12px; fill: var(--vzb-muted); font-variant-numeric: tabular-nums; }
+.vzb-bp-name { font-size: 12px; fill: var(--vzb-muted); }
+.vzb-bp-grp.is-focus .vzb-bp-name { font-weight: 700; fill: var(--vzb-ink); }
+.vzb-bp-box { fill: var(--vzb-base); transition: fill var(--vzb-fade); }
+.vzb-bp-wh { fill: none; stroke: var(--vzb-base); stroke-width: 1.5; transition: stroke var(--vzb-fade); }
+.vzb-bp-dot { fill: var(--vzb-base); transition: fill var(--vzb-fade); }
+.vzb-bp-grp.is-focus .vzb-bp-box, .vzb-bp-grp.is-focus .vzb-bp-dot { fill: var(--vzb-primary); }
+.vzb-bp-grp.is-focus .vzb-bp-wh { stroke: var(--vzb-primary); }
+.vzb-bp-mh { stroke: var(--vzb-card); stroke-width: 5; }
+.vzb-bp-ml { stroke: var(--vzb-ink); stroke-width: 2; }
+.vzb-bp-grp { transition: opacity var(--vzb-fade); }
+.vzb-bp-svg.is-hover .vzb-bp-grp:not(.is-on) { opacity: 0.3; }
+.vzb-bp-ctl { display: flex; align-items: center; gap: 10px; min-height: 28px; margin-top: 8px; }
+.vzb-card[data-vzb="box-plot-spread"] .vzb-hd { position: relative; padding-right: 40px; }   /* 오른쪽 위 다시 보기 단추 자리 */
+.vzb-bp-btn { position: absolute; top: -4px; right: 0; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--vzb-radius-control, 50%); background: var(--vzb-track); color: var(--vzb-ink); cursor: pointer; }
+.vzb-bp-btn:hover { background: var(--vzb-other); }
+.vzb-bp-btn:focus-visible { outline: 2px solid var(--vzb-focus, var(--vzb-primary)); outline-offset: 2px; }
+.vzb-bp-ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.vzb-bp-sum { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; color: var(--vzb-ink); font-variant-numeric: tabular-nums; }
+.vzb-bp-none { margin: auto 0; color: var(--vzb-muted); text-align: center; }
+.vzb-bp-key { display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: min(var(--vzb-radius-mark, 2px), 2px); background: var(--vzb-primary); }

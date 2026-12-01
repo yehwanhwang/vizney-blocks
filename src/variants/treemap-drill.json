@@ -1,0 +1,37 @@
+{
+  "title": "카테고리별 매출",
+  "subtitle": "결제 완료 주문 기준, 최근 30일",
+  "unit": "만원",
+  "focus": "의류",
+  "items": [
+    { "name": "의류", "children": [
+      { "name": "아우터", "value": 3120 },
+      { "name": "티셔츠", "value": 2050 },
+      { "name": "청바지", "value": 1480 },
+      { "name": "운동화", "value": 960 },
+      { "name": "모자", "value": 410 }
+    ] },
+    { "name": "뷰티", "children": [
+      { "name": "스킨케어", "value": 2680 },
+      { "name": "메이크업", "value": 1430 },
+      { "name": "헤어케어", "value": 1190 },
+      { "name": "향수", "value": 520 }
+    ] },
+    { "name": "가전", "children": [
+      { "name": "청소기", "value": 2140 },
+      { "name": "이어폰", "value": 980 },
+      { "name": "스마트워치", "value": 770 },
+      { "name": "보조배터리", "value": 610 }
+    ] },
+    { "name": "식품", "children": [
+      { "name": "간편식", "value": 1730 },
+      { "name": "건강식품", "value": 910 },
+      { "name": "커피 · 차", "value": 640 }
+    ] },
+    { "name": "리빙", "children": [
+      { "name": "침구", "value": 880 },
+      { "name": "수납용품", "value": 470 },
+      { "name": "주방용품", "value": 290 }
+    ] }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "title": "Sales Scorecard by Category",
+  "subtitle": "Week 47, against the goal of each metric",
+  "lang": "en",
+  "tolerance": 0.1,
+  "rows": ["Apparel", "Beauty", "Electronics", "Grocery", "Home", "Sports"],
+  "columns": [
+    { "name": "Conversion", "goal": 3, "better": "up", "format": "pct", "decimals": 1 },
+    { "name": "AOV", "goal": 45, "better": "up", "format": "usd" },
+    { "name": "Return rate", "goal": 8, "better": "down", "format": "pct", "decimals": 1 },
+    { "name": "Stock-outs", "goal": 4, "better": "down", "format": "pct", "decimals": 1 }
+  ],
+  "values": [
+    [3.4, 52, 12.4, 3.2],
+    [4.1, 28, 5.2, 2.6],
+    [1.9, 88, 4.8, 5.1],
+    [4.6, 24, 2.1, 6.4],
+    [2.8, 61, 7.4, 3.8],
+    [3.2, 47, 8.6, 4.2]
+  ]
+}

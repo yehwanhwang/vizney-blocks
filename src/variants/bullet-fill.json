@@ -1,0 +1,10 @@
+{
+  "title": "분기 판매 KPI 달성도",
+  "subtitle": "2026년 3분기, 목표 대비 실적",
+  "items": [
+    { "name": "주문 수", "actual": 18420, "goal": 20000, "unit": "건" },
+    { "name": "전환율", "actual": 3.4, "goal": 3.2, "format": "pct", "decimals": 1 },
+    { "name": "평균 배송 기간", "actual": 2.1, "goal": 2.5, "unit": "일", "better": "down" },
+    { "name": "재구매율", "actual": 31, "goal": 28, "format": "pct", "decimals": 0 }
+  ]
+}

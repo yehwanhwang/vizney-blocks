@@ -1,0 +1,11 @@
+{
+  "title": "Quarterly Sales KPIs vs Goal",
+  "subtitle": "Q3 2026, actual against goal",
+  "lang": "en",
+  "items": [
+    { "name": "Orders", "actual": 18420, "goal": 20000 },
+    { "name": "Conversion rate", "actual": 3.4, "goal": 3.2, "format": "pct", "decimals": 1 },
+    { "name": "Delivery time", "actual": 2.1, "goal": 2.5, "unit": "days", "better": "down" },
+    { "name": "Repeat purchase rate", "actual": 31, "goal": 28, "format": "pct", "decimals": 0 }
+  ]
+}

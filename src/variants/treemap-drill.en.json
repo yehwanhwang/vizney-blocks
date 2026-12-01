@@ -1,0 +1,38 @@
+{
+  "title": "Revenue by Category",
+  "subtitle": "Paid orders, last 30 days, in $K",
+  "lang": "en",
+  "unit": "K",
+  "focus": "Apparel",
+  "items": [
+    { "name": "Apparel", "children": [
+      { "name": "Outerwear", "value": 312 },
+      { "name": "T-shirts", "value": 205 },
+      { "name": "Jeans", "value": 148 },
+      { "name": "Sneakers", "value": 96 },
+      { "name": "Caps", "value": 41 }
+    ] },
+    { "name": "Beauty", "children": [
+      { "name": "Skincare", "value": 268 },
+      { "name": "Makeup", "value": 143 },
+      { "name": "Hair care", "value": 119 },
+      { "name": "Fragrance", "value": 52 }
+    ] },
+    { "name": "Electronics", "children": [
+      { "name": "Vacuums", "value": 214 },
+      { "name": "Earbuds", "value": 98 },
+      { "name": "Smartwatches", "value": 77 },
+      { "name": "Power banks", "value": 61 }
+    ] },
+    { "name": "Grocery", "children": [
+      { "name": "Ready meals", "value": 173 },
+      { "name": "Supplements", "value": 91 },
+      { "name": "Coffee & tea", "value": 64 }
+    ] },
+    { "name": "Home", "children": [
+      { "name": "Bedding", "value": 88 },
+      { "name": "Storage", "value": 47 },
+      { "name": "Kitchenware", "value": 29 }
+    ] }
+  ]
+}

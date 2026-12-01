@@ -1,0 +1,28 @@
+/* Sankey Trace: 높이 2단위. 머리(제목 · 부제) 아래를 그래프가 모두 씁니다. 큰 숫자 줄은 없습니다.
+   띠는 첫째 색을 흰색에 섞은 옅은 면이고(어두운 바탕에서도 바탕색이 아니라 흰색에 섞어 노랑이 올리브색으로 탁해지지 않습니다), 폭이 값입니다.
+   노드는 글자색 막대(폭 12px)이고, 이웃한 띠 · 노드 사이는 카드 바탕색 틈으로 나눕니다. 이름(14px, 옅게)과 값(14px, 굵게)은 노드 옆에 적고 카드 바탕색 테두리를 둘러 띠 위에서도 읽힙니다.
+   노드나 띠를 짚으면 그 앞뒤 경로 전체가 켜집니다: 경로의 띠는 첫째 색을 진하게, 짚은 띠와 노드는 첫째 색 그대로, 나머지는 옅은 회색 면(--vzb-grid)과 옅은 이름으로 물러납니다. */
+.vzb-card[data-vzb="sankey-trace"] { min-height: max(var(--vzb-unit) * 2, 100%); }   /* 2단위가 바닥이고, 놓인 자리가 더 높으면 그 높이를 채웁니다 */
+.vzb-card[data-vzb="sankey-trace"] .vzb-hd { position: relative; padding-right: 40px; }   /* 오른쪽 위 다시 보기 단추 자리 */
+.vzb-sk.vzb-foot { padding-top: 8px; }
+.vzb-sk-svg { display: block; overflow: visible; font-family: var(--vzb-font); }
+.vzb-sk-band { fill: color-mix(in srgb, var(--vzb-ink) 20%, var(--vzb-card)); transition: fill var(--vzb-fade); }
+.vzb-sk-svg.is-hover .vzb-sk-band { fill: color-mix(in srgb, var(--vzb-ink) 9%, var(--vzb-card)); }
+.vzb-sk-svg.is-hover .vzb-sk-band.is-lit { fill: color-mix(in srgb, var(--vzb-primary) 55%, var(--vzb-card)); }
+.vzb-sk-svg.is-hover .vzb-sk-band.is-on { fill: var(--vzb-primary); }
+.vzb-sk-node { fill: var(--vzb-ink); stroke: transparent; stroke-width: 10px; pointer-events: all; cursor: pointer; transition: fill var(--vzb-fade); }   /* 투명한 테두리는 좁은 노드를 짚기 쉽게 하는 손 닿는 자리 */
+.vzb-sk-svg.is-hover .vzb-sk-node { fill: var(--vzb-other); }
+.vzb-sk-svg.is-hover .vzb-sk-node.is-lit { fill: var(--vzb-ink); }
+.vzb-sk-svg.is-hover .vzb-sk-node.is-on { fill: var(--vzb-primary); }
+.vzb-sk-band { cursor: pointer; }
+.vzb-sk-lab { font-size: 14px; paint-order: stroke; stroke: var(--vzb-card); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; transition: opacity var(--vzb-fade); }
+.vzb-sk-nm { font-weight: 500; fill: var(--vzb-ink-2); }
+.vzb-sk-val { font-weight: 700; fill: var(--vzb-ink); font-variant-numeric: tabular-nums; }
+.vzb-sk-svg.is-tight .vzb-sk-lab { font-size: 12px; }
+.vzb-sk-svg.is-hover .vzb-sk-lg:not(.is-lit) > text { opacity: 0.35; }
+.vzb-sk-lg.is-on .vzb-sk-nm { font-weight: 700; fill: var(--vzb-ink); }   /* 짚은 노드의 이름표는 숨기지 않고 강조합니다 */
+.vzb-sk-btn { position: absolute; top: -4px; right: 0; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--vzb-radius-control, 50%); background: var(--vzb-track); color: var(--vzb-ink); cursor: pointer; }
+.vzb-sk-btn:hover { background: var(--vzb-other); }
+.vzb-sk-btn:focus-visible { outline: 2px solid var(--vzb-focus, var(--vzb-primary)); outline-offset: 2px; }
+.vzb-sk-ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.vzb-sk-none { margin: auto 0; color: var(--vzb-muted); text-align: center; }

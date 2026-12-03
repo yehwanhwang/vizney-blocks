@@ -366,21 +366,27 @@ const skip = (L) => `<a class="skip" href="#main">${L.t.skip}</a>`;
 // v0.52: the controls are drawn bare (no head, no frame) in the middle of the tile, like the units of a motion gallery.
 // v0.49: the gallery is built one block at a time. v0.56: the gallery is the whole list; a card that is not here does not exist.
 // Blocks that move (data-vzb-loop) replay on the first screen instead of stopping at the end.
-const GALLERY = ['bar-overflow', 'waffle-flip', 'bump-race', 'waterfall-walk', 'funnel-wave', 'butterfly-fold', 'date-picker', 'range-slider', 'filter-chips', 'select-menu', 'download-button', 'donut-tick', 'line-cross', 'segment-toggle', 'heatmap-slice', 'bar-unstack', 'bullet-fill', 'sankey-trace', 'area-trace', 'table-tint', 'treemap-drill', 'gauge-sweep', 'scatter-spotlight', 'box-plot-spread'];
+const GALLERY = ['bar-overflow', 'waffle-flip', 'bump-race', 'waterfall-walk', 'funnel-wave', 'butterfly-fold', 'date-picker', 'range-slider', 'filter-chips', 'select-menu', 'download-button', 'donut-tick', 'line-cross', 'segment-toggle', 'heatmap-slice', 'bar-unstack', 'sankey-trace', 'table-tint', 'bullet-fill', 'area-trace', 'treemap-drill', 'scatter-spotlight', 'gauge-sweep', 'box-plot-spread'];
 const LOOP = new Set(GALLERY);
 // v0.53: tile widths follow the block. On the 3-column gallery a chart that reads along a long axis (13 months, a 5 × 20 waffle)
 // takes 2 columns; a chart that reads better compact (a donut, a single figure) and every control take 1. The tiles are laid out
 // so that rows alternate 2 + 1 and 1 + 2. A wide block left without a partner sits alone; narrow blocks left over go three to a row.
 const SPAN = { 'bar-overflow': 2, 'waffle-flip': 2, 'bump-race': 2, 'waterfall-walk': 2, 'funnel-wave': 2, 'butterfly-fold': 2, 'line-cross': 2, 'heatmap-slice': 2, 'bar-unstack': 2, 'sankey-trace': 3, 'table-tint': 2, 'treemap-drill': 2, 'scatter-spotlight': 2, 'box-plot-spread': 2 };
 const wideOf = (id) => SPAN[id] === 2, fullOf = (id) => SPAN[id] === 3;
+// A block that spans the whole row (3) sits in a row of its own, right after the row that holds the block listed before it.
 const ORDER = (() => {
-  const wide = GALLERY.filter(wideOf), narrow = GALLERY.filter((id) => !wideOf(id)), out = [];
+  const list = GALLERY.filter((id) => !fullOf(id)), wide = list.filter(wideOf), narrow = list.filter((id) => !wideOf(id)), rows = [];
   for (let r = 0; wide.length || narrow.length; r++) {
-    if (wide.length && narrow.length) out.push(...(r % 2 ? [narrow.shift(), wide.shift()] : [wide.shift(), narrow.shift()]));
-    else if (wide.length) out.push(wide.shift());
-    else out.push(...narrow.splice(0, 3));
+    if (wide.length && narrow.length) rows.push(r % 2 ? [narrow.shift(), wide.shift()] : [wide.shift(), narrow.shift()]);
+    else if (wide.length) rows.push([wide.shift()]);
+    else rows.push(narrow.splice(0, 3));
   }
-  return out;
+  GALLERY.forEach((id, k) => {
+    if (!fullOf(id)) return;
+    const prev = GALLERY.slice(0, k).reverse().find((x) => !fullOf(x));
+    rows.splice(prev ? rows.findIndex((row) => row.includes(prev)) + 1 : 0, 0, [id]);
+  });
+  return rows.flat();
 })();
 // The title area: the title and the description at the left, two buttons at the right (laid out as on Vizney Styles).
 // Sponsor is the yellow one and opens GitHub Sponsors; Copy AI link copies the address of llms.txt (without scripts it is a plain

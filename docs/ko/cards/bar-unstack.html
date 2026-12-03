@@ -3,28 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Bar Stack · Vizney Blocks</title>
-<meta name="description" content="막대 차트 · Bar Stack. 기간별 값을 세로 막대로 세우고 모든 기간에 같은 목표를 가로선 하나로 그어, 목표에 닿은 막대의 합계를 초록 글자로 짚는 카드입니다. 계열이 하나이면 막대 하나, 여럿이면 계열마다 조각으로 쌓아 합계와 구성을 함께 보여 줍니다. 월 목표 대비 주문 수나 채널별 매출처럼 기간마다 같은 목표가 있고 넘을수록 좋은 값의 추이를 볼 때 씁니다. 넘으면 안 되는 한도에는 쓰지 않습니다(Bar Overflow).">
-<link rel="canonical" href="https://blocks.vizney.com/ko/cards/bar-stack.html">
-<link rel="alternate" hreflang="ko" href="https://blocks.vizney.com/ko/cards/bar-stack.html">
-<link rel="alternate" hreflang="en" href="https://blocks.vizney.com/cards/bar-stack.html">
-<link rel="alternate" hreflang="x-default" href="https://blocks.vizney.com/cards/bar-stack.html">
+<title>Bar Unstack · Vizney Blocks</title>
+<meta name="description" content="막대 차트 · Bar Unstack. 기간별 값을 계열(2~3개)의 조각으로 쌓은 세로 막대이고, 범례에서 계열을 짚으면 그 조각이 막대의 바닥으로 내려와 같은 바닥에서 기간끼리 견주게 하는 카드입니다. 요금제별 월 매출이나 채널별 주문 수처럼 합계의 추이와 구성을 함께 보되, 가운데에 쌓인 계열이 늘었는지 줄었는지도 읽어야 할 때 씁니다. 한도를 넘었는지 볼 때는 Bar Overflow를, 두 계열이 엇갈리는 자리를 볼 때는 Line Cross를 씁니다.">
+<link rel="canonical" href="https://blocks.vizney.com/ko/cards/bar-unstack.html">
+<link rel="alternate" hreflang="ko" href="https://blocks.vizney.com/ko/cards/bar-unstack.html">
+<link rel="alternate" hreflang="en" href="https://blocks.vizney.com/cards/bar-unstack.html">
+<link rel="alternate" hreflang="x-default" href="https://blocks.vizney.com/cards/bar-unstack.html">
 <link rel="icon" href="/favicon.png?v=15ae76869d" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=15ae76869d">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Vizney Blocks">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="Bar Stack · Vizney Blocks">
-<meta property="og:description" content="막대 차트 · Bar Stack. 기간별 값을 세로 막대로 세우고 모든 기간에 같은 목표를 가로선 하나로 그어, 목표에 닿은 막대의 합계를 초록 글자로 짚는 카드입니다. 계열이 하나이면 막대 하나, 여럿이면 계열마다 조각으로 쌓아 합계와 구성을 함께 보여 줍니다. 월 목표 대비 주문 수나 채널별 매출처럼 기간마다 같은 목표가 있고 넘을수록 좋은 값의 추이를 볼 때 씁니다. 넘으면 안 되는 한도에는 쓰지 않습니다(Bar Overflow).">
-<meta property="og:url" content="https://blocks.vizney.com/ko/cards/bar-stack.html">
+<meta property="og:title" content="Bar Unstack · Vizney Blocks">
+<meta property="og:description" content="막대 차트 · Bar Unstack. 기간별 값을 계열(2~3개)의 조각으로 쌓은 세로 막대이고, 범례에서 계열을 짚으면 그 조각이 막대의 바닥으로 내려와 같은 바닥에서 기간끼리 견주게 하는 카드입니다. 요금제별 월 매출이나 채널별 주문 수처럼 합계의 추이와 구성을 함께 보되, 가운데에 쌓인 계열이 늘었는지 줄었는지도 읽어야 할 때 씁니다. 한도를 넘었는지 볼 때는 Bar Overflow를, 두 계열이 엇갈리는 자리를 볼 때는 Line Cross를 씁니다.">
+<meta property="og:url" content="https://blocks.vizney.com/ko/cards/bar-unstack.html">
 <meta property="og:image" content="https://blocks.vizney.com/og-ko.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>body{margin:0;background:#eef0f4;font:14px/1.6 'Spoqa Han Sans Neo','Noto Sans KR',sans-serif;color:#4a4a4a}main{box-sizing:border-box;max-width:var(--w,640px);margin:0 auto;padding:40px 16px 24px}p{margin:16px 2px 0;font-size:13px}a{color:#1b1b1b}</style>
 </head>
 <body>
 <main style="--w:640px">
-<!-- Vizney Blocks v0.90 · 막대 차트 · Bar Stack (bar-stack)
-     https://blocks.vizney.com/ko/cards/bar-stack.html · © 2026 Vizney · MIT License
+<!-- Vizney Blocks v0.91 · 막대 차트 · Bar Unstack (bar-unstack)
+     https://blocks.vizney.com/ko/cards/bar-unstack.html · © 2026 Vizney · MIT License
      <body> 안 원하는 자리에 붙여 넣으면 그려집니다. 데이터는 아래 JSON만 바꾸세요. -->
 <style>
 @font-face { font-family: 'Vizney Blocks Sans'; font-weight: 400; src: local('Spoqa Han Sans Neo Regular'), url(https://cdn.jsdelivr.net/gh/spoqa/spoqa-han-sans@latest/Subset/SpoqaHanSansNeo/SpoqaHanSansNeo-Regular.woff2) format('woff2'), url(https://cdn.jsdelivr.net/gh/spoqa/spoqa-han-sans@latest/Subset/SpoqaHanSansNeo/SpoqaHanSansNeo-Regular.woff) format('woff'); }
@@ -244,62 +244,57 @@
 .vzb-tip .is-bad { color: color-mix(in srgb, var(--vzb-bad) 68%, var(--vzb-tip-ink)); font-weight: 700; }
 .vzb-tip .is-alert { color: color-mix(in srgb, var(--vzb-alert) 68%, var(--vzb-tip-ink)); font-weight: 700; }
 .vzb-key.is-tick { width: 2px; height: 12px; border-radius: min(var(--vzb-radius-mark, 1px), 1px); }
-/* Bar Stack: 높이 2단위. 세로 막대는 굵기 30px까지, 위쪽 끝만 둥글게 그립니다(모서리는 --vzb-radius-mark).
-   계열이 여럿이면 아래부터 첫째 · 둘째 · 셋째 데이터 색(.vzb-f1 · f2 · f3)으로 쌓고, 조각 사이는 카드 바탕색 2px로 끊습니다.
-   계열이 하나이면 목표에 못 미친 막대는 회색(--vzb-base), 닿은 막대만 첫째 데이터 색입니다.
-   목표선은 글자색 1.5px 실선으로 막대 위에 긋고(카드 바탕색 테두리를 덧대 같은 색 조각 위에서도 보이게 합니다),
-   선의 오른쪽 끝(막대 칸 밖)에 이름(12px, 옅게)을 선 위에, 값(14px 굵게)을 선 아래에 붙입니다.
-   막대 위의 합계는 14px 굵은 글자이고, 목표에 닿은 막대의 합계만 좋은 쪽의 글자색(--vzb-good-ink)입니다. */
-.vzb-card[data-vzb="bar-stack"] { min-height: max(var(--vzb-unit) * 2, 100%); }   /* 2단위가 바닥이고, 놓인 자리가 더 높으면 그 높이를 채웁니다 */
-.vzb-bs.vzb-foot { padding-top: 12px; }
-.vzb-card[data-vzb="bar-stack"] .vzb-legend { margin-top: 12px; }
-.vzb-bs-svg { display: block; overflow: visible; font-family: var(--vzb-font); }
-.vzb-bs-base { stroke: var(--vzb-grid); stroke-width: 1; }
-.vzb-bs-seg { fill: var(--vzb-c, var(--vzb-base)); }
-.vzb-bs-seg.is-single { fill: var(--vzb-base); }
-.vzb-bs-seg.is-single.is-met { fill: var(--vzb-primary); }
-.vzb-bs-halo { stroke: var(--vzb-card); stroke-width: 4.5; }
-.vzb-bs-line { stroke: var(--vzb-ink); stroke-width: 1.5; }
-.vzb-bs-goal { font-size: 12px; font-weight: 500; fill: var(--vzb-ink-2); }
-.vzb-bs-goalv { font-size: 14px; font-weight: 700; fill: var(--vzb-ink); font-variant-numeric: tabular-nums; }
-.vzb-bs-name { font-size: 12px; fill: var(--vzb-muted); }
-.vzb-bs-col.is-met .vzb-bs-name { font-weight: 700; fill: var(--vzb-ink); }
-.vzb-bs-ex { font-size: 14px; font-weight: 700; fill: var(--vzb-ink-2); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--vzb-card); stroke-width: 4px; stroke-linejoin: round; }
-.vzb-bs-exg.is-met .vzb-bs-ex { fill: var(--vzb-good-ink); }
-.vzb-bs-col, .vzb-bs-exg { transition: opacity var(--vzb-fade); }
-.vzb-bs-svg.is-hover .vzb-bs-col:not(.is-on), .vzb-bs-svg.is-hover .vzb-bs-exg:not(.is-on) { opacity: 0.3; }
-.vzb-bs-ctl { display: flex; align-items: center; gap: 10px; min-height: 28px; margin-top: 8px; }
-.vzb-card[data-vzb="bar-stack"] .vzb-hd { position: relative; padding-right: 40px; }   /* 오른쪽 위 다시 보기 단추 자리 */
-.vzb-bs-btn { position: absolute; top: -4px; right: 0; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--vzb-radius-control, 50%); background: var(--vzb-track); color: var(--vzb-ink); cursor: pointer; }
-.vzb-bs-btn:hover { background: var(--vzb-other); }
-.vzb-bs-btn[hidden] { display: none; }
-.vzb-bs-btn:focus-visible { outline: 2px solid var(--vzb-focus, var(--vzb-primary)); outline-offset: 2px; }
-.vzb-bs-ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.vzb-bs-sum { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; color: var(--vzb-ink); font-variant-numeric: tabular-nums; }
-.vzb-bs-none { margin: auto 0; color: var(--vzb-muted); text-align: center; }
-.vzb-bs-key { display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: min(var(--vzb-radius-mark, 2px), 2px); background: var(--vzb-good); }
+/* Bar Unstack: 높이 2단위. 머리 아래에 마지막 기간의 값(34px)과 증감 배지, 그 줄의 오른쪽 끝에 범례(카드가 좁으면 막대 아래), 남은 자리에 쌓은 막대를 둡니다.
+   막대는 굵기 34px까지, 가장 높이 닿은 조각만 위쪽 끝을 둥글게 그립니다(모서리는 --vzb-radius-mark).
+   계열은 아래부터 첫째 · 둘째 · 셋째 데이터 색(.vzb-f1 · f2 · f3)으로 쌓고, 조각 사이는 카드 바탕색 2px로 끊습니다.
+   범례의 줄은 그 계열을 짚는 단추입니다(높이 32px, 머리 안 조작부와 같은 크기). 짚은 줄은 옅은 바탕을 깝니다.
+   계열을 짚으면 그 계열만 제 색으로 남고 나머지 조각과 견본은 회색(--vzb-other)이 됩니다. 옅게 비치게 하지 않는 것은, 어두운 바탕의 노랑이 탁해지기 때문입니다.
+   눈금은 0에서 시작하고 가로선(--vzb-grid)과 왼쪽의 값(12px)으로 적습니다. 조각이 내려오고 올라가는 움직임은 스크립트가 그립니다. */
+.vzb-card[data-vzb="bar-unstack"] { min-height: max(var(--vzb-unit) * 2, 100%); }   /* 2단위가 바닥이고, 놓인 자리가 더 높으면 그 높이를 채웁니다 */
+.vzb-bu.vzb-foot { padding-top: 12px; }
+.vzb-bu-none { margin: auto 0; color: var(--vzb-muted); text-align: center; }
+.vzb-bu-top { display: flex; align-items: flex-start; gap: 12px; }
+.vzb-bu-top > .vzb-fig { flex: 1 1 auto; min-width: 0; }
+.vzb-bu-legend { flex: none; display: flex; flex-wrap: wrap; gap: 0 2px; max-width: 100%; }
+.vzb-bu-top > .vzb-bu-legend { margin: 24px -8px 0 0; }   /* 숫자 줄(위 20px, 높이 40px)의 가운데에 32px 단추를 맞춥니다 */
+.vzb-bu > .vzb-bu-legend { margin: 8px 0 -6px -8px; }   /* 좁은 카드: 막대 아래 */
+.vzb-bu-row { display: inline-flex; align-items: center; gap: 6px; min-width: 0; height: 32px; padding: 0 10px 0 8px; border: 0; border-radius: var(--vzb-radius-control, 8px); background: none; color: var(--vzb-ink-2); font: 400 14px/20px var(--vzb-font); white-space: nowrap; cursor: pointer; transition: background-color var(--vzb-fade), color var(--vzb-fade); }
+.vzb-bu-row > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.vzb-bu-row:hover { color: var(--vzb-ink); }
+.vzb-bu-row.is-on { color: var(--vzb-ink); background: var(--vzb-track); }
+.vzb-bu-row:focus-visible { outline: 2px solid var(--vzb-focus, var(--vzb-primary)); outline-offset: 2px; }
+.vzb-bu-row .vzb-key { transition: background-color var(--vzb-fade); }
+.vzb-bu-legend.is-pick .vzb-bu-row:not(.is-on) .vzb-key { background: var(--vzb-other); }
+.vzb-bu-svg { display: block; overflow: visible; font-family: var(--vzb-font); }
+.vzb-bu-plot.is-over { cursor: pointer; }
+.vzb-bu-base, .vzb-bu-grid { stroke: var(--vzb-grid); stroke-width: 1; }
+.vzb-bu-tick { font-size: 12px; fill: var(--vzb-muted); font-variant-numeric: tabular-nums; }
+.vzb-bu-seg { fill: var(--vzb-c, var(--vzb-base)); transition: fill var(--vzb-fade); }
+.vzb-bu-seg.is-dim { fill: var(--vzb-other); }
+.vzb-bu-name { font-size: 12px; fill: var(--vzb-muted); }
+.vzb-bu-name.is-now { font-weight: 700; fill: var(--vzb-ink); }
+.vzb-bu-col { transition: opacity var(--vzb-fade); }
+.vzb-bu-svg.is-hover .vzb-bu-col:not(.is-on) { opacity: 0.3; }
 </style>
-<div class="vzb-card" data-vzb="bar-stack">
+<div class="vzb-card" data-vzb="bar-unstack">
 <script type="application/json">
 {
-  "title": "채널별 월 주문 수",
-  "subtitle": "2026년 3월–10월, 월 목표 1,200건 대비",
-  "format": "count",
-  "unit": "건",
-  "goal": 1200,
-  "labels": ["26.03", "26.04", "26.05", "26.06", "26.07", "26.08", "26.09", "26.10"],
+  "title": "요금제별 월 매출",
+  "subtitle": "구독 매출 기준, 2025년 11월 – 2026년 11월",
+  "format": "krw",
+  "labels": ["25.11", "25.12", "26.01", "26.02", "26.03", "26.04", "26.05", "26.06", "26.07", "26.08", "26.09", "26.10", "26.11"],
   "series": [
     {
-      "name": "앱",
-      "values": [410, 430, 465, 520, 590, 660, 735, 812]
+      "name": "베이직",
+      "values": [26000000, 25800000, 25000000, 24400000, 23800000, 23000000, 22100000, 21500000, 20600000, 19800000, 19000000, 18200000, 17600000]
     },
     {
-      "name": "웹",
-      "values": [380, 372, 366, 352, 345, 338, 330, 322]
+      "name": "프로",
+      "values": [9000000, 9600000, 10500000, 11000000, 12100000, 13300000, 14200000, 15600000, 16900000, 18300000, 19800000, 21300000, 23000000]
     },
     {
-      "name": "마켓플레이스",
-      "values": [250, 244, 236, 232, 228, 224, 218, 214]
+      "name": "팀",
+      "values": [13000000, 14200000, 11800000, 12600000, 13800000, 11500000, 13200000, 12400000, 11000000, 12900000, 11600000, 10800000, 10000000]
     }
   ]
 }
@@ -356,9 +351,8 @@
     '%1. %2 %3(%4 대비 %5). 좌우 화살표로 기간을 옮깁니다. 모든 값은 이어지는 표에 있습니다.': '%1. In %2, %3 (%5 vs %4). Use the left and right arrows to move between periods. Every value is in the table that follows.',
     '첫 기간': 'First period', '%s개 기간 중 최고': 'Highest of %s periods', '%s개 기간 중 최저': 'Lowest of %s periods',
     '카드 데이터(JSON)를 읽지 못했습니다: %s': 'Could not read the card data (JSON): %s', '카드를 그리지 못했습니다: %s': 'Could not draw the card: %s',
-    '%1개 중 %2개 %3 달성': '%2 of %1 met the %3', '모두 %s 달성': 'All met the %s', '아직 %s 달성 없음': 'None has met the %s yet',
-    '%1. 항목 %2개 가운데 %3개가 %4 달성입니다. 좌우 화살표로 항목을 옮깁니다. 모든 값은 이어지는 표에 있습니다.': '%1. %3 of %2 items met the %4. Use the left and right arrows to move between items. Every value is in the table that follows.',
-    'labels와 series를 확인하세요.': 'Check labels and series.', 'series에 계열을 1~3개 적으세요.': 'List 1 to 3 series in series.', 'goal에 목표를 0보다 큰 숫자로 적으세요.': 'Write the goal as a number above 0 in goal.',
+    'labels와 series를 확인하세요.': 'Check labels and series.', 'series에 계열을 2~3개 적으세요.': 'List 2 to 3 series in series.', '%1 · %2 대비': '%1 · vs %2', '바닥에 놓을 계열': 'Series to set on the baseline', '모든 계열을 쌓았습니다.': 'All series are stacked.', '%s 계열을 바닥에 내렸습니다.': '%s is on the baseline.', '합계 %1의 %2%': '%2% of the total %1',
+    '%1. 기간 %2개를 계열 %3개로 쌓은 막대입니다. 범례에서 계열을 고르면 그 계열이 바닥으로 내려옵니다. 좌우 화살표로 기간을 옮깁니다. 모든 값은 이어지는 표에 있습니다.': '%1. Bars for %2 periods, stacked from %3 series. Pick a series in the legend to set it on the baseline. Use the left and right arrows to move between periods. Every value is in the table that follows.',
     '전체의 %s': '%s of all', '%s개 그룹': '%s groups', '%s개 그룹|1': '%s group', '%s개 항목': '%s items', '%s개 항목|1': '%s item', '그룹': 'Group', '전체 비중': 'Share of all', '그룹 안 비중': 'Share of group', '전체 그룹으로 돌아가기': 'Back to all groups',
     '%1. 그룹 %2개, 항목 %3개. 가장 큰 그룹은 %4(%5)입니다. 좌우 화살표로 항목을 옮기고 Enter로 그 그룹에 들어가며 Esc로 돌아옵니다. 모든 값은 이어지는 표에 있습니다.': '%1. %2 groups, %3 items. The largest group is %4 (%5). Use the left and right arrows to move between items, Enter to go into its group and Escape to go back. Every value is in the table that follows.',
     '%1. %2: 항목 %3개, 전체의 %4입니다. 좌우 화살표로 항목을 옮기고 Esc로 전체 그룹으로 돌아갑니다. 모든 값은 이어지는 표에 있습니다.': '%1. %2: %3 items, %4 of all. Use the left and right arrows to move between items and Escape to go back to all groups. Every value is in the table that follows.',
@@ -806,113 +800,133 @@
     return { show: go, at: () => idx, end };
   }
 
-  // Bar Stack: 기간별 값을 세로 막대로 세우고, 모든 기간에 같은 목표(goal)를 가로선 하나로 긋습니다. 계열(series)이 하나이면 막대 하나,
-  // 여럿(1~3)이면 계열마다 조각으로 쌓습니다. 막대 위에는 합계를 적고, 목표에 닿은(합계 >= goal) 막대의 합계만 좋은 쪽의 글자색(--vzb-good-ink)입니다.
-  // 아래 줄에는 목표에 닿은 기간 수를 카드가 계산해 적고, 막대를 짚으면 조각의 값과 목표까지의 차이(남은 양 · 넘은 양)를 툴팁이 적습니다.
-  // 움직임: 목표선이 먼저 왼쪽에서 그어지고, 막대가 왼쪽부터 하나씩 차오릅니다(조각은 아래부터 차례로 채워집니다). 다 차면 목표에 닿은 막대의 합계가
-  // 차례로 Pop으로 튀어 나오고 멈춥니다. 막대가 차기 전에는 막대 자리를 미리 그리지 않습니다.
-  // 카드가 화면에 보이면 한 번 움직이고, 다시 보기 단추로 되풀이합니다. 카드를 감싼 요소에 data-vzb-loop가 있으면(갤러리) 끝에서 잠시 쉬고 되풀이합니다.
-  // 데이터가 바뀌어 다시 그릴 때(data-vzb-live)는 처음부터 재생하지 않고, 화면에 있던 막대와 조각이 그 자리와 높이에서 새 값으로 옮겨 갑니다(Move: 넘치지 않음).
-  // 같은 이름의 기간이 같은 막대이고, 같은 이름의 계열이 같은 조각입니다. 새로 생긴 기간은 바닥에서 자라고, 빠진 기간은 흐려지며 사라집니다.
-  // 눈금(가장 큰 값)이 함께 바뀌어도 높이와 목표선은 화면의 자리(px)로 있던 곳에서 새 곳으로 곧장 한 번에 갑니다.
-  // 옮겨 가는 동안 합계와 아래 줄의 숫자는 화면의 막대를 그대로 세어 함께 바뀌고, 이번에 새로 목표에 닿은 막대의 합계만 다 옮겨 간 뒤 한 번 Pop으로 튑니다.
-  mount('bar-stack', (card, d, f) => {
+  // Bar Unstack: 기간별 값을 계열(series 2~3개)의 조각으로 쌓은 세로 막대입니다. 쌓은 막대는 맨 아래 조각만 같은 바닥에 서 있어, 가운데나 위 조각은
+  // 기간끼리 견주기 어렵습니다. 범례에서 계열을 짚으면 그 계열의 조각이 막대의 바닥으로 내려오고 나머지는 그 위로 올라가 회색이 되어, 짚은 계열을
+  // 같은 바닥과 같은 눈금에서 견줍니다. 머리의 큰 숫자는 마지막 기간의 합계(계열을 짚으면 그 계열의 값)이고, 배지는 첫 기간 대비 증감입니다.
+  // 처음은 아무 계열도 짚지 않은, 모두 쌓은 장면입니다(focus를 적은 화면만 그 계열을 내린 장면에서 시작합니다).
+  // 범례에 마우스를 올린 계열은 잠깐 짚은 것이라 벗어나면 머물던 계열로(없으면 쌓은 장면으로) 돌아가고, 누른 계열만 머뭅니다. 막대의 조각을 눌러도 그 계열에 머뭅니다.
+  // 머물던 계열을 다시 누르거나 Esc를 누르면 쌓은 장면으로 돌아갑니다.
+  // 움직임: 조각의 높이와 놓인 자리는 값이라 Move로 갑니다(넘치지 않음). 색이 회색으로 바뀌는 것은 Fade입니다. 화면에 들어올 때는 막대가 왼쪽부터 바닥에서 한 번 자랍니다.
+  // 데이터가 바뀌어 다시 그릴 때(data-vzb-live)는 화면에 있던 조각이 그 자리와 높이(px)에서 새 값으로 옮겨 갑니다. 같은 이름의 기간이 같은 막대이고
+  // 같은 이름의 계열이 같은 조각입니다. 새 기간은 바닥에서 자라고, 빠진 기간은 흐려집니다. 눈금이 달라지면 눈금 값은 다 옮겨 간 뒤에 다시 나타납니다.
+  // 카드를 감싼 요소에 data-vzb-loop가 있으면(갤러리) 손을 대기 전까지 쌓은 장면에서 시작해 계열을 차례로 내려 보이고 쌓은 장면으로 돌아옵니다.
+  mount('bar-unstack', (card, d, f) => {
     // 걸러서 남은 기간이 없을 때(labels가 빈 배열)는 오류가 아니라 빈 화면입니다.
     if (Array.isArray(d.labels) && !d.labels.length) {
       head(card, d, f, null);
-      card.append(el('p', 'vzb-bs-none', tx(d, '표시할 항목이 없습니다.')));
+      card.append(el('p', 'vzb-bu-none', tx(d, '표시할 항목이 없습니다.')));
       keep(card, () => ({ inView: true, items: [] }));   // 빈 화면에서 다시 채워지면 막대가 바닥에서 자랍니다
       return;
     }
-    // 계열이 하나이면 values, 여럿이면 series([{ name, values }])입니다. 모든 values는 labels와 같은 길이이고, 값이 null인 칸은 0으로 쌓습니다.
-    // 계열의 모든 값이 null인 기간은 자리를 남기고 막대를 그리지 않습니다(기간을 빼면 시간 축이 어긋나기 때문입니다).
+    // 계열은 아래부터 쌓는 순서로 2~3개입니다. 값이 null인 칸은 0으로 쌓고, 모든 계열이 null인 기간은 자리를 남기고 막대를 그리지 않습니다.
     const labels = Array.isArray(d.labels) ? d.labels.map(String) : [];
-    const multi = Array.isArray(d.series);
-    const series = multi ? d.series.map((s) => ({ name: String((s && s.name) != null ? s.name : ''), values: s && Array.isArray(s.values) ? s.values : null })) : [{ name: d.title || '', values: Array.isArray(d.values) ? d.values : null }];
-    if (multi && (series.length < 1 || series.length > 3)) throw new Error(tx(d, 'series에 계열을 1~3개 적으세요.'));
-    if (!labels.length || series.some((s) => !s.values || s.values.length !== labels.length)) throw new Error(tx(d, multi ? 'labels와 series를 확인하세요.' : 'labels와 values를 확인하세요.'));
-    if (!fin(d.goal) || +d.goal <= 0) throw new Error(tx(d, 'goal에 목표를 0보다 큰 숫자로 적으세요.'));
-    const stacked = series.length > 1;
-    const seenName = {};
+    const series = (Array.isArray(d.series) ? d.series : []).map((s) => ({ name: String((s && s.name) != null ? s.name : ''), values: s && Array.isArray(s.values) ? s.values : null }));
+    if (series.length < 2 || series.length > 3) throw new Error(tx(d, 'series에 계열을 2~3개 적으세요.'));
+    if (!labels.length || series.some((s) => !s.values || s.values.length !== labels.length)) throw new Error(tx(d, 'labels와 series를 확인하세요.'));
+    const S = series.length, N = labels.length, seenName = {};
     const items = labels.map((name, k) => {
-      const vals = series.map((s) => (fin(s.values[k]) ? Math.max(0, +s.values[k]) : null));
-      const got = vals.filter((v) => v != null);
-      return { k, name, key: `${name}\n${(seenName[name] = (seenName[name] || 0) + 1)}`, vals, v: got.length ? got.reduce((a, b) => a + b, 0) : null };
+      const vals = series.map((s) => (fin(s.values[k]) ? Math.max(0, +s.values[k]) : null)), ok = vals.filter((v) => v != null);
+      return { k, name, key: `${name}\n${(seenName[name] = (seenName[name] || 0) + 1)}`, vals, v: ok.length ? ok.reduce((a, b) => a + b, 0) : null, on: false };
     });
     const got = items.filter((it) => it.v != null);
-    if (!got.length) throw new Error(tx(d, multi ? 'labels와 series를 확인하세요.' : 'labels와 values를 확인하세요.'));
-    const goal = +d.goal, N = items.length;
-    const goalShow = show(f, goal).replace(/(\d)\.0(?=\D*$)/, '$1');   // 목표는 대개 딱 떨어지는 값이라 '$40.0K'를 '$40K'로 적습니다
-    items.forEach((it) => { it.met = it.v != null && it.v >= goal - 1e-9; });
-    const label = d.goalLabel || tx(d, '목표');
-    const inText = f.lang === 'en' ? label.toLowerCase() : label;   // 문장 안의 영어 이름은 소문자로
-    const metList = items.filter((it) => it.met);
-    metList.forEach((it, i) => { it.mi = i; });
-    const top = Math.max(goal, ...got.map((it) => it.v)) * 1.12 || 1;
-    // 아래 줄: 목표에 닿은 기간 수. 옮겨 가는 동안에는 화면의 막대를 세어 적습니다.
-    const sumOf = (n) => (!n ? tx(d, '아직 %s 달성 없음', inText) : n === got.length ? tx(d, '모두 %s 달성', inText) : tx(d, '%1개 중 %2개 %3 달성', got.length, n, inText));
+    if (!got.length) throw new Error(tx(d, 'labels와 series를 확인하세요.'));
+    const first = got[0], last = got[got.length - 1], vmax = Math.max(...got.map((it) => it.v)) || 1, top = vmax * 1.06;
+    // 눈금: 0에서 시작하고(막대의 길이가 값), 가장 큰 합계의 1/4쯤을 1 · 2 · 2.5 · 5로 끊은 간격마다 가로선을 긋습니다.
+    const raw = vmax / 4, mag = 10 ** Math.floor(Math.log10(raw)), gapV = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((m) => m >= raw - 1e-9);
+    const tickVals = [];
+    for (let v = gapV; v <= vmax * 1.001; v += gapV) tickVals.push(v);
+    const tickText = (v) => show(f, v).replace(/(\d)\.0(?=\D*$)/, '$1');   // '$20.0K'는 '$20K'로 적습니다
+    // 짚은 계열(at): 보는 사람이 짚던 계열(카드 요소의 data-vzb-focus)이 있으면 그것, 없으면 focus. 둘 다 없으면 -1, 모두 쌓은 장면입니다.
+    const find = (n) => (n == null ? -1 : series.findIndex((s) => s.name === String(n)));
+    const savedAttr = card.getAttribute('data-vzb-focus');
+    let at = -1;
+    if (savedAttr != null) { try { at = find(JSON.parse(savedAttr)); } catch (e) { at = -1; } } else at = find(d.focus);
+    let pin = at;   // 머무는 계열: 범례에 마우스를 올려 잠깐 짚은 계열(at)은 벗어나면 여기로 돌아옵니다(-1이면 쌓은 장면으로)
+    const all = series.map((_, j) => j);
+    const orderOf = (a) => (a < 0 ? all : [a, ...all.filter((j) => j !== a)]);   // 아래부터 쌓는 순서: 짚은 계열이 맨 아래
+    const valOf = (it, a) => (a < 0 ? it.v : it.vals[a] || 0);
+    const nameOf = (a) => (a < 0 ? tx(d, '합계') : series[a].name);
 
+    // 머리: 제목 · 부제, 그 아래 마지막 기간의 값(쌓은 장면은 합계, 계열을 짚으면 그 계열)과 첫 기간 대비 증감
     head(card, d, f, null);
-    if (stacked) card.append(legendEl(series.map((s, j) => ({ name: s.name, tone: `f${j + 1}`, box: true }))));
-    const foot = el('div', 'vzb-foot vzb-fill vzb-bs');
-    const plot = el('div', 'vzb-plot');
+    const fig = el('div', 'vzb-fig'), numEl = el('div', 'vzb-num'), numT = document.createTextNode(''), unitEl = el('span', 'vzb-unit');
+    const dl = el('span', 'vzb-delta'), vs = el('span', 'vzb-vs');
+    let bd = el('span', 'vzb-badge vzb-flat');
+    numEl.append(numT, unitEl);
+    dl.append(bd, vs);
+    fig.append(numEl, dl);
+    const whole = got.every((it) => it.vals.every((v) => v == null || Number.isInteger(v))), cmp = first !== last;
+    let figKey = '';
+    function setFig(v, b) {
+      const val = whole ? Math.round(v) : v, basev = whole ? Math.round(b) : b, [a, u] = f.parts(val);
+      const dt = cmp ? delta(f, val, basev, d.better) : null;
+      const k = `${a}|${u}|${dt ? `${dt.dir}${dt.tone}${dt.text}` : ''}|${at}`;
+      if (k === figKey) return;
+      figKey = k;
+      numT.nodeValue = a;
+      unitEl.textContent = u;
+      unitEl.style.display = u ? '' : 'none';
+      if (dt) { const nb = badge(f, val, basev, d.better); bd.replaceWith(nb); bd = nb; } else bd.style.display = 'none';
+      vs.textContent = cmp ? tx(d, '%1 · %2 대비', nameOf(at), first.name) : nameOf(at);
+    }
+    // 범례: 계열마다 단추 하나(견본 · 이름). 누르면 그 계열이 바닥으로 내려옵니다.
+    const legend = el('div', 'vzb-bu-legend');
+    legend.setAttribute('role', 'group');
+    legend.setAttribute('aria-label', tx(d, '바닥에 놓을 계열'));
+    const rowsEl = series.map((s, j) => {
+      const b = el('button', 'vzb-bu-row');
+      b.type = 'button';
+      b.append(el('i', `vzb-key is-box vzb-f${j + 1}`), el('span', null, s.name));
+      legend.append(b);
+      return b;
+    });
+    // 범례의 자리: 카드가 넓으면 숫자 줄의 오른쪽 끝, 좁으면 막대 아래입니다(layout이 폭을 보고 옮깁니다). 어느 쪽이든 머리의 숫자와 글자가 바뀌어도
+    // 범례는 제자리에 있습니다. 글자 폭에 따라 범례가 밀리면, 마우스를 올린 단추가 달아나 짚었다 풀렸다를 되풀이하기 때문입니다.
+    const topRow = el('div', 'vzb-bu-top');
+    topRow.append(fig, legend);
+    card.append(topRow);
+    let side = true;
+
+    const foot = el('div', 'vzb-foot vzb-fill vzb-bu');
+    const plot = el('div', 'vzb-plot vzb-bu-plot');
     plot.tabIndex = 0;
     plot.setAttribute('role', 'img');
-    plot.setAttribute('aria-label', tx(d, '%1. 항목 %2개 가운데 %3개가 %4 달성입니다. 좌우 화살표로 항목을 옮깁니다. 모든 값은 이어지는 표에 있습니다.', d.title || '', got.length, metList.length, inText));
-    const svg = svgEl('svg', { class: 'vzb-bs-svg', 'aria-hidden': 'true' });
+    plot.setAttribute('aria-label', tx(d, '%1. 기간 %2개를 계열 %3개로 쌓은 막대입니다. 범례에서 계열을 고르면 그 계열이 바닥으로 내려옵니다. 좌우 화살표로 기간을 옮깁니다. 모든 값은 이어지는 표에 있습니다.', d.title || '', got.length, S));
+    const svg = svgEl('svg', { class: 'vzb-bu-svg', 'aria-hidden': 'true' });
     plot.append(svg);
-    const ctl = el('div', 'vzb-bs-ctl'), btn = el('button', 'vzb-bs-btn'), sumEl = el('p', 'vzb-bs-sum');
-    btn.type = 'button';
-    btn.setAttribute('aria-label', tx(d, '처음부터 다시'));
-    const ic = svgEl('svg', { class: 'vzb-bs-ic', viewBox: '0 0 16 16', 'aria-hidden': 'true' });
-    ic.append(svgEl('path', { d: 'M3.7 9a4.4 4.4 0 1 0 1.2-4.2' }), svgEl('path', { d: 'M4.6 2.6v2.6h2.6' }));
-    btn.append(ic);
-    let sumNow = null;
-    const setSum = (n) => {
-      const text = sumOf(n);
-      if (text === sumNow) return;
-      sumNow = text;
-      sumEl.replaceChildren(...(n ? [el('i', 'vzb-bs-key')] : []), text);
-    };
-    setSum(metList.length);
-    ctl.append(sumEl);
-    foot.append(plot, ctl);
-    card.querySelector('.vzb-hd').append(btn);   // 다시 보기 단추는 머리의 오른쪽 위
+    foot.append(plot);
     card.append(foot);
-    // 화면 낭독기용 표: 기간 · (계열별 값) · 합계 · 목표 · 차이
+    const say = el('span', 'vzb-sr');
+    say.setAttribute('aria-live', 'polite');
+    card.append(say);
+    // 화면 낭독기용 표: 기간 · 계열별 값 · 합계
     const sr = el('div', 'vzb-sr'), table = el('table'), hr = el('tr');
-    hr.append(...[tx(d, '이름'), ...(stacked ? series.map((s) => s.name) : []), tx(d, stacked ? '합계' : '값'), label, tx(d, '차이')].map((k) => el('th', null, k)));
+    hr.append(...[tx(d, '이름'), ...series.map((s) => s.name), tx(d, '합계')].map((k) => el('th', null, k)));
     table.append(el('caption', null, d.title || ''), hr);
     items.forEach((it) => {
       const tr = el('tr');
-      tr.append(el('th', null, it.name), ...(stacked ? it.vals.map((v) => el('td', null, v == null ? tx(d, '데이터 없음') : show(f, v))) : []),
-        el('td', null, it.v == null ? tx(d, '데이터 없음') : show(f, it.v)), el('td', null, goalShow), el('td', null, it.v == null ? '' : signed(f, it.v - goal)));
+      tr.append(el('th', null, it.name), ...it.vals.map((v) => el('td', null, v == null ? tx(d, '데이터 없음') : show(f, v))), el('td', null, it.v == null ? tx(d, '데이터 없음') : show(f, it.v)));
       table.append(tr);
     });
     sr.append(table);
     card.append(sr);
 
-    // 그림: 바닥선 · 막대(조각) · 기간 이름 · 목표선과 그 이름 · 합계. 목표선은 막대 위에 그어 막대 안에서도 보이게 하고, 합계는 선 위에 얹어 선에 걸려도 읽히게 합니다.
-    // 목표선의 이름과 값은 선의 오른쪽 끝, 막대 칸 밖에 늘 같은 자리로 붙입니다(이름은 선 위, 값은 선 아래). 막대 사이에서 빈자리를 찾아 옮겨 다니지 않게
-    // 하기 위해서입니다. 그만큼 오른쪽에 자리(gut)를 비우고 막대는 그 왼쪽에 둡니다.
-    const base = svgEl('line', { class: 'vzb-bs-base' }), goneG = svgEl('g', {}), barsG = svgEl('g', {}), goalG = svgEl('g', {}), exG = svgEl('g', {});
-    const goalHalo = svgEl('line', { class: 'vzb-bs-halo' }), goalLine = svgEl('line', { class: 'vzb-bs-line' });
-    const goalName = svgText(0, 0, label, 'vzb-bs-goal', 'start'), goalVal = svgText(0, 0, goalShow, 'vzb-bs-goalv', 'start');
-    goalG.append(goalHalo, goalLine, goalName, goalVal);
-    const segClass = (j) => `vzb-bs-seg ${stacked ? `vzb-f${Math.min(j, 2) + 1}` : 'is-single'}`;
+    // 그림: 눈금선과 눈금 값 · 바닥선 · 막대(조각) · 기간 이름. 마지막 기간의 이름은 굵게 적어 머리의 숫자가 그 기간의 값임을 알립니다.
+    const gridG = svgEl('g', {}), base = svgEl('line', { class: 'vzb-bu-base' }), goneG = svgEl('g', {}), barsG = svgEl('g', {});
+    const ticks = tickVals.map((v) => {
+      const ln = svgEl('line', { class: 'vzb-bu-grid' }), tt = svgText(0, 0, tickText(v), 'vzb-bu-tick', 'end');
+      gridG.append(ln, tt);
+      return { v, ln, tt };
+    });
     items.forEach((it) => {
-      it.g = svgEl('g', { class: 'vzb-bs-col' });
-      it.segs = series.map((s, j) => svgEl('path', { class: segClass(j) }));
-      it.nm = svgText(0, 0, it.name, 'vzb-bs-name', 'middle');
-      it.eg = svgEl('g', { class: 'vzb-bs-exg' });
-      it.ex = svgText(0, 0, it.v == null ? '' : show(f, it.v), 'vzb-bs-ex', 'middle');
-      it.eg.append(it.ex);
+      it.g = svgEl('g', { class: 'vzb-bu-col' });
+      it.segs = series.map((_, j) => svgEl('path', { class: `vzb-bu-seg vzb-f${j + 1}` }));
+      it.nm = svgText(0, 0, it.name, `vzb-bu-name${it === last ? ' is-now' : ''}`, 'middle');
       it.g.append(...it.segs, it.nm);
       barsG.append(it.g);
-      exG.append(it.eg);
     });
-    svg.append(base, goneG, barsG, goalG, exG);
-    const fam = getComputedStyle(card).fontFamily, fx = (v) => v.toFixed(1), clamp = (v) => Math.max(0, Math.min(1, v));
+    svg.append(gridG, base, goneG, barsG);
+    const fam = getComputedStyle(card).fontFamily, fx = (v) => v.toFixed(1);
     // 세로 막대: round가 참이면 위쪽 끝만 둥글게(맨 위 조각). 모서리는 --vzb-radius-mark(비우면 4px)이고 layout에서 읽습니다.
     let RBAR = 4;
     const col = (x, yTop, w, yBottom, round) => {
@@ -921,115 +935,126 @@
       const r = round ? Math.min(RBAR, w / 2, h) : 0;
       return `M${fx(x)},${fx(yBottom)}V${fx(yTop + r)}A${r},${r} 0 0 1 ${fx(x + r)},${fx(yTop)}H${fx(x + w - r)}A${r},${r} 0 0 1 ${fx(x + w)},${fx(yTop + r)}V${fx(yBottom)}Z`;
     };
-    // 시간표(밀리초): 목표선만 그어지는 처음 · 막대 사이 간격 · 한 막대가 차는 시간 · 다 찬 뒤 쉬는 시간 · 합계가 튀어 나오는 간격
-    // 처음의 뜸(Lead) · 차례의 전체 시간(Seq) · 되풀이 전의 쉼(Rest)과, 막대가 값으로 가는 움직임(Move: 넘치지 않음) · 합계가 튀는 움직임(Pop)은 움직임 값에서 읽습니다.
-    const M = motion(card), MOVE = M.curve('move'), POPC = M.curve('pop');
-    const T0 = M.ms('lead'), STAG = Math.max(60, Math.min(140, M.ms('seq') / N)), DUR = MOVE.dur, WAIT = 260, POPD = POPC.dur, GAP = 2, NAMEH = 22;
-    let W = 0, H = 0, PW = 0, y0 = 0, s = 1, bw = 0, slot = 1, yg = 0, t = 0, FULL = 0, TOTAL = 0;
-    // 옮겨 가기(데이터가 바뀌어 다시 그릴 때): 조각의 높이(sh, px)와 목표선의 높이(sly, px), 막대의 자리(sx)와 굵기(sw)를 스프링(Move)으로 새 자리에 보냅니다.
-    // 높이는 화면의 자리(px)로 옮기므로, 눈금이 함께 바뀌어도 막대와 목표선은 있던 자리와 새 자리 사이를 한 방향으로만 움직입니다.
-    // 옮겨 가는 동안의 값은 그림에서 읽습니다: 목표선의 높이가 목표의 값(slv)이므로, 막대의 높이를 그 비율로 값으로 바꿉니다.
-    // 막대의 자리는 막대 칸 폭(PW)에 대한 비율이라 카드 폭이 달라져도 이어집니다.
-    const [MK, MC] = M.pair('move'), FADE = M.ms('fade') || 1, fresh = new Set();
-    let from = before(card), moving = false, flash = POPD, sly = null, slv = null, sw = null, gone = [];
-    // 재생 중(t)의 조각 높이: 막대가 합계의 높이까지 차오르며, 조각은 아래부터 차례로 채워집니다.
-    const hsAt = (it) => {
-      const hh = it.v * clamp(MOVE.at(t - it.start)) * s, out = [];
+    // 움직임 값: 조각의 높이와 자리 · 머리의 숫자는 Move(넘치지 않음), 흐려지는 것은 Fade, 처음의 뜸은 Lead, 막대가 차례로 자라는 전체 시간은 Seq입니다.
+    const M = motion(card), [MK, MC] = M.pair('move'), FADE = M.ms('fade') || 1, STAG = Math.max(30, Math.min(90, M.ms('seq') / N)), GAP = 2, NAMEH = 22;
+    const live = card.hasAttribute('data-vzb-live');   // 데이터가 바뀌어 다시 그린 카드: 처음부터 자라지 않습니다
+    let W = 0, H = 0, GL = 0, PW = 1, y0 = 0, s = 1, bw = 8, slot = 1;
+    // 스프링: 조각마다 높이(sh, px)와 바닥에서의 자리(sl, px), 막대의 자리(sx, 막대 칸 폭에 대한 비율), 막대 굵기(sw), 머리의 값(kv)과 견주는 값(kb).
+    // 높이와 자리를 화면의 px로 옮기므로, 눈금이 함께 바뀌어도 조각은 있던 자리와 새 자리 사이를 한 방향으로만 움직입니다.
+    let from = before(card), gone = [], sw = null, kv = null, kb = null, ga = 1, t = 0, wait = 0, entering = false, grown = false, inView = false, seen = false, raf = 0, stamp0 = 0, idle = 0;
+    // 조각이 갈 높이와 자리: 아직 자라기 전의 막대(on이 거짓)는 바닥의 0입니다. 짚은 계열이 있으면 그 계열이 맨 아래입니다.
+    const goalOf = (it) => {
+      const h = it.vals.map((v) => (it.on ? (v || 0) * s : 0)), l = [];
       let lo = 0;
-      it.vals.forEach((v) => { const w = (v || 0) * s; out.push(Math.max(0, Math.min(w, hh - lo))); lo += w; });
-      return out;
+      orderOf(at).forEach((j) => { l[j] = lo; lo += h[j]; });
+      return { h, l };
     };
-    // 합계 글자의 투명도와 크기: 재생 중에는 막대가 다 차면 나타나고, 목표에 닿은 막대는 다 찬 뒤 차례로 Pop으로 나타납니다.
-    const labA = (it) => {
-      if (!it.exOn || it.v == null) return 0;
-      if (moving) return it.exA;
-      if (fresh.has(it)) return clamp(flash / FADE);
-      if (it.met) return clamp((t - it.ps) / FADE);
-      return clamp((t - it.start - DUR) / FADE);
-    };
-    const labS = (it) => (moving ? 1 : fresh.has(it) ? 0.6 + 0.4 * POPC.at(flash) : it.met ? 0.6 + 0.4 * POPC.at(t - it.ps) : 1);
     function layout(w, h) {
+      const was = W, resized = W && (w !== W || h !== H), s0 = s;
+      const wide = w >= legend.offsetWidth + 320;   // 숫자 · 배지 · 비교 문구 한 줄에 320px쯤
+      if (wide !== side) { side = wide; if (side) topRow.append(legend); else foot.append(legend); }
       W = w; H = h;
       RBAR = len(card, 'radius-mark', 4);
       svg.setAttribute('width', w);
       svg.setAttribute('height', h);
       svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
       y0 = h - NAMEH;
-      s = Math.max(1, y0 - 4) / top;
-      // 오른쪽 자리: 목표선 이름(12px)과 값(14px 굵게) 가운데 넓은 쪽에 선과의 틈 6px. 막대는 그 왼쪽(PW)에 둡니다.
-      const gut = Math.ceil(Math.max(textW(label, 500, fam, 12), textW(goalShow, 700, fam, 14))) + 8;
-      PW = Math.max(w * 0.6, w - gut);
+      s = Math.max(1, y0 - 6) / top;
+      // 왼쪽 자리: 눈금 값(12px) 가운데 가장 넓은 것에 선과의 틈 8px. 막대는 그 오른쪽(PW)에 둡니다.
+      GL = ticks.length ? Math.ceil(Math.max(...ticks.map((q) => textW(q.tt.textContent, 400, fam, 12)))) + 8 : 0;
+      PW = Math.max(1, w - GL);
       slot = PW / N;
-      bw = Math.max(4, Math.min(30, slot * 0.62));
-      yg = y0 - goal * s;
-      base.setAttribute('x1', 0);
-      base.setAttribute('x2', fx(PW));
+      bw = Math.max(4, Math.min(34, slot * 0.64));
+      base.setAttribute('x1', GL);
+      base.setAttribute('x2', w);
       base.setAttribute('y1', y0 + 0.5);
       base.setAttribute('y2', y0 + 0.5);
-      [goalHalo, goalLine].forEach((ln) => ln.setAttribute('x1', 0));
+      ticks.forEach((q) => {
+        const y = Math.round(y0 - q.v * s) + 0.5;
+        q.ln.setAttribute('x1', GL);
+        q.ln.setAttribute('x2', w);
+        q.ln.setAttribute('y1', y);
+        q.ln.setAttribute('y2', y);
+        q.tt.setAttribute('x', GL - 8);
+        q.tt.setAttribute('y', y + 4);
+      });
       // 기간 이름: 다 들어가면 모두, 모자라면 몇 칸마다 하나씩(마지막 칸은 늘 적습니다)
-      const nameW = Math.max(...items.map((it) => textW(it.name, 400, fam, 12))) + 6;
-      const every = Math.max(1, Math.ceil(nameW / slot));
-      // 합계: 14px로 적고, 어느 막대의 칸에도 들어가지 않으면 12px로 내립니다. 12px로도 칸에 안 들어가는 막대만 적지 않습니다
-      // (그 막대는 툴팁이 합계를 적습니다). 글자는 제 칸 안에서 막대 가운데에 둡니다.
-      const fits = (it, size) => it.v != null && textW(it.ex.textContent, 700, fam, size) + 4 <= slot;
-      const exSize = items.every((it) => it.v == null || fits(it, 14)) ? 14 : 12;
+      const nameW = Math.max(...items.map((it) => textW(it.name, it === last ? 700 : 400, fam, 12))) + 6, every = Math.max(1, Math.ceil(nameW / slot));
       items.forEach((it) => {
-        it.cx = slot * (it.k + 0.5);
-        it.x = it.cx - bw / 2;
-        it.yv = y0 - (it.v || 0) * s;
+        it.cx = (it.k + 0.5) / N;
         it.nm.setAttribute('y', fx(y0 + 15));
         it.nm.setAttribute('opacity', (N - 1 - it.k) % every === 0 ? 1 : 0);
-        it.exOn = fits(it, exSize);
-        it.ex.style.fontSize = exSize === 12 ? '12px' : '';
-        it.start = T0 + it.k * STAG;
       });
-      goalName.setAttribute('x', fx(PW + 8));
-      goalVal.setAttribute('x', fx(PW + 8));
-      FULL = T0 + (N - 1) * STAG + DUR;
-      metList.forEach((it) => { it.ps = FULL + WAIT + it.mi * STAG; });
-      TOTAL = FULL + (metList.length ? WAIT + (metList.length - 1) * STAG + POPD : 240);
-      if (from) { begin(from); from = null; kick(); }
+      // 카드 크기가 달라지면 옮겨 가지 않고 새 크기로 바로 그립니다: 조각의 px을 새 눈금의 비율로 고쳐, 내려오던 조각은 하던 데서 이어 갑니다
+      // (좁은 카드에서 계열을 짚으면 머리의 글자가 두 줄이 되어 그림의 높이가 달라집니다).
+      if (!was) init();
+      else if (resized && sw) {
+        const r = s / s0;
+        items.forEach((it) => [...it.sh, ...it.sl].forEach((sp) => { sp.x *= r; sp.v *= r; }));
+        gone.forEach((g) => { g.segs0 = g.segs0.map((z) => ({ ...z, h: z.h * r, l: z.l * r })); });
+        sw.x = bw; sw.v = 0;
+      }
       render();
+      kick();
+    }
+    // 처음 그릴 때: 앞 장면을 받았으면 거기서, 아니면 자라기 전(바닥) 또는 다 자란 장면에서 시작합니다.
+    function init() {
+      const prev = from;
+      from = null;
+      items.forEach((it) => { it.on = grown; });
+      if (prev && prev.inView && Array.isArray(prev.items)) { begin(prev); return; }
+      items.forEach((it) => {
+        const g = goalOf(it);
+        it.sh = g.h.map((x) => ({ x, v: 0 }));
+        it.sl = g.l.map((x) => ({ x, v: 0 }));
+        it.sx = { x: it.cx, v: 0 };
+      });
+      sw = { x: bw, v: 0 };
+      kv = { x: valOf(last, at), v: 0 };
+      kb = { x: valOf(first, at), v: 0 };
     }
     // 앞 장면에서 시작합니다. 같은 이름의 막대와 조각은 그 자리와 높이에서, 새 막대는 제자리의 바닥에서 출발하고, 빠진 막대는 그 자리에 남겨 흐려지게 합니다.
     function begin(prev) {
-      if (!prev || !prev.inView || !Array.isArray(prev.items)) return;
       const old = new Map(prev.items.map((p) => [p.key, p]));
       items.forEach((it) => {
         const p = it.v == null ? null : old.get(it.key);
         if (p) old.delete(it.key);
-        it.sh = series.map((sr, j) => {
-          const q = p && ((p.segs || []).find((z) => z.n === sr.name) || (!stacked && p.segs && p.segs.length === 1 ? p.segs[0] : null));
-          return { x: q ? q.h : 0, v: q ? q.v : 0 };
-        });
-        it.sx = { x: p ? p.x : it.cx / PW, v: p ? p.xv : 0 };
-        it.exA = p ? p.exA : 0;
-        if (it.met && (!p || !p.met || p.fresh)) fresh.add(it);
+        const seg = (sr) => (p && (p.segs || []).find((z) => z.n === sr.name)) || null;
+        it.sh = series.map((sr) => { const q = seg(sr); return { x: q ? q.h : 0, v: q ? q.hv || 0 : 0 }; });
+        it.sl = series.map((sr) => { const q = seg(sr); return { x: q ? q.l : 0, v: q ? q.lv || 0 : 0 }; });
+        it.sx = { x: p ? p.x : it.cx, v: p ? p.xv || 0 : 0 };
       });
-      const had = prev.lpx > 0;
-      sly = { x: had ? prev.lpx : goal * s, v: had ? prev.lpxV || 0 : 0 };
-      slv = { x: had ? prev.lim : goal, v: had ? prev.limV || 0 : 0 };
+      const same = prev.focus === (at < 0 ? null : series[at].name);
       sw = { x: prev.bw > 0 ? prev.bw : bw, v: 0 };
-      gone = [...old.values()].map((p) => {
-        const hs = (p.segs || []).map((z) => z.h);
-        const g = { hs, x: p.x, a: p.a == null ? 1 : p.a, met: !!p.met, g: svgEl('g', { class: 'vzb-bs-col' }), segs: hs.map((z, j) => svgEl('path', { class: segClass(j) })), nm: svgText(0, 0, p.name, 'vzb-bs-name', 'middle') };
+      kv = { x: same && fin(prev.kv) ? prev.kv : valOf(last, at), v: 0 };
+      kb = { x: same && fin(prev.kb) ? prev.kb : valOf(first, at), v: 0 };
+      if (fin(prev.top) && Math.abs(prev.top - top) > top * 1e-6) ga = 0;   // 눈금이 달라졌으면 눈금 값은 다 옮겨 간 뒤에 다시 나타납니다
+      gone = [...old.values()].filter((p) => (p.segs || []).length).map((p) => {
+        const g = { x: p.x, a: p.a == null ? 1 : p.a, name: p.name, nameOn: !!p.nameOn, segs0: p.segs, g: svgEl('g', { class: 'vzb-bu-col' }), nm: svgText(0, 0, p.name, 'vzb-bu-name', 'middle') };
+        g.segs = p.segs.map((z) => svgEl('path', { class: `vzb-bu-seg vzb-f${z.c || 1}${z.dim ? ' is-dim' : ''}` }));
         g.nm.setAttribute('opacity', p.nameOn ? 1 : 0);
         g.g.append(...g.segs, g.nm);
         goneG.append(g.g);
         return g;
       });
-      moving = true;
-      flash = POPD;
-      t = 1e9;
     }
-    function settle() {
-      moving = false;
+    // 스프링을 모두 갈 자리에 놓습니다(카드 크기가 달라졌을 때, 화면 밖에 있을 때).
+    function snap() {
+      if (!sw) return;
+      items.forEach((it) => {
+        const g = goalOf(it);
+        it.sh.forEach((sp, j) => { sp.x = g.h[j]; sp.v = 0; });
+        it.sl.forEach((sp, j) => { sp.x = g.l[j]; sp.v = 0; });
+        it.sx.x = it.cx; it.sx.v = 0;
+      });
+      sw.x = bw; sw.v = 0;
+      kv.x = valOf(last, at); kv.v = 0;
+      kb.x = valOf(first, at); kb.v = 0;
       gone.forEach((g) => g.g.remove());
       gone = [];
-      flash = fresh.size ? 0 : POPD;
+      ga = 1;
     }
-    // 스프링을 dt만큼 옮기고, 모두 제자리에 닿았으면 끝냅니다.
+    // 스프링을 dt만큼 옮기고, 아직 가는 중인지 돌려줍니다.
     function step(dt) {
       let busy = false;
       const go = (sp, to, span) => {
@@ -1037,175 +1062,194 @@
         if (Math.abs(sp.x - to) > span * 0.0006 || Math.abs(sp.v) > span * 0.01) busy = true; else { sp.x = to; sp.v = 0; }
       };
       const hh = Math.max(1, y0);
-      go(sly, goal * s, hh);
-      go(slv, goal, top);
-      go(sw, bw, 30);
+      go(sw, bw, 34);
       items.forEach((it) => {
         if (it.v == null) return;
-        it.sh.forEach((sp, j) => go(sp, (it.vals[j] || 0) * s, hh));
-        go(it.sx, it.cx / PW, 1);
+        const g = goalOf(it);
+        it.sh.forEach((sp, j) => go(sp, g.h[j], hh));
+        it.sl.forEach((sp, j) => go(sp, g.l[j], hh));
+        go(it.sx, it.cx, 1);
       });
+      go(kv, valOf(last, at), vmax);
+      go(kb, valOf(first, at), vmax);
       gone.forEach((g) => { g.a = Math.max(0, g.a - dt / FADE); if (g.a > 0) busy = true; });
-      const fadeBy = dt / FADE;
-      items.forEach((it) => {
-        const to = it.exOn && it.v != null && !fresh.has(it) ? 1 : 0;
-        if (it.exA !== to) { it.exA = to > it.exA ? Math.min(1, it.exA + fadeBy) : Math.max(0, it.exA - fadeBy); busy = true; }
-      });
-      if (!busy) settle();
+      if (!busy && gone.length) { gone.forEach((g) => g.g.remove()); gone = []; }
+      if (!busy && ga < 1) { ga = Math.min(1, ga + dt / FADE); busy = ga < 1; }
+      return busy;
     }
     function render() {
-      if (!W) return;
-      const mv = moving;
-      const ygC = mv ? y0 - sly.x : yg, bwC = mv ? sw.x : bw;
-      const unit = mv && sly.x > 0.5 ? slv.x / sly.x : 0;   // 옮겨 가는 동안 1px이 나타내는 값(목표선의 높이가 목표의 값)
-      // 목표선: 처음에는 왼쪽에서 오른쪽으로 그어지고(Move), 이름과 값은 선이 다 그어진 뒤 나타납니다.
-      const lp = mv ? 1 : clamp(MOVE.at(t)), la = mv ? 1 : clamp((t - DUR) / FADE);
-      [goalHalo, goalLine].forEach((ln) => {
-        ln.setAttribute('x2', fx((PW + 2) * lp));
-        ln.setAttribute('y1', fx(ygC));
-        ln.setAttribute('y2', fx(ygC));
-      });
-      goalName.setAttribute('y', fx(ygC - 4));
-      goalVal.setAttribute('y', fx(ygC + 15));
-      goalName.setAttribute('opacity', fx(la));
-      goalVal.setAttribute('opacity', fx(la));
-      let cnt = 0;
-      // 막대 하나: 조각을 아래부터 쌓고(hs: 조각마다의 높이 px), 맨 위 조각만 위 끝을 둥글게 합니다. 조각 사이는 카드 바탕색 GAP px로 끊습니다. 막대 끝의 자리를 돌려줍니다.
-      const bar = (o, cx, hs) => {
+      if (!W || !sw) return;
+      const bwC = sw.x;
+      gridG.setAttribute('opacity', fx(ga));
+      // 막대 하나: 조각마다 바닥에서의 자리(ls)와 높이(hs)로 그립니다. 가장 높이 닿은 조각만 위 끝을 둥글게 하고, 바닥에 닿지 않은 조각은 아래를 카드 바탕색 GAP px만큼 띄웁니다.
+      const bar = (segs, cx, hs, ls) => {
         const x = cx - bwC / 2;
-        let yb = y0, last = -1;
-        hs.forEach((hv, j) => { if (hv > 0.5) last = j; });
-        o.segs.forEach((p, j) => {
-          const hv = hs[j] || 0;
-          if (hv <= 0.5) { p.setAttribute('d', ''); return; }
-          p.setAttribute('d', col(x, yb - hv, bwC, yb < y0 - 0.5 ? yb - GAP : yb, j === last));
-          yb -= hv;
+        let topJ = -1, topY = 0;
+        hs.forEach((hv, j) => { if (hv > 0.5 && ls[j] + hv > topY) { topY = ls[j] + hv; topJ = j; } });
+        segs.forEach((p, j) => {
+          const hv = hs[j] || 0, yb = y0 - (ls[j] || 0);
+          p.setAttribute('d', hv <= 0.5 ? '' : col(x, yb - hv, bwC, ls[j] > 0.5 ? yb - GAP : yb, j === topJ));
         });
-        return yb;
       };
       gone.forEach((g) => {
-        bar(g, g.x * PW, g.hs);
-        if (!stacked) g.segs[0].classList.toggle('is-met', g.met);
-        g.nm.setAttribute('x', fx(g.x * PW));
+        const cx = GL + g.x * PW;
+        bar(g.segs, cx, g.segs0.map((z) => z.h), g.segs0.map((z) => z.l));
+        g.nm.setAttribute('x', fx(cx));
         g.nm.setAttribute('y', fx(y0 + 15));
         g.g.setAttribute('opacity', fx(g.a));
       });
       items.forEach((it) => {
-        const cx = mv ? it.sx.x * PW : it.cx;
+        const cx = GL + it.sx.x * PW;
         it.nm.setAttribute('x', fx(cx));
-        if (it.v == null) { it.segs.forEach((p) => p.setAttribute('d', '')); it.ex.setAttribute('opacity', 0); return; }
-        const hs = mv ? it.sh.map((sp) => Math.max(0, sp.x)) : hsAt(it);
-        const yv = bar(it, cx, hs);
-        const tot = hs.reduce((a, b) => a + b, 0), metNow = mv ? tot >= sly.x - 0.01 && sly.x > 0 : it.met;
-        if (mv && metNow) cnt++;
-        if (!stacked) it.segs[0].classList.toggle('is-met', metNow);
-        const text = mv ? show(f, tot * unit) : it.v == null ? '' : show(f, it.v);
-        if (it.exT !== text) { it.exT = text; it.ex.textContent = text; }
-        // 합계는 막대 끝 위에 적습니다. 목표에 못 닿은 막대의 끝이 목표선 바로 밑이라 글자가 선에 걸리면, 선 위로 올려 적습니다.
-        // 그대로 두면 목표선이 합계 숫자를 가로질러 지운 숫자처럼 보이기 때문입니다(글자 높이 14px에 위아래 3px).
-        const a = labA(it), sc = labS(it), ex = cx, ey0 = yv - 5, ey = ey0 - 14 < ygC + 3 && ey0 + 3 > ygC - 3 ? ygC - 5 : ey0;
-        it.ex.setAttribute('x', fx(ex));
-        it.ex.setAttribute('y', fx(ey));
-        it.ex.setAttribute('transform', sc === 1 ? '' : `translate(${fx(ex)} ${fx(ey - 5)}) scale(${sc.toFixed(3)}) translate(${fx(-ex)} ${fx(-(ey - 5))})`);
-        it.ex.setAttribute('opacity', fx(a));
-        it.eg.classList.toggle('is-met', metNow);
-        it.g.classList.toggle('is-met', metNow);
+        if (it.v == null) { it.segs.forEach((p) => p.setAttribute('d', '')); return; }
+        bar(it.segs, cx, it.sh.map((sp) => Math.max(0, sp.x)), it.sl.map((sp) => Math.max(0, sp.x)));
       });
-      if (mv) setSum(cnt); else setSum(metList.length);
-      sumEl.style.opacity = mv ? 1 : fx(clamp((t - (metList.length ? FULL + WAIT : FULL)) / FADE));
+      setFig(kv.x, kb.x);
     }
     // 지금 화면의 장면: 데이터가 바뀌어 카드를 갈아 끼울 때 새 카드에 넘깁니다. 아직 그리기 전이면 받은 장면을 그대로 넘깁니다.
     keep(card, () => {
-      if (!W) return from;
-      const mv = moving;
+      if (!W || !sw) return from;
       return {
-        inView, lpx: mv ? sly.x : goal * s, lpxV: mv ? sly.v : 0, lim: mv ? slv.x : goal, limV: mv ? slv.v : 0, bw: mv ? sw.x : bw,
-        items: items.filter((it) => it.v != null).map((it) => {
-          const hs = mv ? it.sh.map((sp) => Math.max(0, sp.x)) : hsAt(it);
-          return {
-            key: it.key, name: it.name, nameOn: it.nm.getAttribute('opacity') === '1',
-            segs: series.map((sr, j) => ({ n: sr.name, h: hs[j], v: mv ? it.sh[j].v : 0 })),
-            x: mv ? it.sx.x : it.cx / PW, xv: mv ? it.sx.v : 0,
-            exA: labA(it), met: it.met, fresh: fresh.has(it) && (mv || flash < POPD),
-          };
-        }).concat(gone.map((g) => ({ key: `\n${g.x}`, name: g.nm.textContent, nameOn: g.nm.getAttribute('opacity') === '1', segs: g.hs.map((h) => ({ n: '', h, v: 0 })), x: g.x, xv: 0, exA: 0, met: false, fresh: false, a: g.a }))),
+        inView, top, bw: sw.x, kv: kv.x, kb: kb.x, focus: at < 0 ? null : series[at].name,
+        items: items.filter((it) => it.v != null).map((it) => ({
+          key: it.key, name: it.name, nameOn: it.nm.getAttribute('opacity') === '1', x: it.sx.x, xv: it.sx.v,
+          segs: series.map((sr, j) => ({ n: sr.name, c: j + 1, h: Math.max(0, it.sh[j].x), hv: it.sh[j].v, l: Math.max(0, it.sl[j].x), lv: it.sl[j].v, dim: at >= 0 && j !== at })),
+        })).concat(gone.map((g) => ({ key: `\n${g.x}`, name: g.name, nameOn: g.nameOn, x: g.x, xv: 0, a: g.a, segs: g.segs0 }))),
       };
     });
 
-    // 재생: 화면에 보이고(inView) 마우스 · 포커스로 잠시 멈추지 않았을 때(holds)만 움직입니다. 카드가 페이지에서 빠지면 멈춥니다.
-    const live = card.hasAttribute('data-vzb-live');   // 데이터가 바뀌어 다시 그린 카드: 처음부터 재생하지 않습니다
-    const loop = !!card.closest('[data-vzb-loop]');
-    const holds = new Set();
-    let playing = false, seen = false, inView = false, rest = 0, last = 0, raf = 0;
-    // 옮겨 가기와 그 뒤의 한 번 Pop은 데이터가 바뀐 데 대한 답이라, 마우스가 올라가 있어도 끝까지 갑니다.
-    const on = () => card.isConnected && inView && (moving || flash < POPD || (playing && !holds.size));
     function tick(stamp) {
       raf = 0;
-      if (!on()) { last = 0; return; }
-      const dt = last ? Math.min(100, stamp - last) : 16;
-      last = stamp;
-      if (moving) step(dt);
-      else if (flash < POPD) { flash += dt; if (flash >= POPD) fresh.clear(); }
-      else if (rest > 0) { rest -= dt; if (rest <= 0) t = 0; }
-      else {
-        t = Math.min(TOTAL, t + dt);
-        if (t >= TOTAL) { if (loop) rest = M.ms('rest'); else playing = false; }
+      if (!card.isConnected || !inView) { stamp0 = 0; return; }
+      const dt = stamp0 ? Math.min(100, stamp - stamp0) : 16;
+      stamp0 = stamp;
+      // 처음: 뜸(Lead)을 들인 뒤 막대가 왼쪽부터 차례로 자랍니다.
+      if (wait > 0) { wait -= dt; if (wait <= 0) { entering = true; t = 0; } }
+      else if (entering) {
+        t += dt;
+        items.forEach((it) => { if (!it.on && t >= it.k * STAG) it.on = true; });
+        if (items.every((it) => it.on)) { entering = false; grown = true; }
       }
+      const busy = step(dt);
       render();
-      if (on()) raf = requestAnimationFrame(tick);
+      if (wait > 0 || entering || busy) raf = requestAnimationFrame(tick); else stamp0 = 0;
     }
-    function kick() { if (!raf && on()) raf = requestAnimationFrame(tick); }
-    function play() { if (moving) settle(); flash = POPD; fresh.clear(); t = 0; rest = 0; last = 0; playing = true; render(); kick(); }
-    btn.addEventListener('click', play);
-    plot.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { holds.add('hover'); render(); } });
-    plot.addEventListener('pointerleave', () => { holds.delete('hover'); kick(); });
-    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) { holds.add('focus'); render(); } });   // 키보드로 들어왔을 때만 멈춥니다
-    plot.addEventListener('blur', () => { holds.delete('focus'); kick(); });
-    // 툴팁: 막대를 짚으면 합계를 이루는 조각의 값(계열이 여럿일 때)과 목표까지의 차이를 보여 주고 그 막대만 진하게 남깁니다.
-    // 합계의 글자는 숨기지 않고 그대로 두며(숫자가 사라지면 오류처럼 보이므로), 그 글자가 보이는 막대는 툴팁에 합계를 되풀이하지 않습니다.
-    // 합계를 생략한 막대(칸이 좁을 때)와 계열이 하나인 막대는 값을 툴팁 맨 위에 적습니다.
-    interact(plot, N,
-      (cx) => Math.max(0, Math.min(N - 1, Math.floor((cx - plot.getBoundingClientRect().left) / slot))),
+    function kick() { if (!raf && W && inView) raf = requestAnimationFrame(tick); }
+    // 계열 짚기: 그 계열의 조각이 바닥으로 내려오고 나머지는 위로 올라가 회색이 됩니다. i가 -1이면 모두 쌓은 장면으로 돌아갑니다.
+    // 짚은 계열은 카드 요소에 적어 두어, 데이터가 바뀌어 다시 그려도 이어 갑니다.
+    function marks() {
+      rowsEl.forEach((b, j) => { b.classList.toggle('is-on', j === at); b.setAttribute('aria-pressed', j === pin ? 'true' : 'false'); });
+      legend.classList.toggle('is-pick', at >= 0);
+      items.forEach((it) => {
+        it.segs.forEach((p, j) => p.classList.toggle('is-dim', at >= 0 && j !== at));
+        if (at >= 0) it.g.append(it.segs[at]);   // 짚은 조각을 맨 위에 그려, 내려오는 동안 다른 조각에 가리지 않게 합니다
+      });
+    }
+    function pick(i, quiet, stay) {
+      if (i < -1 || i >= S) return;
+      if (stay && i !== pin) { pin = i; card.setAttribute('data-vzb-focus', JSON.stringify(i < 0 ? null : series[i].name)); }
+      if (i !== at) {
+        at = i;
+        if (kv) { kv.x = valOf(last, at); kv.v = 0; kb.x = valOf(first, at); kb.v = 0; }   // 다른 계열의 값이므로 세지 않고 바로 적습니다
+        if (!quiet) say.textContent = at < 0 ? tx(d, '모든 계열을 쌓았습니다.') : tx(d, '%s 계열을 바닥에 내렸습니다.', series[at].name);
+        if (W && !inView) snap();   // 화면 밖에서는 옮겨 가지 않고 바로 그립니다
+      }
+      marks();
+      render();
+      kick();
+    }
+    const touch = () => { idle = performance.now() + 6000; };
+    let hot = -1;   // 마우스가 올라가 있는 범례 단추
+    const unpin = () => { pin = -1; card.setAttribute('data-vzb-focus', 'null'); };
+    rowsEl.forEach((b, j) => {
+      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hot = j; touch(); pick(j, true); } });
+      b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hot = -1; pick(pin, true); } });
+      // 누른 계열에 머뭅니다. 머물던 계열을 다시 누르면 풀립니다(마우스는 그 단추에 올라가 있으므로 벗어날 때 쌓은 장면으로 돌아갑니다).
+      b.addEventListener('click', () => {
+        touch();
+        if (j !== pin) { pick(j, false, true); return; }
+        unpin();
+        if (hot === j) marks(); else pick(-1, false);
+      });
+    });
+    card.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || (at < 0 && pin < 0)) return;
+      e.preventDefault();
+      touch();
+      pick(-1, false, true);
+    });
+    // 막대의 조각을 눌러도 그 계열에 머뭅니다. 조각 위에서만 누를 수 있다는 것을 포인터로 알립니다.
+    const segAt = (e) => {
+      if (!sw) return -1;
+      const r = plot.getBoundingClientRect(), x = e.clientX - r.left - GL, up = y0 - (e.clientY - r.top), k = Math.floor(x / slot);
+      if (k < 0 || k >= N || items[k].v == null || Math.abs(x - items[k].sx.x * PW) > Math.max(sw.x / 2, 8)) return -1;
+      return items[k].sh.findIndex((sp, j) => sp.x > 0.5 && up >= items[k].sl[j].x && up <= items[k].sl[j].x + sp.x);
+    };
+    plot.addEventListener('pointermove', (e) => plot.classList.toggle('is-over', segAt(e) >= 0));
+    plot.addEventListener('pointerleave', () => plot.classList.remove('is-over'));
+    // 툴팁: 막대를 짚으면 그 기간만 진하게 남기고, 쌓은 장면에서는 합계와 조각의 값을, 계열을 짚은 장면에서는 그 계열의 값과 합계에서의 몫을 적습니다.
+    const ctl = interact(plot, N,
+      (cx) => Math.max(0, Math.min(N - 1, Math.floor((cx - plot.getBoundingClientRect().left - GL) / slot))),
       (k) => {
         const it = items[k], r = plot.getBoundingClientRect();
         svg.classList.add('is-hover');
-        items.forEach((x) => { x.g.classList.toggle('is-on', x === it); x.eg.classList.toggle('is-on', x === it); });
-        const spec = { note: [`${label} ${goalShow}`] };
+        items.forEach((x) => x.g.classList.toggle('is-on', x === it));
+        const spec = {};
         if (it.v == null) spec.value = tx(d, '데이터 없음');
-        else {
-          if (!it.exOn) spec.value = show(f, it.v);
-          if (stacked) spec.rows = series.map((sr, j) => (it.vals[j] == null ? null : { tone: `f${Math.min(j, 2) + 1}`, box: true, value: show(f, it.vals[j]), name: sr.name })).filter(Boolean).reverse();   // 위에 쌓인 조각이 먼저
-          const gap = show(f, Math.abs(it.v - goal)), share = num((it.v / goal) * 100, 0);
-          // 목표에 닿은 줄은 합계와 같은 좋은 쪽의 색으로 적습니다.
-          spec.note.push(it.v > goal ? { text: tx(d, '%1 초과 · %2의 %3%', gap, inText, share), tone: 'good' } : it.v < goal ? tx(d, '%1 남음 · %2의 %3%', gap, inText, share) : { text: tx(d, '%1의 %2', inText, `${share}%`), tone: 'good' });
+        else if (at < 0) {
+          spec.value = show(f, it.v);
+          spec.rows = series.map((sr, j) => (it.vals[j] == null ? null : { tone: `f${j + 1}`, box: true, value: show(f, it.vals[j]), name: sr.name })).filter(Boolean).reverse();   // 위에 쌓인 조각이 먼저
+        } else {
+          spec.rows = [{ tone: `f${at + 1}`, box: true, value: show(f, it.vals[at] || 0), name: series[at].name }];
+          spec.note = tx(d, '합계 %1의 %2%', show(f, it.v), num(it.v > 0 ? ((it.vals[at] || 0) / it.v) * 100 : 0, 0));
         }
         const tb = tipBody(spec, it.name);
-        return { x: r.left + it.cx, y: r.top + Math.min(it.yv, yg) - 6, label: it.name, value: tb.node, text: tb.text };
+        // 툴팁은 막대의 옆에 둡니다. 막대 위에 두면 머리의 숫자와 범례를 덮기 때문입니다.
+        const left = k >= N / 2;
+        return { x: r.left + GL + it.cx * PW + (left ? -1 : 1) * (sw ? sw.x / 2 : 0), y: r.top + y0 - ((it.v || 0) * s) / 2, side: left ? 'left' : 'right', label: it.name, value: tb.node, text: tb.text };
       },
-      () => { svg.classList.remove('is-hover'); items.forEach((x) => { x.g.classList.remove('is-on'); x.eg.classList.remove('is-on'); }); },
-      false, true);
+      () => { svg.classList.remove('is-hover'); items.forEach((x) => x.g.classList.remove('is-on')); });
+    plot.addEventListener('click', (e) => {
+      const j = segAt(e);
+      if (j < 0) return;
+      touch();
+      if (j !== pin) pick(j, false, true); else { unpin(); pick(-1, false); }
+      if (ctl.at() >= 0) ctl.show(ctl.at());   // 툴팁을 바뀐 장면의 내용으로 다시 적습니다
+    });
+    marks();
 
-    if (live) t = 1e9;   // 마지막 장면에서 시작합니다(앞 장면을 받았으면 layout이 거기서 옮겨 가기를 시작합니다)
+    if (live || !('IntersectionObserver' in window)) grown = true;
     if (from) inView = !!from.inView;   // 앞 카드가 화면에 보이고 있었으면 바로 움직입니다
     onSize(plot, layout);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (W) layout(W, H); });
-    // 화면에 처음 보일 때 움직입니다. 화면 밖에 있는 동안은 멈춰 둡니다.
-    const start = () => { if (!seen) { seen = true; if (!live) play(); } };
+    // 화면에 처음 보이면 뜸(Lead) 뒤에 막대가 바닥에서 자랍니다. 화면 밖에 있는 동안은 멈춰 둡니다.
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver((es) => {
         if (!card.isConnected) { io.disconnect(); return; }
         inView = es[es.length - 1].isIntersecting;
-        if (!inView && (moving || flash < POPD)) { if (moving) settle(); flash = POPD; fresh.clear(); render(); }   // 화면 밖에서는 옮겨 가기를 끝낸 장면으로 둡니다
-        if (inView) start();
+        if (inView && !seen) { seen = true; if (!grown) wait = M.ms('lead') || 1; }
+        if (!inView && W && grown) { snap(); render(); }   // 화면 밖에서는 옮겨 가기를 끝낸 장면으로 둡니다
         kick();
       }, { threshold: 0.3 });
       io.observe(card);
-    } else { inView = true; start(); }
+    } else { inView = true; }
+    // 갤러리(data-vzb-loop): 화면에 보이는 동안, 손을 대기 전과 손을 뗀 지 6초 뒤부터 쌓은 장면에서 시작해 계열을 차례로 내려 보이고 쌓은 장면으로 돌아옵니다.
+    if (card.closest('[data-vzb-loop]')) {
+      const tour = [-1, ...all];
+      let k = Math.max(0, tour.indexOf(at));
+      const timer = setInterval(() => {
+        if (!card.isConnected) { clearInterval(timer); return; }
+        if (!inView || !grown || performance.now() < idle) return;
+        k = (k + 1) % tour.length;
+        pin = tour[k];   // 갤러리의 둘러보기는 카드 요소에 적지 않습니다
+        pick(tour[k], true);
+      }, M.ms('rest') || 2600);
+    }
   });
 })();
 </script>
 
-<p><a href="/ko/#bar-stack">Vizney Blocks</a> · <a href="bar-stack.txt">코드(텍스트)</a> · © 2026 Vizney · MIT License</p>
+<p><a href="/ko/#bar-unstack">Vizney Blocks</a> · <a href="bar-unstack.txt">코드(텍스트)</a> · © 2026 Vizney · MIT License</p>
 </main>
 </body>
 </html>

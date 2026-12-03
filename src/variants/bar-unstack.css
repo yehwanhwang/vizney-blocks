@@ -1,0 +1,31 @@
+/* Bar Unstack: 높이 2단위. 머리 아래에 마지막 기간의 값(34px)과 증감 배지, 그 줄의 오른쪽 끝에 범례(카드가 좁으면 막대 아래), 남은 자리에 쌓은 막대를 둡니다.
+   막대는 굵기 34px까지, 가장 높이 닿은 조각만 위쪽 끝을 둥글게 그립니다(모서리는 --vzb-radius-mark).
+   계열은 아래부터 첫째 · 둘째 · 셋째 데이터 색(.vzb-f1 · f2 · f3)으로 쌓고, 조각 사이는 카드 바탕색 2px로 끊습니다.
+   범례의 줄은 그 계열을 짚는 단추입니다(높이 32px, 머리 안 조작부와 같은 크기). 짚은 줄은 옅은 바탕을 깝니다.
+   계열을 짚으면 그 계열만 제 색으로 남고 나머지 조각과 견본은 회색(--vzb-other)이 됩니다. 옅게 비치게 하지 않는 것은, 어두운 바탕의 노랑이 탁해지기 때문입니다.
+   눈금은 0에서 시작하고 가로선(--vzb-grid)과 왼쪽의 값(12px)으로 적습니다. 조각이 내려오고 올라가는 움직임은 스크립트가 그립니다. */
+.vzb-card[data-vzb="bar-unstack"] { min-height: max(var(--vzb-unit) * 2, 100%); }   /* 2단위가 바닥이고, 놓인 자리가 더 높으면 그 높이를 채웁니다 */
+.vzb-bu.vzb-foot { padding-top: 12px; }
+.vzb-bu-none { margin: auto 0; color: var(--vzb-muted); text-align: center; }
+.vzb-bu-top { display: flex; align-items: flex-start; gap: 12px; }
+.vzb-bu-top > .vzb-fig { flex: 1 1 auto; min-width: 0; }
+.vzb-bu-legend { flex: none; display: flex; flex-wrap: wrap; gap: 0 2px; max-width: 100%; }
+.vzb-bu-top > .vzb-bu-legend { margin: 24px -8px 0 0; }   /* 숫자 줄(위 20px, 높이 40px)의 가운데에 32px 단추를 맞춥니다 */
+.vzb-bu > .vzb-bu-legend { margin: 8px 0 -6px -8px; }   /* 좁은 카드: 막대 아래 */
+.vzb-bu-row { display: inline-flex; align-items: center; gap: 6px; min-width: 0; height: 32px; padding: 0 10px 0 8px; border: 0; border-radius: var(--vzb-radius-control, 8px); background: none; color: var(--vzb-ink-2); font: 400 14px/20px var(--vzb-font); white-space: nowrap; cursor: pointer; transition: background-color var(--vzb-fade), color var(--vzb-fade); }
+.vzb-bu-row > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.vzb-bu-row:hover { color: var(--vzb-ink); }
+.vzb-bu-row.is-on { color: var(--vzb-ink); background: var(--vzb-track); }
+.vzb-bu-row:focus-visible { outline: 2px solid var(--vzb-focus, var(--vzb-primary)); outline-offset: 2px; }
+.vzb-bu-row .vzb-key { transition: background-color var(--vzb-fade); }
+.vzb-bu-legend.is-pick .vzb-bu-row:not(.is-on) .vzb-key { background: var(--vzb-other); }
+.vzb-bu-svg { display: block; overflow: visible; font-family: var(--vzb-font); }
+.vzb-bu-plot.is-over { cursor: pointer; }
+.vzb-bu-base, .vzb-bu-grid { stroke: var(--vzb-grid); stroke-width: 1; }
+.vzb-bu-tick { font-size: 12px; fill: var(--vzb-muted); font-variant-numeric: tabular-nums; }
+.vzb-bu-seg { fill: var(--vzb-c, var(--vzb-base)); transition: fill var(--vzb-fade); }
+.vzb-bu-seg.is-dim { fill: var(--vzb-other); }
+.vzb-bu-name { font-size: 12px; fill: var(--vzb-muted); }
+.vzb-bu-name.is-now { font-weight: 700; fill: var(--vzb-ink); }
+.vzb-bu-col { transition: opacity var(--vzb-fade); }
+.vzb-bu-svg.is-hover .vzb-bu-col:not(.is-on) { opacity: 0.3; }

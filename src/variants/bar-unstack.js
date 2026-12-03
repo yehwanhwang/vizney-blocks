@@ -1,6 +1,6 @@
   // Bar Unstack: 기간별 값을 계열(series 2~3개)의 조각으로 쌓은 세로 막대입니다. 쌓은 막대는 맨 아래 조각만 같은 바닥에 서 있어, 가운데나 위 조각은
   // 기간끼리 견주기 어렵습니다. 범례에서 계열을 짚으면 그 계열의 조각이 막대의 바닥으로 내려오고 나머지는 그 위로 올라가 회색이 되어, 짚은 계열을
-  // 같은 바닥과 같은 눈금에서 견줍니다. 머리의 큰 숫자는 마지막 기간의 합계(계열을 짚으면 그 계열의 값)이고, 배지는 첫 기간 대비 증감입니다.
+  // 같은 바닥과 같은 눈금에서 견줍니다. 머리의 큰 숫자는 모든 기간의 합계(계열을 짚으면 그 계열만 거른 합계)이고, 배지는 첫 기간에서 마지막 기간까지의 증감입니다. 비율 지표(pct)는 더할 수 없어 마지막 기간의 값을 적습니다.
   // 처음은 아무 계열도 짚지 않은, 모두 쌓은 장면입니다(focus를 적은 화면만 그 계열을 내린 장면에서 시작합니다).
   // 범례에 마우스를 올린 계열은 잠깐 짚은 것이라 벗어나면 머물던 계열로(없으면 쌓은 장면으로) 돌아가고, 누른 계열만 머뭅니다. 막대의 조각을 눌러도 그 계열에 머뭅니다.
   // 머물던 계열을 다시 누르거나 Esc를 누르면 쌓은 장면으로 돌아갑니다.
@@ -44,8 +44,12 @@
     const orderOf = (a) => (a < 0 ? all : [a, ...all.filter((j) => j !== a)]);   // 아래부터 쌓는 순서: 짚은 계열이 맨 아래
     const valOf = (it, a) => (a < 0 ? it.v : it.vals[a] || 0);
     const nameOf = (a) => (a < 0 ? tx(d, '합계') : series[a].name);
+    // 머리의 숫자: 화면에 그린 모든 기간을 더한 값입니다. 계열을 짚으면 그 계열만 거릅니다. 비율(pct)은 더할 수 없어 마지막 기간의 값입니다.
+    const sums = d.format !== 'pct';
+    const figOf = (a) => (sums ? got.reduce((t, it) => t + valOf(it, a), 0) : valOf(last, a));
+    const figMax = sums ? got.reduce((t, it) => t + it.v, 0) || 1 : vmax;
 
-    // 머리: 제목 · 부제, 그 아래 마지막 기간의 값(쌓은 장면은 합계, 계열을 짚으면 그 계열)과 첫 기간 대비 증감
+    // 머리: 제목 · 부제, 그 아래 모든 기간의 합계(쌓은 장면은 전체, 계열을 짚으면 그 계열)와 첫 기간에서 마지막 기간까지의 증감
     head(card, d, f, null);
     const fig = el('div', 'vzb-fig'), numEl = el('div', 'vzb-num'), numT = document.createTextNode(''), unitEl = el('span', 'vzb-unit');
     const dl = el('span', 'vzb-delta'), vs = el('span', 'vzb-vs');
@@ -55,17 +59,17 @@
     fig.append(numEl, dl);
     const whole = got.every((it) => it.vals.every((v) => v == null || Number.isInteger(v))), cmp = first !== last;
     let figKey = '';
-    function setFig(v, b) {
-      const val = whole ? Math.round(v) : v, basev = whole ? Math.round(b) : b, [a, u] = f.parts(val);
-      const dt = cmp ? delta(f, val, basev, d.better) : null;
+    function setFig(v, l, b) {
+      const val = whole ? Math.round(v) : v, lastv = whole ? Math.round(l) : l, basev = whole ? Math.round(b) : b, [a, u] = f.parts(val);
+      const dt = cmp ? delta(f, lastv, basev, d.better) : null;
       const k = `${a}|${u}|${dt ? `${dt.dir}${dt.tone}${dt.text}` : ''}|${at}`;
       if (k === figKey) return;
       figKey = k;
       numT.nodeValue = a;
       unitEl.textContent = u;
       unitEl.style.display = u ? '' : 'none';
-      if (dt) { const nb = badge(f, val, basev, d.better); bd.replaceWith(nb); bd = nb; } else bd.style.display = 'none';
-      vs.textContent = cmp ? tx(d, '%1 · %2 대비', nameOf(at), first.name) : nameOf(at);
+      if (dt) { const nb = badge(f, lastv, basev, d.better); bd.replaceWith(nb); bd = nb; } else bd.style.display = 'none';
+      vs.textContent = cmp ? tx(d, '%1 · %2 → %3', nameOf(at), first.name, last.name) : nameOf(at);
     }
     // 범례: 계열마다 단추 하나(견본 · 이름). 누르면 그 계열이 바닥으로 내려옵니다.
     const legend = el('div', 'vzb-bu-legend');
@@ -119,7 +123,7 @@
     items.forEach((it) => {
       it.g = svgEl('g', { class: 'vzb-bu-col' });
       it.segs = series.map((_, j) => svgEl('path', { class: `vzb-bu-seg vzb-f${j + 1}` }));
-      it.nm = svgText(0, 0, it.name, `vzb-bu-name${it === last ? ' is-now' : ''}`, 'middle');
+      it.nm = svgText(0, 0, it.name, `vzb-bu-name${!sums && it === last ? ' is-now' : ''}`, 'middle');
       it.g.append(...it.segs, it.nm);
       barsG.append(it.g);
     });
@@ -139,7 +143,7 @@
     let W = 0, H = 0, GL = 0, PW = 1, y0 = 0, s = 1, bw = 8, slot = 1;
     // 스프링: 조각마다 높이(sh, px)와 바닥에서의 자리(sl, px), 막대의 자리(sx, 막대 칸 폭에 대한 비율), 막대 굵기(sw), 머리의 값(kv)과 견주는 값(kb).
     // 높이와 자리를 화면의 px로 옮기므로, 눈금이 함께 바뀌어도 조각은 있던 자리와 새 자리 사이를 한 방향으로만 움직입니다.
-    let from = before(card), gone = [], sw = null, kv = null, kb = null, ga = 1, t = 0, wait = 0, entering = false, grown = false, inView = false, seen = false, raf = 0, stamp0 = 0, idle = 0;
+    let from = before(card), gone = [], sw = null, kv = null, kl = null, kb = null, ga = 1, t = 0, wait = 0, entering = false, grown = false, inView = false, seen = false, raf = 0, stamp0 = 0, idle = 0;
     // 조각이 갈 높이와 자리: 아직 자라기 전의 막대(on이 거짓)는 바닥의 0입니다. 짚은 계열이 있으면 그 계열이 맨 아래입니다.
     const goalOf = (it) => {
       const h = it.vals.map((v) => (it.on ? (v || 0) * s : 0)), l = [];
@@ -177,7 +181,7 @@
         q.tt.setAttribute('y', y + 4);
       });
       // 기간 이름: 다 들어가면 모두, 모자라면 몇 칸마다 하나씩(마지막 칸은 늘 적습니다)
-      const nameW = Math.max(...items.map((it) => textW(it.name, it === last ? 700 : 400, fam, 12))) + 6, every = Math.max(1, Math.ceil(nameW / slot));
+      const nameW = Math.max(...items.map((it) => textW(it.name, !sums && it === last ? 700 : 400, fam, 12))) + 6, every = Math.max(1, Math.ceil(nameW / slot));
       items.forEach((it) => {
         it.cx = (it.k + 0.5) / N;
         it.nm.setAttribute('y', fx(y0 + 15));
@@ -208,7 +212,8 @@
         it.sx = { x: it.cx, v: 0 };
       });
       sw = { x: bw, v: 0 };
-      kv = { x: valOf(last, at), v: 0 };
+      kv = { x: figOf(at), v: 0 };
+      kl = { x: valOf(last, at), v: 0 };
       kb = { x: valOf(first, at), v: 0 };
     }
     // 앞 장면에서 시작합니다. 같은 이름의 막대와 조각은 그 자리와 높이에서, 새 막대는 제자리의 바닥에서 출발하고, 빠진 막대는 그 자리에 남겨 흐려지게 합니다.
@@ -224,7 +229,8 @@
       });
       const same = prev.focus === (at < 0 ? null : series[at].name);
       sw = { x: prev.bw > 0 ? prev.bw : bw, v: 0 };
-      kv = { x: same && fin(prev.kv) ? prev.kv : valOf(last, at), v: 0 };
+      kv = { x: same && fin(prev.kv) ? prev.kv : figOf(at), v: 0 };
+      kl = { x: same && fin(prev.kl) ? prev.kl : valOf(last, at), v: 0 };
       kb = { x: same && fin(prev.kb) ? prev.kb : valOf(first, at), v: 0 };
       if (fin(prev.top) && Math.abs(prev.top - top) > top * 1e-6) ga = 0;   // 눈금이 달라졌으면 눈금 값은 다 옮겨 간 뒤에 다시 나타납니다
       gone = [...old.values()].filter((p) => (p.segs || []).length).map((p) => {
@@ -246,7 +252,8 @@
         it.sx.x = it.cx; it.sx.v = 0;
       });
       sw.x = bw; sw.v = 0;
-      kv.x = valOf(last, at); kv.v = 0;
+      kv.x = figOf(at); kv.v = 0;
+      kl.x = valOf(last, at); kl.v = 0;
       kb.x = valOf(first, at); kb.v = 0;
       gone.forEach((g) => g.g.remove());
       gone = [];
@@ -268,7 +275,8 @@
         it.sl.forEach((sp, j) => go(sp, g.l[j], hh));
         go(it.sx, it.cx, 1);
       });
-      go(kv, valOf(last, at), vmax);
+      go(kv, figOf(at), figMax);
+      go(kl, valOf(last, at), vmax);
       go(kb, valOf(first, at), vmax);
       gone.forEach((g) => { g.a = Math.max(0, g.a - dt / FADE); if (g.a > 0) busy = true; });
       if (!busy && gone.length) { gone.forEach((g) => g.g.remove()); gone = []; }
@@ -302,13 +310,13 @@
         if (it.v == null) { it.segs.forEach((p) => p.setAttribute('d', '')); return; }
         bar(it.segs, cx, it.sh.map((sp) => Math.max(0, sp.x)), it.sl.map((sp) => Math.max(0, sp.x)));
       });
-      setFig(kv.x, kb.x);
+      setFig(kv.x, kl.x, kb.x);
     }
     // 지금 화면의 장면: 데이터가 바뀌어 카드를 갈아 끼울 때 새 카드에 넘깁니다. 아직 그리기 전이면 받은 장면을 그대로 넘깁니다.
     keep(card, () => {
       if (!W || !sw) return from;
       return {
-        inView, top, bw: sw.x, kv: kv.x, kb: kb.x, focus: at < 0 ? null : series[at].name,
+        inView, top, bw: sw.x, kv: kv.x, kl: kl.x, kb: kb.x, focus: at < 0 ? null : series[at].name,
         items: items.filter((it) => it.v != null).map((it) => ({
           key: it.key, name: it.name, nameOn: it.nm.getAttribute('opacity') === '1', x: it.sx.x, xv: it.sx.v,
           segs: series.map((sr, j) => ({ n: sr.name, c: j + 1, h: Math.max(0, it.sh[j].x), hv: it.sh[j].v, l: Math.max(0, it.sl[j].x), lv: it.sl[j].v, dim: at >= 0 && j !== at })),
@@ -348,7 +356,7 @@
       if (stay && i !== pin) { pin = i; card.setAttribute('data-vzb-focus', JSON.stringify(i < 0 ? null : series[i].name)); }
       if (i !== at) {
         at = i;
-        if (kv) { kv.x = valOf(last, at); kv.v = 0; kb.x = valOf(first, at); kb.v = 0; }   // 다른 계열의 값이므로 세지 않고 바로 적습니다
+        if (kv) { kv.x = figOf(at); kv.v = 0; kl.x = valOf(last, at); kl.v = 0; kb.x = valOf(first, at); kb.v = 0; }   // 다른 계열의 값이므로 세지 않고 바로 적습니다
         if (!quiet) say.textContent = at < 0 ? tx(d, '모든 계열을 쌓았습니다.') : tx(d, '%s 계열을 바닥에 내렸습니다.', series[at].name);
         if (W && !inView) snap();   // 화면 밖에서는 옮겨 가지 않고 바로 그립니다
       }

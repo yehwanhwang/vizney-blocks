@@ -6,12 +6,14 @@
   // 띠의 폭은 모든 열이 같은 눈금(값 하나가 몇 px인지)이라 열이 달라도 폭을 바로 견줍니다. 띠 사이와 노드 사이는 카드 바탕색으로 끊어 또렷이 나눕니다.
   // 노드 옆에 이름과 값을 적습니다(첫 열은 왼쪽, 나머지는 오른쪽). 띠의 값과 몫은 툴팁과 표에 적습니다.
   // 움직임: 띠가 왼쪽에서 오른쪽으로 한 번 그어지고, 닿은 노드의 값이 0부터 세어집니다. 멈춘 장면이 보통의 생키 다이어그램입니다. 다시 보기 단추로 되풀이합니다.
-  // 노드나 띠를 마우스로 짚거나 키보드로 옮기면 그 노드(띠)의 앞쪽 경로와 뒤쪽 경로 전체가 첫째 색으로 켜지고 나머지는 옅어집니다. 짚은 곳이 어디서 와서 어디로 가는지 따라가 보게 하기 위해서입니다.
+  // 노드나 띠를 마우스로 짚거나 키보드로 옮기면, 그곳을 지나는 흐름이 앞뒤의 띠와 노드에서 각각 얼마인지를 첫째 색으로 겹쳐 그리고(띠의 폭과 노드의 높이 가운데 그 몫만큼),
+  // 경로 위 노드의 값도 그 노드를 지나는 양으로 바뀝니다. 경로 전체를 통째로 켜면 2,800건이 지나는 띠와 260건이 지나는 띠가 똑같이 켜져, 얼마가 어디서 와서 어디로 가는지 읽을 수 없기 때문입니다.
+  // 짚은 곳에서 한 단계씩 차례로 번져 나갑니다. 마우스를 올린 곳은 잠깐, 누른 곳(키보드는 Enter)은 머물고, 다시 누르거나 Esc를 누르면 전체 장면으로 돌아갑니다. 처음은 아무 곳도 짚지 않은 전체 장면입니다(focus를 적은 화면만 그 노드에서 시작).
   // 툴팁은 짚은 곳의 값을 되풀이하지 않고 값이 어떻게 이루어졌는지 적습니다: 노드는 들어온 띠와 나간 띠의 값과 몫(그쪽 합의 몇 %), 띠는 값과 출발 노드 유출 · 도착 노드 유입의 몫.
   // 위아래 화살표는 노드(열마다 위에서 아래로)에 이어 띠를 차례로 짚고, 좌우 화살표는 노드에서 가장 큰 띠를 따라 이웃 열의 노드로, 띠에서 출발 · 도착 노드로 옮깁니다.
   // 데이터가 바뀌어 다시 그릴 때(data-vzb-live)는 처음부터 긋지 않고, 노드의 자리와 높이, 띠의 자리와 폭이 있던 곳에서 새 값으로 옮겨 갑니다(Move: 넘치지 않음). 같은 이름의 노드, 같은 출발 · 도착의 띠가 같은 그림입니다.
   // 새 노드와 띠는 제자리에서 나타나고 빠진 것은 있던 자리에서 흐려집니다. 열의 수나 카드 크기가 달라지거나 노드의 열이 바뀌면 옮겨 가지 않고 바로 그립니다.
-  // 카드를 감싼 요소에 data-vzb-loop가 있으면(갤러리) 끝에서 잠시 쉬고, 흐려진 뒤 다시 긋습니다.
+  // 카드를 감싼 요소에 data-vzb-loop가 있으면(갤러리) 다 그어진 뒤 손을 대기 전까지 마지막 열의 노드를 차례로 따라가 보이고 전체 장면으로 돌아옵니다.
   mount('sankey-trace', (card, d, f) => {
     // 걸러서 남은 흐름이 없을 때(links가 빈 배열이거나 값이 모두 0)는 오류가 아니라 빈 화면입니다.
     const none = () => {
@@ -96,11 +98,21 @@
     const defs = svgEl('defs', {}), clip = svgEl('clipPath', { id: cid }), clipR = svgEl('rect', { x: 0, y: -8 });
     clip.append(clipR);
     defs.append(clip);
-    const all = svgEl('g', {}), gBands = svgEl('g', {}), gNodes = svgEl('g', {}), gLabs = svgEl('g', {});
-    all.append(gBands, gNodes, gLabs);
+    const all = svgEl('g', {}), gBands = svgEl('g', {}), gLit = svgEl('g', {}), gNodes = svgEl('g', {}), gLabs = svgEl('g', {});
+    all.append(gBands, gLit, gNodes, gLabs);   // 띠 위에, 짚은 곳을 지나는 몫(첫째 색)을 겹쳐 그립니다
     svg.append(defs, all);
     const hit = new Map();   // 눈에 보이는 요소 → 짚을 대상(노드 또는 띠)
-    const makeLink = (l) => { l.el = svgEl('path', { class: 'vzb-sk-band' }); gBands.append(l.el); if (!l.ghost) hit.set(l.el, l); };
+    // 띠마다 짚은 곳을 지나는 몫을 그리는 겹(lit)을 두고, 띠와 노드마다 그 몫의 스프링(0~1: lf · nf), 갈 몫(la · na), 번지기 시작할 때(due)를 둡니다.
+    // 노드에는 몫을 겹치지 않습니다. 들어오는 띠와 나가는 띠의 몫이 노드의 서로 다른 높이에 닿아, 노드 막대의 어느 높이에 칠해도 한쪽과는 어긋나기 때문입니다. 노드의 몫은 옆의 값으로 적습니다.
+    const makeLink = (l) => {
+      l.el = svgEl('path', { class: 'vzb-sk-band' });
+      gBands.append(l.el);
+      if (l.ghost) return;
+      hit.set(l.el, l);
+      l.lit = svgEl('path', { class: 'vzb-sk-lit' });
+      gLit.append(l.lit);
+      l.lf = { x: 0, v: 0 }; l.la = 0; l.due = 0;
+    };
     const makeNode = (n) => {
       n.el = svgEl('rect', { class: 'vzb-sk-node' });
       n.lg = svgEl('g', { class: 'vzb-sk-lg' });
@@ -111,7 +123,9 @@
       n.lg.append(n.tx);
       gNodes.append(n.el);
       gLabs.append(n.lg);
-      if (!n.ghost) hit.set(n.el, n);
+      if (n.ghost) return;
+      hit.set(n.el, n);
+      n.nf = { x: 1, v: 0 }; n.na = 1; n.due = 0; n.on = false;   // 노드는 제 값 가운데 적을 몫(따라가지 않을 때는 1)
     };
     links.forEach(makeLink);
     nodes.forEach(makeNode);
@@ -173,14 +187,14 @@
     const lSY = (l) => (l.sp ? l.sp.sy.x : l.sy), lTY = (l) => (l.sp ? l.sp.ty.x : l.ty), lW = (l) => (l.sp ? l.sp.w.x : l.w);
 
     // 시간표(밀리초): 띠가 그어지기 시작하는 때 T0, 앞머리가 왼쪽 끝에서 오른쪽 끝까지 가는 시간 FLOW(처음 20%는 빨라지고 그다음은 같은 빠르기),
-    // 닿은 노드의 값을 세는 시간 CNT. 되풀이할 때는 끝에서 HOLD만큼 쉬고 DRAIN 동안 흐려집니다.
-    const T0 = motion(card).ms('lead'), FLOW = Math.max(1500, Math.min(2300, 1100 + 200 * C)), CNT = 520, HOLD = motion(card).ms('rest'), DRAIN = 520;
+    // 닿은 노드의 값을 세는 시간 CNT. 갤러리에서는 HOLD마다 다음 노드를 따라가 보입니다.
+    const T0 = motion(card).ms('lead'), FLOW = Math.max(1500, Math.min(2300, 1100 + 200 * C)), CNT = 520, HOLD = motion(card).ms('rest');
     const ACC = 0.2, VK = 1 / (1 - ACC / 2);
     const frontP = (p) => (p < ACC ? (0.5 * VK * p * p) / ACC : VK * (p - ACC / 2));
     const frontAt = (tt) => W * Math.min(1, frontP(clamp((tt - T0) / FLOW)));
     const timeAt = (x) => { const q = clamp(x / (W || 1)), p = q < 0.5 * VK * ACC ? Math.sqrt((2 * ACC * q) / VK) : q / VK + ACC / 2; return T0 + p * FLOW; };
     const TOTAL = T0 + FLOW + CNT + 80;
-    let t = 0, dr = 1, idle = 0;
+    let t = 0;
 
     function layout(w, h) {
       if (moving) settle();   // 옮겨 가는 중에 크기가 바뀌면 새 크기의 마지막 장면으로 둡니다
@@ -192,16 +206,19 @@
       tight = w < 520;
       svg.classList.toggle('is-tight', tight);
       csz = tight ? 12 : 14;
-      NW = tight ? 10 : 12;
+      NW = tight ? 6 : 8;
       place(h);
-      // 이름 열의 폭: 첫 열은 왼쪽, 마지막 열은 오른쪽(바깥 여백), 나머지는 노드 오른쪽 띠 위에 적습니다. 폭이 모자라면 이름을 줄여 적습니다(툴팁과 표에는 온전히 남습니다).
-      const wide = (c) => Math.max(0, ...cols[c].map((n) => textW(n.name, 500, fam, csz) + 5 + textW(valTxt(n.v), 700, fam, csz)));
+      // 이름표: 첫 열은 노드의 왼쪽, 마지막 열은 오른쪽(바깥 여백), 나머지는 노드 오른쪽의 띠 위에 적습니다.
+      // 자리에 따라 한 줄(이름 값) → 두 줄(이름 / 값) → 값만 → 적지 않음으로 줄입니다(적지 않은 것은 툴팁과 표에 남습니다). 다음 열의 노드를 넘어가거나 '…'만 남는 이름표는 적지 않습니다.
+      const nmW = (n) => textW(n.name, 500, fam, csz), vlW = (n) => textW(valTxt(n.v), 700, fam, csz);
+      const wide = (c) => Math.max(0, ...cols[c].map((n) => (tight ? Math.max(nmW(n), vlW(n)) : nmW(n) + 5 + vlW(n))));
       const Lm = Math.min(wide(0) + 10, w * 0.26), Rm = C > 1 ? Math.min(wide(C - 1) + 10, w * 0.32) : 0;
       const gap = C > 1 ? (w - Lm - Rm - NW) / (C - 1) : 0;
       xs = Array.from({ length: C }, (_, c) => Lm + c * gap);
       nodes.forEach((n) => {
-        const cap = n.col === 0 ? Lm - 8 : n.col === C - 1 ? Rm - 8 : Math.max(36, gap - NW - 14);
+        const edge = n.col === 0 || n.col === C - 1, cap = n.col === 0 ? Lm - 8 : n.col === C - 1 ? Rm - 8 : gap - NW - 9, nw = nmW(n), vw = vlW(n);
         n.cap = cap;
+        n.mode = nw + 5 + vw <= cap ? 'one' : vw <= cap && (edge || nw <= cap) ? 'two' : vw <= cap ? 'val' : 'none';
       });
       if (from) { begin(from); from = null; }
       render();
@@ -222,6 +239,7 @@
         if (n.o0 < 1) any = true;
         if (!q) return;
         n.sp = { y: { x: q.y, v: q.yv }, h: { x: q.h, v: q.hv }, n: { x: q.n, v: q.nv } };
+        if (fin(q.nf)) { n.nf.x = q.nf; tracing = true; }
         if (near(n.sp.y, n.y, H) || near(n.sp.h, n.h, H) || near(n.sp.n, n.v, Math.max(1, n.v))) any = true;
       });
       links.forEach((l) => {
@@ -231,6 +249,7 @@
         if (l.o0 < 1) any = true;
         if (!q) return;
         l.sp = { sy: { x: q.sy, v: q.syv }, ty: { x: q.ty, v: q.tyv }, w: { x: q.w, v: q.wv } };
+        if (fin(q.lf)) { l.lf.x = q.lf; tracing = true; }   // 켜져 있던 몫에서 새 몫으로 갑니다
         if (near(l.sp.sy, l.sy, H) || near(l.sp.ty, l.ty, H) || near(l.sp.w, l.w, H)) any = true;
       });
       // 빠진 것: 있던 자리에 그대로 그려 두고 흐려지게 합니다.
@@ -256,7 +275,6 @@
       moving = true;
       m0 = performance.now();
       playing = false;
-      idle = 0;
       t = TOTAL;
     }
     // 스프링을 dt만큼 옮기고, 모두 제자리에 닿고 다 나타나거나 사라졌으면 끝냅니다.
@@ -296,12 +314,12 @@
       return {
         inView, W, H, C, xs: xs.map((_, c) => gx(c)), xv: xs.map((_, c) => (cxs ? cxs[c].v : 0)),
         nodes: nodes.map((n) => {
-          const tin = timeAt(xs[n.col]), o = moving && n.o0 < 1 ? oOf(n, k) : done ? 1 : clamp((t - tin + 40) / 200) * dr;
-          return { name: n.name, col: n.col, o, y: nY(n), yv: n.sp ? n.sp.y.v : 0, h: nH(n), hv: n.sp ? n.sp.h.v : 0, n: n.sp ? n.sp.n.x : done ? n.v : part(n.v, easeOut(clamp((t - tin) / CNT))), nv: n.sp ? n.sp.n.v : 0 };
+          const tin = timeAt(xs[n.col]), o = moving && n.o0 < 1 ? oOf(n, k) : done ? 1 : clamp((t - tin + 40) / 200);
+          return { name: n.name, col: n.col, o, nf: n.nf.x, y: nY(n), yv: n.sp ? n.sp.y.v : 0, h: nH(n), hv: n.sp ? n.sp.h.v : 0, n: n.sp ? n.sp.n.x : done ? n.v : part(n.v, easeOut(clamp((t - tin) / CNT))), nv: n.sp ? n.sp.n.v : 0 };
         }),
         links: links.map((l) => {
-          const x0 = xs[l.s.col] + NW, x1 = xs[l.t.col], o = moving && l.o0 < 1 ? oOf(l, k) : done ? 1 : clamp((F - x0) / Math.max(1, x1 - x0)) * dr;
-          return { key: l.key, sc: l.s.col, tc: l.t.col, o, sy: lSY(l), syv: l.sp ? l.sp.sy.v : 0, ty: lTY(l), tyv: l.sp ? l.sp.ty.v : 0, w: lW(l), wv: l.sp ? l.sp.w.v : 0 };
+          const x0 = xs[l.s.col] + NW, x1 = xs[l.t.col], o = moving && l.o0 < 1 ? oOf(l, k) : done ? 1 : clamp((F - x0) / Math.max(1, x1 - x0));
+          return { key: l.key, sc: l.s.col, tc: l.t.col, o, lf: l.lf.x, sy: lSY(l), syv: l.sp ? l.sp.sy.v : 0, ty: lTY(l), tyv: l.sp ? l.sp.ty.v : 0, w: lW(l), wv: l.sp ? l.sp.w.v : 0 };
         }),
       };
     });
@@ -309,7 +327,10 @@
     // 그리기: 띠(S자 곡선으로 두 노드를 잇는 띠, 위아래를 1px씩 줄여 이웃한 띠 사이에 카드 바탕색 틈을 둠) · 노드 · 이름과 값
     function drawLink(l) {
       const x0 = gx(l.s.col) + NW, x1 = gx(l.t.col), w = lW(l), i = Math.min(1, w * 0.25), a = lSY(l) + i, b = lTY(l) + i, hh = Math.max(0, w - 2 * i), xm = (x0 + x1) / 2;
-      l.el.setAttribute('d', `M${fx(x0)},${fx(a)}C${fx(xm)},${fx(a)} ${fx(xm)},${fx(b)} ${fx(x1)},${fx(b)}L${fx(x1)},${fx(b + hh)}C${fx(xm)},${fx(b + hh)} ${fx(xm)},${fx(a + hh)} ${fx(x0)},${fx(a + hh)}Z`);
+      const band = (t2) => `M${fx(x0)},${fx(a)}C${fx(xm)},${fx(a)} ${fx(xm)},${fx(b)} ${fx(x1)},${fx(b)}L${fx(x1)},${fx(b + t2)}C${fx(xm)},${fx(b + t2)} ${fx(xm)},${fx(a + t2)} ${fx(x0)},${fx(a + t2)}Z`;
+      l.el.setAttribute('d', band(hh));
+      // 짚은 곳을 지나는 몫: 띠의 위쪽 가장자리부터 그 몫의 폭만큼 첫째 색을 겹칩니다.
+      if (l.lit) { const lit = l.lf.x * w; l.lit.setAttribute('d', lit < 0.4 ? '' : band(Math.max(0.8, Math.min(hh, lit - i)))); }
     }
     let revealing = false;
     function render() {
@@ -317,15 +338,14 @@
       const F = frontAt(t), shown = F < W;
       clipR.setAttribute('width', fx(F));
       clipR.setAttribute('height', H + 16);
-      if (shown !== revealing) { revealing = shown; if (shown) gBands.setAttribute('clip-path', `url(#${cid})`); else gBands.removeAttribute('clip-path'); }
-      if (dr < 1) all.setAttribute('opacity', fx(dr)); else all.removeAttribute('opacity');
+      if (shown !== revealing) { revealing = shown; [gBands, gLit].forEach((g) => { if (shown) g.setAttribute('clip-path', `url(#${cid})`); else g.removeAttribute('clip-path'); }); }
       links.concat(ghosts.links).forEach(drawLink);
-      // 이름표 높이: 노드의 가운데에 맞추되, 열 안에서 위아래 이름표가 겹치면 아래쪽을 밀어 내립니다(그래프 바닥을 넘으면 위로 올립니다).
-      const lh = csz + 3, labY = new Map();
+      // 이름표 높이: 노드의 가운데에 맞추되, 열 안에서 위아래 이름표가 겹치면 아래쪽을 밀어 내립니다(그래프 바닥을 넘으면 위로 올립니다). 두 줄 이름표는 두 줄의 높이로 셉니다.
+      const lh = csz + 3, labY = new Map(), modeOf = (n) => (n.ghost ? 'one' : n.mode || 'one'), lhOf = (n) => (modeOf(n) === 'two' ? 2 : modeOf(n) === 'none' ? 0 : 1) * lh;
       cols.forEach((c, ci) => {
-        const group = c.concat(ghosts.nodes.filter((g) => g.col === ci)).map((n) => ({ n, y: nY(n) + nH(n) / 2 })).sort((a, b) => a.y - b.y);
-        group.forEach((g, k) => { if (k && g.y < group[k - 1].y + lh) g.y = group[k - 1].y + lh; });
-        for (let k = group.length - 1; k >= 0; k--) { const lim = k === group.length - 1 ? H - lh / 2 : group[k + 1].y - lh; if (group[k].y > lim) group[k].y = lim; }
+        const group = c.concat(ghosts.nodes.filter((g) => g.col === ci)).map((n) => ({ n, y: nY(n) + nH(n) / 2, h: lhOf(n) })).sort((a, b) => a.y - b.y);
+        group.forEach((g, k) => { if (k) { const lim = group[k - 1].y + (group[k - 1].h + g.h) / 2; if (g.y < lim) g.y = lim; } });
+        for (let k = group.length - 1; k >= 0; k--) { const lim = k === group.length - 1 ? H - group[k].h / 2 : group[k + 1].y - (group[k + 1].h + group[k].h) / 2; if (group[k].y > lim) group[k].y = lim; }
         group.forEach((g) => labY.set(g.n, g.y));
       });
       nodes.concat(ghosts.nodes).forEach((n) => {
@@ -336,37 +356,90 @@
         n.el.setAttribute('width', NW);
         n.el.setAttribute('height', fx(h));
         n.el.setAttribute('rx', fx(Math.min(rm, NW / 2, h / 2)));
-        const val = n.ghost ? n.v : n.sp ? n.sp.n.x : part(n.v, easeOut(e)), vt = valTxt(whole ? Math.round(val) : val);
-        const first = n.col === 0, cap = n.cap == null ? Math.max(36, xs.length > 1 ? xs[1] - xs[0] - NW - 14 : 80) : n.cap, vw = textW(valTxt(n.v), 700, fam, csz);
-        const nmt = fit(n.name, csz, cap - vw - 5);
+        // 값: 경로를 따라가는 동안, 경로 위의 노드는 그 노드를 지나는 양(제 값 가운데 짚은 곳을 지나는 몫)을 적습니다.
+        // 보이던 값에서 그 양으로 띠의 겹과 같은 스프링 · 같은 때에 옮겨 가고(0으로 떨어졌다 다시 세지 않습니다), 전체 장면으로 돌아갈 때는 제 값으로 돌아갑니다.
+        const base = n.ghost ? n.v : n.sp ? n.sp.n.x : part(n.v, easeOut(e)), val = n.ghost ? base : base * n.nf.x, vt = valTxt(whole ? Math.round(val) : val);
+        const first = n.col === 0, mode = modeOf(n), two = mode === 'two', cap = n.cap == null ? 80 : n.cap;
+        const nmt = mode === 'one' ? n.name : two ? fit(n.name, csz, cap) : '', vtt = mode === 'none' ? '' : vt;
         if (n.nmT !== nmt) { n.nmT = nmt; n.nm.textContent = nmt; }
-        if (n.vlT !== vt) { n.vlT = vt; n.vl.textContent = vt; }
-        n.tx.setAttribute('x', fx(first ? x - 6 : x + NW + 6));
-        n.tx.setAttribute('y', fx(labY.get(n) + (csz === 14 ? 5 : 4)));
+        if (n.vlT !== vtt) { n.vlT = vtt; n.vl.textContent = vtt; }
+        const lx = fx(first ? x - 6 : x + NW + 6), by = labY.get(n) + (csz === 14 ? 5 : 4);
+        n.tx.setAttribute('x', lx);
+        n.tx.setAttribute('y', fx(two ? by - lh / 2 : by));
+        if (two) { n.vl.setAttribute('x', lx); n.vl.setAttribute('dy', lh); n.vl.removeAttribute('dx'); }
+        else { n.vl.removeAttribute('x'); n.vl.removeAttribute('dy'); n.vl.setAttribute('dx', nmt ? 5 : 0); }
         if (!moving) { n.el.setAttribute('opacity', op); n.lg.setAttribute('opacity', op); }
       });
     }
 
-    // 짚기: 노드나 띠를 짚으면 그 앞쪽 경로(거슬러 올라가는 모든 노드와 띠)와 뒤쪽 경로(따라 내려가는 모든 노드와 띠)가 켜지고 나머지는 옅어집니다.
-    const walk = (n, side, ns, ls) => { if (ns.has(n)) return; ns.add(n); n[side].forEach((l) => { ls.add(l); walk(side === 'ins' ? l.s : l.t, side, ns, ls); }); };
-    function trace(o) {
-      const ns = new Set(), ls = new Set(), up = new Set(), down = new Set();
-      if (o.ins) { walk(o, 'ins', up, ls); walk(o, 'outs', down, ls); } else { walk(o.s, 'ins', up, ls); walk(o.t, 'outs', down, ls); ls.add(o); }
-      up.forEach((n) => ns.add(n));
-      down.forEach((n) => ns.add(n));
-      return { ns, ls };
+    // 따라가기: 노드나 띠를 짚으면, 그곳을 지나는 흐름이 앞뒤의 띠와 노드에서 각각 얼마인지를 첫째 색으로 겹쳐 그립니다.
+    // links에는 경로가 없으므로(띠마다의 합만 있습니다) 노드에서 흐름이 고르게 섞인다고 보고 나눕니다:
+    // 뒤쪽은 노드에 들어온 양 가운데 짚은 곳에서 온 몫만큼을 나가는 띠마다 곱하고, 앞쪽은 노드에서 나간 양 가운데 짚은 곳으로 간 몫만큼을 들어오는 띠마다 곱합니다.
+    // 짚은 곳과 바로 이어진 띠의 양은 그대로이고(정확합니다), 두 단계 넘게 떨어진 띠는 이 가정으로 어림한 값입니다.
+    function amounts(o) {
+      const la = new Map(), na = new Map(), hop = new Map(), byCol = nodes.slice().sort((a, b) => a.col - b.col);
+      const sum = (list) => list.reduce((a, l) => a + (la.get(l) || 0), 0);
+      let c0, c1;   // 짚은 곳의 왼쪽 끝 열과 오른쪽 끝 열
+      if (o.ins) {
+        c0 = c1 = o.col;
+        na.set(o, o.v); hop.set(o, 0);
+        o.outs.forEach((l) => { la.set(l, l.v); hop.set(l, 0); });
+        o.ins.forEach((l) => { la.set(l, l.v); hop.set(l, 0); });
+      } else { c0 = o.s.col; c1 = o.t.col; la.set(o, o.v); hop.set(o, 0); }
+      byCol.forEach((n) => {   // 뒤쪽(오른쪽)으로
+        if (n === o || n.col < c1 || (o.ins && n.col === c1)) return;
+        const arr = sum(n.ins);
+        if (!(arr > 0)) return;
+        na.set(n, arr); hop.set(n, n.col - c1 + (o.ins ? 0 : 1));
+        n.outs.forEach((l) => { la.set(l, l.v * (arr / n.inV)); hop.set(l, n.col - c1 + (o.ins ? 0 : 1)); });
+      });
+      byCol.slice().reverse().forEach((n) => {   // 앞쪽(왼쪽)으로
+        if (n === o || n.col > c0 || (o.ins && n.col === c0)) return;
+        const dep = sum(n.outs);
+        if (!(dep > 0)) return;
+        na.set(n, dep); hop.set(n, c0 - n.col + (o.ins ? 0 : 1));
+        n.ins.forEach((l) => { la.set(l, l.v * (dep / n.outV)); hop.set(l, c0 - n.col + (o.ins ? 0 : 1)); });
+      });
+      return { la, na, hop };
     }
-    function light(o) {
-      const { ns, ls } = trace(o);
-      svg.classList.add('is-hover');
-      nodes.forEach((n) => { n.el.classList.toggle('is-lit', ns.has(n)); n.lg.classList.toggle('is-lit', ns.has(n)); n.el.classList.toggle('is-on', n === o); n.lg.classList.toggle('is-on', n === o); });
-      links.forEach((l) => { l.el.classList.toggle('is-lit', ls.has(l)); l.el.classList.toggle('is-on', l === o); });
+    // 겹의 몫은 값이라 Move로 갑니다(넘치지 않음). 짚은 곳에서 한 단계 멀어질 때마다 STEP만큼 늦게 번져, 경로를 따라 퍼져 나가는 것으로 보입니다.
+    const STEP = 70;
+    let atO = null, pinO = null, tracing = false, quiet = 0;
+    const touch = () => { quiet = performance.now() + 6000; };
+    function snapTrace() {
+      links.forEach((l) => { l.lf.x = l.la; l.lf.v = 0; });
+      nodes.forEach((n) => { n.nf.x = n.na; n.nf.v = 0; });
     }
-    function unlight() {
-      svg.classList.remove('is-hover');
-      nodes.forEach((n) => { ['is-lit', 'is-on'].forEach((c) => { n.el.classList.remove(c); n.lg.classList.remove(c); }); });
-      links.forEach((l) => { l.el.classList.remove('is-lit', 'is-on'); });
+    function setTrace(o) {
+      o = o || null;
+      if (o === atO) return;
+      atO = o;
+      const now = performance.now(), A = atO ? amounts(atO) : null;
+      links.forEach((l) => { const a = A ? A.la.get(l) || 0 : 0; l.la = Math.min(1, a / l.v); l.due = a > 0 ? now + (A.hop.get(l) || 0) * STEP : 0; });
+      nodes.forEach((n) => { const a = A ? A.na.get(n) || 0 : 0; n.on = a > 0; n.na = n.on && n.v > 0 ? Math.min(1, a / n.v) : 1; n.due = n.on ? now + (A.hop.get(n) || 0) * STEP : 0; });
+      svg.classList.toggle('is-trace', !!atO);
+      nodes.forEach((n) => { n.el.classList.toggle('is-lit', n.on); n.lg.classList.toggle('is-lit', n.on); n.lg.classList.toggle('is-on', n === atO); n.el.classList.toggle('is-on', n === atO); });
+      if (!inView || !W) snapTrace();   // 화면 밖에서는 번지지 않고 바로 그립니다
+      tracing = true;
+      if (W) render();
+      kick();
     }
+    function stepTrace(dt) {
+      const now = performance.now();
+      let more = false;
+      const go = (sp, to, due) => {
+        if (now < due) { more = true; return; }
+        springTo(sp, to, MK, MC, dt);
+        if (Math.abs(sp.x - to) > 0.00008 || Math.abs(sp.v) > 0.002) more = true; else { sp.x = to; sp.v = 0; }
+      };
+      links.forEach((l) => go(l.lf, l.la, l.due));
+      nodes.forEach((n) => go(n.nf, n.na, n.due));
+      return more;
+    }
+    // 머무는 곳(pin): 마우스를 올린 곳은 잠깐 따라가는 것이라 벗어나면 머물던 곳으로(없으면 전체 장면으로) 돌아가고, 누른 곳만 머뭅니다. 카드 요소에 적어 두어, 데이터가 바뀌어 다시 그려도 이어 갑니다.
+    const keyOf = (o) => (!o ? null : o.ins ? o.name : [o.s.name, o.t.name]);
+    const findO = (k) => (k == null ? null : Array.isArray(k) ? byKey.get(`${k[0]}\u0001${k[1]}`) || null : byName.get(String(k)) || null);
+    const setPin = (o) => { pinO = o || null; card.setAttribute('data-vzb-focus', JSON.stringify(keyOf(pinO))); };
     // 짚을 수 있는 곳의 순서: 노드(열마다 위에서 아래로)에 이어 띠(출발 노드의 열 · 높이 순서)
     let stops = [];
     function order() {
@@ -381,15 +454,8 @@
     let playing = false, seen = false, inView = false, raf = 0, lastStamp = 0;
     const busy = () => playing && !holds.size;
     function advance(dt) {
-      if (idle > 0) {
-        idle = Math.max(0, idle - dt);
-        const q = clamp(idle / DRAIN);
-        dr = q * q * (3 - 2 * q);   // 끝의 DRAIN 동안 흐려집니다
-        if (!idle) restart();
-        return;
-      }
       t = Math.min(TOTAL, t + dt);
-      if (t >= TOTAL) { if (loop) idle = HOLD + DRAIN; else playing = false; }
+      if (t >= TOTAL) playing = false;
     }
     function tick(stamp) {
       raf = 0;
@@ -398,11 +464,12 @@
       lastStamp = stamp;
       if (moving) stepMove(dt);   // 옮겨 가기는 데이터가 바뀐 데 대한 답이라, 마우스가 올라가 있어도 끝까지 갑니다
       else if (busy()) advance(dt);
+      if (tracing) tracing = stepTrace(dt);   // 따라가기는 조작에 대한 답이라, 재생이 멈춰 있어도 갑니다
       render();
-      if (moving || busy()) raf = requestAnimationFrame(tick); else lastStamp = 0;
+      if (moving || busy() || tracing) raf = requestAnimationFrame(tick); else lastStamp = 0;
     }
-    function kick() { if (!raf && inView && card.isConnected && (moving || busy())) raf = requestAnimationFrame(tick); }
-    function restart() { if (moving) settle(); t = 0; dr = 1; idle = 0; }
+    function kick() { if (!raf && inView && card.isConnected && (moving || busy() || tracing)) raf = requestAnimationFrame(tick); }
+    function restart() { if (moving) settle(); t = 0; }
     function play() { restart(); playing = true; lastStamp = 0; render(); kick(); }
     btn.addEventListener('click', play);
     plot.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') holds.add('hover'); });
@@ -415,6 +482,8 @@
     // 이름표는 늘 남기므로 툴팁은 노드의 값을 적지 않고, 이름표가 없는 띠의 값만 적습니다. 툴팁은 이름표가 있는 쪽의 반대쪽에 둡니다.
     // 띠의 툴팁은 열 사이에 뜨므로 노드의 이름표를 덮기 쉽습니다. 툴팁은 남겨 둔 이름표를 덮지 않는 자리를 고릅니다.
     // 짚은 경로의 이름표(is-lit)는 꼭 피하고, 흐려진 이름표는 가볍게 셉니다.
+    // 툴팁은 그래프 안에서(머리의 제목 · 부제를 덮지 않게), 이름표(경로 위의 이름표를 더 무겁게)를 가장 덜 덮는 자리에 둡니다.
+    const tipPlace = () => { const r = plot.getBoundingClientRect(); return { rects: labRects(), within: { left: r.left - 8, right: r.right + 8, top: r.top - 8, bottom: r.bottom + 8 } }; };
     const labRects = () => nodes.filter((n) => n.tx.textContent && n.tx.getAttribute('opacity') !== '0').map((n) => {
       const r = n.tx.getBoundingClientRect();
       return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, weight: n.lg.classList.contains('is-lit') ? 1 : 0.15 };
@@ -428,22 +497,23 @@
       },
       (i) => {
         const o = stops[i], r = plot.getBoundingClientRect(), k2 = r.width / (W || 1);
-        light(o);
+        touch();
+        setTrace(o);
         if (o.ins) {
           const rows = [];
           o.ins.slice().sort((a, b) => a.s.y - b.s.y).forEach((l) => rows.push({ tone: 'f1', box: true, value: show(f, l.v), name: `← ${l.s.name} · ${pct1(l.v / inn(o))}` }));
           o.outs.slice().sort((a, b) => a.t.y - b.t.y).forEach((l) => rows.push({ tone: 'f1', box: true, value: show(f, l.v), name: `→ ${l.t.name} · ${pct1(l.v / out(o))}` }));
           const tb = tipBody({ rows, note: tx(d, o.ins.length && o.outs.length ? '유입 · 유출의 몫' : o.ins.length ? '유입의 몫' : '유출의 몫') }, o.name);
           const first = o.col === 0, x = gx(o.col) + (first ? NW : 0);
-          return { x: r.left + x * k2, y: r.top + (nY(o) + nH(o) / 2) * k2, side: first ? 'right' : 'left', label: o.name, value: tb.node, text: tb.text, avoid: labRects };
+          return { x: r.left + x * k2, y: r.top + (nY(o) + nH(o) / 2) * k2, side: first ? 'right' : 'left', label: o.name, value: tb.node, text: tb.text, avoid: tipPlace };
         }
         const rows = [{ tone: 'f1', box: true, value: pct1(o.v / out(o.s)), name: tx(d, '%s 유출 중', o.s.name) }];
         if (o.t.ins.length > 1) rows.push({ tone: 'f1', box: true, value: pct1(o.v / inn(o.t)), name: tx(d, '%s 유입 중', o.t.name) });
         const tb = tipBody({ value: show(f, o.v), big: true, rows }, `${o.s.name} → ${o.t.name}`);
         const mx = (gx(o.s.col) + NW + gx(o.t.col)) / 2;
-        return { x: r.left + mx * k2, y: r.top + ((lSY(o) + lTY(o)) / 2 + lW(o) / 2) * k2, side: mx < W / 2 ? 'right' : 'left', label: `${o.s.name} → ${o.t.name}`, value: tb.node, text: tb.text, avoid: labRects };
+        return { x: r.left + mx * k2, y: r.top + ((lSY(o) + lTY(o)) / 2 + lW(o) / 2) * k2, side: mx < W / 2 ? 'right' : 'left', label: `${o.s.name} → ${o.t.name}`, value: tb.node, text: tb.text, avoid: tipPlace };
       },
-      unlight, true);
+      () => setTrace(pinO), true);
     plot.addEventListener('keydown', (e) => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       const i = ctl.at(), right = e.key === 'ArrowRight';
@@ -458,10 +528,42 @@
       if (to) ctl.show(to.si);
     });
 
+    // 누른 노드나 띠에 머뭅니다. 머물던 곳을 다시 누르거나 Esc를 누르면 전체 장면으로 돌아갑니다. 키보드는 화살표로 옮긴 곳에서 Enter나 스페이스로 머뭅니다.
+    plot.addEventListener('click', (e) => {
+      let n = e.target, o = null;
+      while (n && n !== svg) { if (hit.has(n)) { o = hit.get(n); break; } n = n.parentNode; }
+      if (!o) return;
+      touch();
+      setPin(o === pinO ? null : o);
+    });
+    plot.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const i = ctl.at();
+      if (i < 0) return;
+      e.preventDefault();
+      touch();
+      setPin(stops[i] === pinO ? null : stops[i]);
+    });
+    card.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || (!pinO && !atO)) return;
+      e.preventDefault();
+      touch();
+      setPin(null);
+      ctl.end();
+      setTrace(null);
+    });
+
     place(1);   // 크기를 알기 전에도 노드의 순서와 짚을 곳은 정해 둡니다
     order();
     if (live) t = TOTAL;   // 마지막 장면에서 시작합니다(앞 장면을 받았으면 layout이 거기서 옮겨 가기를 시작합니다)
     if (from) inView = !!from.inView;   // 앞 카드가 화면에 보이고 있었으면 바로 움직입니다
+    // 처음부터 따라갈 곳: 보는 사람이 머물던 곳(카드 요소의 data-vzb-focus)이 있으면 그것, 없으면 focus(노드의 이름). 둘 다 없으면 전체 장면입니다.
+    {
+      const saved = card.getAttribute('data-vzb-focus');
+      let o = null;
+      if (saved != null) { try { o = findO(JSON.parse(saved)); } catch (e) { o = null; } } else o = findO(d.focus);
+      if (o) { pinO = o; setTrace(o); snapTrace(); }   // 처음에는 번지지 않고 그 장면으로 시작합니다(앞 장면을 받았으면 begin이 거기서 이어 갑니다)
+    }
     onSize(plot, (w, h) => { layout(w, h); order(); if (live && !moving) { t = TOTAL; render(); } });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (W) layout(W, H); });
     // 화면에 처음 보일 때 그어집니다. 화면 밖에 있는 동안은 멈춰 둡니다.
@@ -476,4 +578,16 @@
       }, { threshold: 0.3 });
       io.observe(card);
     } else { inView = true; start(); }
+    // 갤러리(data-vzb-loop): 다 그어진 뒤, 손을 대기 전과 손을 뗀 지 6초 뒤부터 전체 장면에서 시작해 마지막 열의 노드를 위에서부터 차례로 따라가 보이고 전체로 돌아옵니다.
+    if (loop) {
+      let k = 0;
+      const timer = setInterval(() => {
+        if (!card.isConnected) { clearInterval(timer); return; }
+        if (!inView || playing || moving || holds.size || t < TOTAL || performance.now() < quiet) return;
+        const tour = [null, ...cols[C - 1].slice().sort((a, b) => a.y - b.y)];
+        k = (k + 1) % tour.length;
+        pinO = tour[k];   // 갤러리의 둘러보기는 카드 요소에 적지 않습니다
+        setTrace(pinO);
+      }, HOLD);
+    }
   });

@@ -1,17 +1,26 @@
 {
-  "title": "Order Fulfillment",
-  "subtitle": "Orders from placement to delivery outcome, October 2026",
+  "title": "New Customer Journeys",
+  "subtitle": "Channel, first category and 90 days later · customers who joined in Q3 2026",
   "lang": "en",
   "format": "count",
   "paths": [
-    { "path": ["Placed", "Paid", "Own warehouse", "Delivered"], "value": 1580 },
-    { "path": ["Placed", "Paid", "Own warehouse", "Returned"], "value": 105 },
-    { "path": ["Placed", "Paid", "Own warehouse", "Cancelled"], "value": 65 },
-    { "path": ["Placed", "Paid", "Partner 3PL", "Delivered"], "value": 690 },
-    { "path": ["Placed", "Paid", "Partner 3PL", "Returned"], "value": 55 },
-    { "path": ["Placed", "Paid", "Partner 3PL", "Cancelled"], "value": 35 },
-    { "path": ["Placed", "Paid", "Backordered", "Delivered"], "value": 110 },
-    { "path": ["Placed", "Paid", "Backordered", "Cancelled"], "value": 160 },
-    { "path": ["Placed", "Payment failed"], "value": 200 }
+    { "path": ["Search", "Grocery", "Repeat"], "value": 1060 },
+    { "path": ["Search", "Grocery", "One-time"], "value": 650 },
+    { "path": ["Search", "Beauty", "Repeat"], "value": 480 },
+    { "path": ["Search", "Beauty", "One-time"], "value": 470 },
+    { "path": ["Search", "Apparel", "Repeat"], "value": 390 },
+    { "path": ["Search", "Apparel", "One-time"], "value": 750 },
+    { "path": ["Ads", "Grocery", "Repeat"], "value": 280 },
+    { "path": ["Ads", "Grocery", "One-time"], "value": 400 },
+    { "path": ["Ads", "Beauty", "Repeat"], "value": 350 },
+    { "path": ["Ads", "Beauty", "One-time"], "value": 840 },
+    { "path": ["Ads", "Apparel", "Repeat"], "value": 200 },
+    { "path": ["Ads", "Apparel", "One-time"], "value": 1330 },
+    { "path": ["Referral", "Grocery", "Repeat"], "value": 980 },
+    { "path": ["Referral", "Grocery", "One-time"], "value": 280 },
+    { "path": ["Referral", "Beauty", "Repeat"], "value": 650 },
+    { "path": ["Referral", "Beauty", "One-time"], "value": 330 },
+    { "path": ["Referral", "Apparel", "Repeat"], "value": 280 },
+    { "path": ["Referral", "Apparel", "One-time"], "value": 280 }
   ]
 }

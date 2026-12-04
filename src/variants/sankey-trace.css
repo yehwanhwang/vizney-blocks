@@ -14,7 +14,10 @@
 .vzb-sk-svg.is-trace .vzb-sk-trace { opacity: 1; }
 .vzb-sk-tr { fill: var(--vzb-primary); }
 .vzb-sk-tl { fill: none; stroke: var(--vzb-primary); }
-.vzb-sk-node { fill: var(--vzb-ink); stroke: transparent; stroke-width: 10px; pointer-events: all; cursor: pointer; }   /* 투명한 테두리는 가는 노드를 짚기 쉽게 하는 손 닿는 자리 */
+.vzb-sk-node { fill: var(--vzb-ink); fill-opacity: 0.2; stroke: transparent; stroke-width: 6px; pointer-events: all; cursor: pointer; }   /* 노드의 판: 띠보다 한 단계 진한 면 */
+.vzb-dark .vzb-sk-node { fill-opacity: 0.26; }
+.vzb-sk-svg.is-trace .vzb-sk-node.is-on { fill: var(--vzb-primary); fill-opacity: 1; }
+.vzb-sk-edge { fill: none; stroke: var(--vzb-ink); stroke-width: 1.5px; pointer-events: none; }   /* 노드의 두 모서리: 짚은 흐름 위에서도 늘 보입니다 */   /* 투명한 테두리는 가는 노드를 짚기 쉽게 하는 손 닿는 자리 */
 .vzb-sk-lab { font-size: 14px; paint-order: stroke; stroke: var(--vzb-card); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; transition: opacity var(--vzb-fade); }
 .vzb-sk-nm { font-weight: 400; fill: var(--vzb-ink-2); }
 .vzb-sk-val { font-weight: 700; fill: var(--vzb-ink); font-variant-numeric: tabular-nums; }

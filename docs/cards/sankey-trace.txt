@@ -237,7 +237,10 @@
 .vzb-sk-svg.is-trace .vzb-sk-trace { opacity: 1; }
 .vzb-sk-tr { fill: var(--vzb-primary); }
 .vzb-sk-tl { fill: none; stroke: var(--vzb-primary); }
-.vzb-sk-node { fill: var(--vzb-ink); stroke: transparent; stroke-width: 10px; pointer-events: all; cursor: pointer; }   /* 투명한 테두리는 가는 노드를 짚기 쉽게 하는 손 닿는 자리 */
+.vzb-sk-node { fill: var(--vzb-ink); fill-opacity: 0.2; stroke: transparent; stroke-width: 6px; pointer-events: all; cursor: pointer; }   /* 노드의 판: 띠보다 한 단계 진한 면 */
+.vzb-dark .vzb-sk-node { fill-opacity: 0.26; }
+.vzb-sk-svg.is-trace .vzb-sk-node.is-on { fill: var(--vzb-primary); fill-opacity: 1; }
+.vzb-sk-edge { fill: none; stroke: var(--vzb-ink); stroke-width: 1.5px; pointer-events: none; }   /* 노드의 두 모서리: 짚은 흐름 위에서도 늘 보입니다 */   /* 투명한 테두리는 가는 노드를 짚기 쉽게 하는 손 닿는 자리 */
 .vzb-sk-lab { font-size: 14px; paint-order: stroke; stroke: var(--vzb-card); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; transition: opacity var(--vzb-fade); }
 .vzb-sk-nm { font-weight: 400; fill: var(--vzb-ink-2); }
 .vzb-sk-val { font-weight: 700; fill: var(--vzb-ink); font-variant-numeric: tabular-nums; }
@@ -253,46 +256,82 @@
 <div class="vzb-card" data-vzb="sankey-trace">
 <script type="application/json">
 {
-  "title": "Order Fulfillment",
-  "subtitle": "Orders from placement to delivery outcome, October 2026",
+  "title": "New Customer Journeys",
+  "subtitle": "Channel, first category and 90 days later · customers who joined in Q3 2026",
   "lang": "en",
   "format": "count",
   "paths": [
     {
-      "path": ["Placed", "Paid", "Own warehouse", "Delivered"],
-      "value": 1580
+      "path": ["Search", "Grocery", "Repeat"],
+      "value": 1060
     },
     {
-      "path": ["Placed", "Paid", "Own warehouse", "Returned"],
-      "value": 105
+      "path": ["Search", "Grocery", "One-time"],
+      "value": 650
     },
     {
-      "path": ["Placed", "Paid", "Own warehouse", "Cancelled"],
-      "value": 65
+      "path": ["Search", "Beauty", "Repeat"],
+      "value": 480
     },
     {
-      "path": ["Placed", "Paid", "Partner 3PL", "Delivered"],
-      "value": 690
+      "path": ["Search", "Beauty", "One-time"],
+      "value": 470
     },
     {
-      "path": ["Placed", "Paid", "Partner 3PL", "Returned"],
-      "value": 55
+      "path": ["Search", "Apparel", "Repeat"],
+      "value": 390
     },
     {
-      "path": ["Placed", "Paid", "Partner 3PL", "Cancelled"],
-      "value": 35
+      "path": ["Search", "Apparel", "One-time"],
+      "value": 750
     },
     {
-      "path": ["Placed", "Paid", "Backordered", "Delivered"],
-      "value": 110
+      "path": ["Ads", "Grocery", "Repeat"],
+      "value": 280
     },
     {
-      "path": ["Placed", "Paid", "Backordered", "Cancelled"],
-      "value": 160
+      "path": ["Ads", "Grocery", "One-time"],
+      "value": 400
     },
     {
-      "path": ["Placed", "Payment failed"],
+      "path": ["Ads", "Beauty", "Repeat"],
+      "value": 350
+    },
+    {
+      "path": ["Ads", "Beauty", "One-time"],
+      "value": 840
+    },
+    {
+      "path": ["Ads", "Apparel", "Repeat"],
       "value": 200
+    },
+    {
+      "path": ["Ads", "Apparel", "One-time"],
+      "value": 1330
+    },
+    {
+      "path": ["Referral", "Grocery", "Repeat"],
+      "value": 980
+    },
+    {
+      "path": ["Referral", "Grocery", "One-time"],
+      "value": 280
+    },
+    {
+      "path": ["Referral", "Beauty", "Repeat"],
+      "value": 650
+    },
+    {
+      "path": ["Referral", "Beauty", "One-time"],
+      "value": 330
+    },
+    {
+      "path": ["Referral", "Apparel", "Repeat"],
+      "value": 280
+    },
+    {
+      "path": ["Referral", "Apparel", "One-time"],
+      "value": 280
     }
   ]
 }
@@ -833,7 +872,7 @@
   // 위아래 화살표는 노드(열마다 위에서 아래로)에 이어 띠를 차례로 짚고, 좌우 화살표는 노드에서 가장 큰 띠를 따라 이웃 열의 노드로, 띠에서 출발 · 도착 노드로 옮깁니다.
   // 데이터가 바뀌어 다시 그릴 때(data-vzb-live)는 처음부터 긋지 않고, 노드와 띠가 있던 자리와 폭에서 새 값으로 옮겨 가며(Move) 짚은 곳은 이어 갑니다.
   // 같은 이름의 노드, 같은 출발 · 도착의 띠가 같은 그림이고, 새 것은 제자리에서 나타나며 빠진 것은 흐려집니다. 열의 수나 카드 크기가 달라지면 바로 그립니다.
-  // 카드를 감싼 요소에 data-vzb-loop가 있으면(갤러리) 손을 대기 전까지 마지막 열의 노드를 작은 것부터 차례로 따라가 보이고 전체 장면으로 돌아옵니다.
+  // 카드를 감싼 요소에 data-vzb-loop가 있으면(갤러리) 손을 대기 전까지 마지막 열의 노드에 이어 첫 열의 노드를 차례로 따라가 보이고 전체 장면으로 돌아옵니다.
   mount('sankey-trace', (card, d, f) => {
     // 걸러서 남은 흐름이 없을 때(links가 빈 배열이거나 값이 모두 0)는 오류가 아니라 빈 화면입니다.
     const none = () => {
@@ -904,7 +943,7 @@
     const TOTALV = P.reduce((a, q) => a + q.v, 0) || 1;
     // 띠마다 그 띠를 지나는 실의 목록(st): 경로 q의 k번째 띠라는 뜻입니다. 띠 안에서의 자리(so: 출발 쪽, to: 도착 쪽)는 자리를 잡을 때 정합니다.
     links.forEach((l) => { l.st = []; });
-    P.forEach((q, i) => { q.i = i; q.ls.forEach((l, k) => l.st.push({ q, k, so: 0, to: 0 })); });
+    P.forEach((q, i) => { q.i = i; q.es = q.ls.map((l, k) => { const e = { q, k, so: 0, to: 0 }; l.st.push(e); return e; }); });
     const whole = links.every((l) => Number.isInteger(l.v));
     const pct1 = (r) => `${num(r * 100, 1)}%`;
     const unitOf = (u) => (u && !/^[A-Za-z]{2}/.test(u) ? u : '');   // 노드 옆 값: 단위가 영어 낱말이면 빼고(툴팁과 표에는 남습니다), 기호와 한 글자 단위는 붙입니다
@@ -949,8 +988,8 @@
     clip.append(clipR);
     clipT.append(clipS);
     defs.append(clip, clipT);
-    const all = svgEl('g', {}), gRest = svgEl('g', {}), gTrace = svgEl('g', { class: 'vzb-sk-trace', 'clip-path': `url(#${cid}t)` }), gNodes = svgEl('g', {}), gLabs = svgEl('g', {});
-    all.append(gRest, gTrace, gNodes, gLabs);
+    const all = svgEl('g', {}), gRest = svgEl('g', {}), gTrace = svgEl('g', { class: 'vzb-sk-trace', 'clip-path': `url(#${cid}t)` }), gNodes = svgEl('g', {}), gEdges = svgEl('g', {}), gLabs = svgEl('g', {});
+    all.append(gRest, gNodes, gTrace, gEdges, gLabs);   // 노드의 판 위로 짚은 흐름이 지나가고, 노드의 두 모서리 선은 그 위에 늘 보입니다
     svg.append(defs, all);
     const hit = new Map();   // 눈에 보이는 요소 → 짚을 대상(노드 또는 띠)
     const SP = (x) => ({ x, v: 0 });
@@ -963,6 +1002,7 @@
     };
     const makeNode = (n) => {
       n.el = svgEl('rect', { class: 'vzb-sk-node' });
+      n.ed = svgEl('path', { class: 'vzb-sk-edge' });
       n.lg = svgEl('g', { class: 'vzb-sk-lg' });
       n.tx = svgText(0, 0, '', 'vzb-sk-lab', n.col === 0 ? 'end' : 'start');
       n.nm = svgEl('tspan', { class: 'vzb-sk-nm' });
@@ -970,10 +1010,12 @@
       n.tx.append(n.nm, n.vl);
       n.lg.append(n.tx);
       gNodes.append(n.el);
+      gEdges.append(n.ed);
       gLabs.append(n.lg);
       if (n.ghost) return;
       hit.set(n.el, n);
       n.a = 0;
+      n.segs = [];
     };
     links.forEach(makeLink);
     nodes.forEach(makeNode);
@@ -989,7 +1031,7 @@
     // 자리 잡기. 노드 사이의 틈(PAD)은 그래프 높이의 12%(가운데 열의 이름표가 들어갈 만큼은 늘 둡니다), 띠가 차지하는 높이는 가장 큰 열이라도 그래프의 72%까지입니다.
     // 띠가 높이를 다 채우면 휘는 모양이 보이지 않고 회색 벽처럼 읽히기 때문입니다. 열마다 가운데에 쌓은 뒤 연결된 노드의 가운데로 끌어당기며 겹치지 않게 벌립니다.
     const FILL = 0.72, sum = (c) => c.reduce((a, n) => a + n.v, 0);
-    let W = 0, H = 0, ky = 1, NW = 6, PAD = 28, TOP = 0, csz = 14, lh = 17, rm = 3, xs = [], tight = false;
+    let W = 0, H = 0, ky = 1, NW = 18, PAD = 28, TOP = 0, csz = 14, lh = 17, rm = 3, xs = [], tight = false;
     function place(h) {
       TOP = C > 2 ? lh + 6 : 0;   // 가운데 열의 맨 위 노드는 그 위에 이름표를 적습니다
       const avail = Math.max(1, h - TOP);
@@ -1087,7 +1129,7 @@
       svg.classList.toggle('is-tight', tight);
       csz = tight ? 12 : 14;
       lh = csz + 3;
-      NW = tight ? 4 : 6;
+      NW = tight ? 10 : 18;
       place(h);
       const wide = (c) => Math.max(0, ...cols[c].map((n) => (tight ? Math.max(nmW(n), vlW(n)) : nmW(n) + 5 + vlW(n))));
       const Lm = Math.min(wide(0) + 12, w * 0.24), Rm = C > 1 ? Math.min(wide(C - 1) + 12, w * 0.28) : 0;
@@ -1162,7 +1204,7 @@
       snap();
       nodes.forEach((n) => { n.o0 = 1; });
       links.forEach((l) => { l.o0 = 1; });
-      ghosts.forEach((g) => { if (g.link) g.r.remove(); else { g.el.remove(); g.lg.remove(); } });
+      ghosts.forEach((g) => { if (g.link) g.r.remove(); else { g.el.remove(); g.ed.remove(); g.lg.remove(); } });
       ghosts = [];
     }
 
@@ -1195,6 +1237,21 @@
         else { g.el.setAttribute('d', curve(x0, x1, a + tw / 2, b + tw / 2)); g.el.setAttribute('stroke-width', fx(Math.max(1.25, tw))); }
       });
     }
+    // 노드 안: 짚은 흐름의 실이 들어온 높이에서 나갈 높이로 건너갑니다. 노드는 흐름을 다시 묶는 자리라, 들어오는 띠는 출발 노드별로 · 나가는 띠는 도착 노드별로 쌓여
+    // 같은 실도 양쪽에서 높이가 다릅니다. 그 건너가는 길을 노드의 폭 안에 그려, 짚은 흐름이 노드를 지나서도 끊기지 않게 합니다. 노드에서 시작하거나 끝나는 실은 그 높이로 노드를 채웁니다.
+    const endOf = (l, off, v, key) => { const w = l.q.w.x, i = w > 2.5 ? 0.75 : 0, k = (w - 2 * i) / l.v; return [l.q[key].x + i + off * k, v * k]; };
+    function drawNode(n, x0) {
+      const x1 = x0 + NW, xm = (x0 + x1) / 2;
+      n.segs.forEach((g) => {
+        let [a, ta] = g.li ? endOf(g.li, g.to, g.v, 'yt') : [0, 0];
+        const [b, tb] = g.lo ? endOf(g.lo, g.so, g.v, 'ys') : [a, ta];
+        if (!g.li) { a = b; ta = tb; }
+        const thick = Math.max(ta, tb) >= 4;
+        if (thick !== g.thick) { g.thick = thick; g.el.setAttribute('class', thick ? 'vzb-sk-tr' : 'vzb-sk-tl'); }
+        if (thick) { g.el.setAttribute('d', `M${fx(x0)},${fx(a)}C${fx(xm)},${fx(a)} ${fx(xm)},${fx(b)} ${fx(x1)},${fx(b)}L${fx(x1)},${fx(b + tb)}C${fx(xm)},${fx(b + tb)} ${fx(xm)},${fx(a + ta)} ${fx(x0)},${fx(a + ta)}Z`); g.el.removeAttribute('stroke-width'); }
+        else { g.el.setAttribute('d', curve(x0, x1, a + ta / 2, b + tb / 2)); g.el.setAttribute('stroke-width', fx(Math.max(1.25, (ta + tb) / 2))); }
+      });
+    }
     let revealing = false;
     function render() {
       if (!W) return;
@@ -1224,6 +1281,9 @@
         n.el.setAttribute('width', NW);
         n.el.setAttribute('height', fx(hh));
         n.el.setAttribute('rx', fx(Math.min(rm, NW / 2, hh / 2)));
+        n.ed.setAttribute('d', `M${fx(x + 0.75)},${fx(y0)}V${fx(y0 + hh)}M${fx(x + NW - 0.75)},${fx(y0)}V${fx(y0 + hh)}`);
+        n.ed.setAttribute('opacity', n.ghost ? fx(oOf(n, k)) : moving && n.o0 < 1 ? fx(oOf(n, k)) : fx(clamp((t - timeAt(x) + 40) / 200)));
+        if (!n.ghost) drawNode(n, x);
         const op = n.ghost ? fx(oOf(n, k)) : moving && n.o0 < 1 ? fx(oOf(n, k)) : fx(clamp((t - timeAt(x) + 40) / 200));
         n.el.setAttribute('opacity', op);
         n.lg.setAttribute('opacity', op);
@@ -1263,6 +1323,23 @@
         });
         l.segs.forEach((g) => { g.el = svgEl('path', {}); gTrace.append(g.el); });
       });
+      // 노드 안의 길: 짚은 실마다 들어온 띠 안의 자리(to)와 나가는 띠 안의 자리(so). 같은 띠에서 같은 띠로 가며 양쪽에서 맞닿은 실은 하나로 이어 붙입니다.
+      nodes.forEach((n) => { n.segs = []; });
+      if (!o) return;
+      const raw = new Map(nodes.map((n) => [n, []])), ix = (l) => (l ? l.i : -1), near = (x, y) => Math.abs(x - y) < 1e-6;
+      P.forEach((q) => {
+        if (!on(q)) return;
+        q.ns.forEach((n, k) => { const ei = k > 0 ? q.es[k - 1] : null, eo = k < q.ls.length ? q.es[k] : null; raw.get(n).push({ li: ei ? q.ls[k - 1] : null, to: ei ? ei.to : 0, lo: eo ? q.ls[k] : null, so: eo ? eo.so : 0, v: q.v }); });
+      });
+      nodes.forEach((n) => {
+        if (n === o) return;   // 짚은 노드는 지나는 것이 모두 짚은 흐름이라, 판 전체를 첫째 색으로 칠합니다
+        raw.get(n).sort((a, b) => ix(a.li) - ix(b.li) || a.to - b.to || ix(a.lo) - ix(b.lo) || a.so - b.so).forEach((e) => {
+          const p = n.segs[n.segs.length - 1];
+          if (p && p.li === e.li && p.lo === e.lo && (!e.li || near(p.to + p.v, e.to)) && (!e.lo || near(p.so + p.v, e.so))) p.v += e.v;
+          else n.segs.push(Object.assign(e, { el: null, thick: null }));
+        });
+        n.segs.forEach((g) => { g.el = svgEl('path', {}); gTrace.append(g.el); });
+      });
     }
     function setTrace(o, quick) {
       o = o || null;
@@ -1270,7 +1347,7 @@
       atO = o;
       nodes.forEach((n) => { n.a = 0; });
       if (o) P.forEach((q) => { if (o.ins ? q.ns.includes(o) : q.ls.includes(o)) q.ns.forEach((n) => { n.a += q.v; }); });
-      nodes.forEach((n) => { n.on = n.a > 0; n.lg.classList.toggle('is-lit', n.on); n.lg.classList.toggle('is-on', n === o); });
+      nodes.forEach((n) => { n.on = n.a > 0; n.lg.classList.toggle('is-lit', n.on); n.lg.classList.toggle('is-on', n === o); n.el.classList.toggle('is-on', n === o); });
       svg.classList.toggle('is-trace', !!o);
       // 전체 장면으로 돌아갈 때는 켜져 있던 실을 그대로 두고 흐려지게 합니다(Fade). 새로 짚으면 그 실로 바꿔, 시작하는 열부터 오른쪽으로 긋습니다.
       if (o) { shownO = o; segs(); }
@@ -1415,13 +1492,13 @@
       }, { threshold: 0.3 });
       io.observe(card);
     } else { inView = true; start(); }
-    // 갤러리(data-vzb-loop): 다 그어진 뒤, 손을 대기 전과 손을 뗀 지 6초 뒤부터 전체 장면에서 시작해 마지막 열의 노드를 작은 것부터 차례로 따라가 보이고 전체로 돌아옵니다.
+    // 갤러리(data-vzb-loop): 다 그어진 뒤, 손을 대기 전과 손을 뗀 지 6초 뒤부터 전체 장면에서 시작해 마지막 열의 노드(어디서 왔는지)에 이어 첫 열의 노드(어디로 갔는지)를 위에서부터 차례로 따라가 보이고 전체로 돌아옵니다.
     if (loop) {
       let j = 0;
       const timer = setInterval(() => {
         if (!card.isConnected) { clearInterval(timer); return; }
         if (!inView || playing || holds.size || t < TOTAL || performance.now() < quiet) return;
-        const tour = [null, ...cols[C - 1].slice().sort((a, b) => a.v - b.v)];
+        const byY = (a, b) => a.y - b.y, tour = [null, ...cols[C - 1].slice().sort(byY), ...(C > 1 ? cols[0].slice().sort(byY) : [])];
         j = (j + 1) % tour.length;
         pinO = tour[j];   // 갤러리의 둘러보기는 카드 요소에 적지 않습니다
         setTrace(pinO);

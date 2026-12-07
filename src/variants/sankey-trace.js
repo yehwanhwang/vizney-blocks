@@ -8,9 +8,9 @@
   // 고르기 전에는 들어오는 띠와 나가는 띠가 모두 있는 노드를 차례로(열마다 위에서 아래로) 짚어 보입니다. 전체 장면은 색 없이 회색 띠뿐이라, 이 카드가 무엇을 보여 주는지가 짚어야 보이기 때문입니다. 그런 노드가 없으면 모든 노드를 돕니다.
   // 마우스를 올리거나 키보드로 들어오면 멈추고, 보는 사람이 누른 곳이 있으면 돌지 않습니다. 머물던 곳을 풀면(다시 누르기 · Esc) 전체 장면으로 돌아갔다가 6초 뒤부터 다시 돕니다. 화면 밖에서는 멈춥니다.
   // tour를 false로 적으면 돌지 않고 전체 장면에 멈춥니다. focus(노드의 이름)를 적으면 그 노드를 짚은 장면에서 시작하고 돌지 않습니다.
-  // 마우스를 올린 곳은 잠깐, 누른 곳(키보드는 Enter)은 머물고, 머물던 곳을 다시 누르거나 Esc를 누르면 전체 장면으로 돌아갑니다. 띠를 짚으면 그 띠 하나와 양 끝 노드에서의 몫을 보입니다.
-  // 화면에 들어올 때는 띠가 왼쪽에서 오른쪽으로 한 번 그어집니다. 다시 보기 단추로 되풀이합니다.
-  // 툴팁은 그림에 적은 값을 되풀이하지 않습니다: 짚은 곳이 전체에서 차지하는 몫과, 자리가 없어 이름표를 줄이거나 적지 못한 노드의 값 · 몫만 적습니다.
+  // 노드 · 이름표 · 띠에 마우스를 올린 곳은 잠깐, 누른 곳(키보드는 Enter)은 머물고, 머물던 곳을 다시 누르거나 Esc를 누르면 전체 장면으로 돌아갑니다. 띠를 짚으면 그 띠 하나와 양 끝 노드에서의 몫을 보입니다.
+  // 화면에 들어올 때는 띠가 왼쪽에서 오른쪽으로 한 번 그어집니다. 그어지는 동안 마우스를 올리거나 키보드로 들어오면 멈추지 않고 곧바로 다 그어집니다(덜 그어진 장면에서는 짚어도 읽을 것이 없습니다). 다시 보기 단추로 되풀이합니다.
+  // 값과 몫은 이름표에 적으므로 툴팁은 띄우지 않습니다. 자리가 좁아 이름표를 줄이거나 적지 못한 노드가 있을 때만, 그 이름 · 값 · 몫을 그래프 아래(자리가 없으면 위)에 적어 그림을 덮지 않습니다.
   // 위아래 화살표는 노드(열마다 위에서 아래로)에 이어 띠를 차례로 짚고, 좌우 화살표는 노드에서 가장 큰 띠를 따라 이웃 열의 노드로, 띠에서 출발 · 도착 노드로 옮깁니다.
   // 데이터가 바뀌어 다시 그릴 때(data-vzb-live)는 처음부터 긋지 않고, 노드와 띠가 있던 자리와 폭에서 새 값으로 옮겨 가며(Move) 짚은 곳은 이어 갑니다.
   // 같은 이름의 노드, 같은 출발 · 도착의 띠가 같은 그림이고, 새 것은 제자리에서 나타나며 빠진 것은 흐려집니다. 열의 수나 카드 크기가 달라지면 바로 그립니다.
@@ -122,12 +122,14 @@
       n.nm = svgEl('tspan', { class: 'vzb-sk-nm' });
       n.vl = svgEl('tspan', { class: 'vzb-sk-val' });
       n.sh = svgEl('tspan', { class: 'vzb-sk-sh' });
+      n.hr = svgEl('rect', { class: 'vzb-sk-hit' });   // 이름표의 손 닿는 자리: 글자 사이의 틈에서도 짚이게 글 뒤에 깝니다
       n.tx.append(n.nm, n.vl, n.sh);
-      n.lg.append(n.tx);
+      n.lg.append(n.hr, n.tx);
       gNodes.append(n.el);
       gLabs.append(n.lg);
       if (n.ghost) return;
       hit.set(n.el, n);
+      hit.set(n.lg, n);
       n.lab = null;
     };
     links.forEach(makeLink);
@@ -223,7 +225,8 @@
 
     // 이름표의 자리와 글: 첫 열은 노드 왼쪽, 마지막 열은 노드 오른쪽에 노드 가운데 높이로, 가운데 열은 노드 바로 위에 적습니다. 글은 '이름 값'이고, 짚은 노드와 이어진 노드는 '이름 값 · 몫'입니다.
     // 자리가 모자라면 한 줄 → 두 줄(이름 / 값 · 몫, 첫 열과 마지막 열만) → 값과 몫만 → 적지 않음으로 줄입니다(줄이거나 적지 않은 것은 툴팁과 표에 남습니다). 자리는 몫까지 적을 때의 폭으로 잡습니다.
-    const nmW = (n) => textW(n.name, 400, fam, csz), vlW = (n) => textW(valTxt(n.v), 700, fam, csz);
+    // 이름표의 자리는 그 노드가 적을 수 있는 가장 넓은 값(노드의 값과, 이어진 띠의 값)에 맞춰 잡습니다. 짚었을 때 띠의 값이 더 길어 몫이 잘리지 않게 하기 위해서입니다.
+    const nmW = (n) => textW(n.name, 700, fam, csz), vW = (v) => textW(valTxt(whole ? Math.round(v) : v), 700, fam, csz), vlW = (n) => Math.max(vW(n.v), ...n.ins.map((l) => vW(l.v)), ...n.outs.map((l) => vW(l.v)));
     // 노드마다 지금 적을 글(L)을 정합니다: 자리에 드는 가장 넉넉한 꼴을 고릅니다.
     // 한 줄(이름 값 · 몫) → 두 줄(이름 / 값 · 몫) → 두 줄(이름 / 값) → 값 · 몫 → 값 → 적지 않음. 두 줄은 첫 열과 마지막 열만 씁니다. 이름이나 몫을 적지 못한 노드(cut)는 툴팁이 대신 적습니다.
     function relabel() {
@@ -233,6 +236,8 @@
         const L = wN + 5 + wV + wS <= cap ? { nm: n.name, vl: vt, sh: st } : edge && wV + wS <= cap ? { nm: fit(n.name, csz, cap), vl: vt, sh: st, two: true } : edge && wV <= cap ? { nm: fit(n.name, csz, cap), vl: vt, sh: '', two: true }
           : wV + wS <= cap ? { nm: '', vl: vt, sh: st } : wV <= cap ? { nm: '', vl: vt, sh: '' } : { nm: '', vl: '', sh: '' };
         L.cut = !L.nm || (!!st && !L.sh);
+        const wSh = L.sh ? wS : 0, wNm = L.nm ? textW(L.nm, n === atO ? 700 : 400, fam, csz) : 0;
+        L.w = !L.vl ? 0 : L.two ? Math.max(wNm, wV + wSh) : (wNm ? wNm + 5 : 0) + wV + wSh;
         n.L = L;
       });
     }
@@ -403,6 +408,10 @@
         n.tx.setAttribute('y', fx(ly));
         if (two) { n.vl.setAttribute('x', lx); n.vl.setAttribute('dy', lh); n.vl.removeAttribute('dx'); }
         else { n.vl.removeAttribute('x'); n.vl.removeAttribute('dy'); n.vl.setAttribute('dx', nmt ? 5 : 0); }
+        n.hr.setAttribute('x', fx((n.col === 0 ? +lx - L.w : +lx) - 4));
+        n.hr.setAttribute('y', fx(ly - csz - 1));
+        n.hr.setAttribute('width', fx(L.w ? L.w + 8 : 0));
+        n.hr.setAttribute('height', fx(L.w ? (two ? 2 : 1) * lh + 4 : 0));
       });
     }
 
@@ -459,14 +468,15 @@
     // 재생: 화면에 보이고(inView) 마우스 · 포커스로 잠시 멈추지 않았을 때(holds)만 그어집니다. 카드가 페이지에서 빠지면 멈춥니다.
     const holds = new Set();
     let playing = false, seen = false, inView = false, raf = 0, lastStamp = 0;
-    const busy = () => playing && !holds.size;
+    const busy = () => playing;
     function tick(stamp) {
       raf = 0;
       if (!card.isConnected || !inView) { lastStamp = 0; return; }
       const dt = lastStamp ? Math.min(64, stamp - lastStamp) : 16;
       lastStamp = stamp;
       if (moving) stepMove(dt);   // 옮겨 가기와 짚기는 데이터 · 조작에 대한 답이라, 마우스가 올라가 있어도 끝까지 갑니다
-      if (busy()) { t = Math.min(TOTAL, t + dt); if (t >= TOTAL) { playing = false; quiet = Math.max(quiet, performance.now() + 600); } }
+      if (busy()) { t = Math.min(TOTAL, t + dt * (holds.size ? 8 : 1));   // 그어지는 동안 마우스 · 포커스가 들어오면 멈추지 않고 곧바로 다 긋습니다
+         if (t >= TOTAL) { playing = false; quiet = Math.max(quiet, performance.now() + 600); } }
       if (sw && performance.now() - sw.t0 >= sw.dur) sw = null;
       render();
       if (moving || busy() || sw) raf = requestAnimationFrame(tick); else lastStamp = 0;
@@ -479,12 +489,8 @@
     plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) holds.add('focus'); });   // 키보드로 들어왔을 때만 멈춥니다
     plot.addEventListener('blur', () => { holds.delete('focus'); kick(); });
 
-    // 툴팁: 그림에 적은 값은 되풀이하지 않습니다. 짚은 곳이 전체에서 차지하는 몫을 적고, 이름표를 줄였거나 적지 못한 노드가 있으면 그 이름 · 값 · 몫을 적습니다.
-    const labRects = () => nodes.filter((n) => n.tx.textContent).map((n) => {
-      const r = n.tx.getBoundingClientRect();
-      return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, weight: n.lab || n === atO || !atO ? 1 : 0.15 };
-    });
-    const tipPlace = () => { const r = plot.getBoundingClientRect(); return { rects: labRects(), within: { left: r.left - 8, right: r.right + 8, top: r.top - 8, bottom: r.bottom + 8 } }; };
+    // 툴팁: 값과 몫은 이름표에 적으므로 띄우지 않습니다. 이름표를 줄였거나 적지 못한 노드가 있을 때만 그 이름 · 값 · 몫을 적고, 그래프 아래(자리가 없으면 위)에 두어 그림을 덮지 않습니다.
+    const tipPlace = () => { const r = plot.getBoundingClientRect(); return [{ left: r.left, right: r.right, top: r.top, bottom: r.bottom }]; };
     const short = (n) => n.L.cut;
     const ctl = interact(plot,
       () => stops.length,
@@ -501,16 +507,15 @@
           o.ins.slice().sort((a, b) => a.s.y - b.s.y).forEach((l) => { if (short(l.s)) rows.push({ tone: 'f1', box: true, value: show(f, l.v), name: `← ${l.s.name} · ${pct0(l.v / inn(o))}` }); });
           o.outs.slice().sort((a, b) => a.t.y - b.t.y).forEach((l) => { if (short(l.t)) rows.push({ tone: 'f1', box: true, value: show(f, l.v), name: `→ ${l.t.name} · ${pct0(l.v / out(o))}` }); });
           const title = tx(d, '%1 · 전체의 %2', o.name, pct1(o.v / TOTALV));
-          const tb = tipBody({ rows, note: tx(d, o.ins.length && o.outs.length ? '왼쪽은 들어온 것, 오른쪽은 나간 것 가운데 몫' : o.ins.length ? '들어온 것 가운데 몫' : '나간 것 가운데 몫') }, title);
-          const first = o.col === 0;
-          return { x: r.left + (gx(o.col) + (first ? NW : 0)) * k2, y: r.top + (o.y + o.v * ky / 2) * k2, side: first ? 'right' : 'left', label: title, value: tb.node, text: tb.text, avoid: tipPlace };
+          const tb = tipBody({ rows }, title);
+          return { tip: rows.length > 0 || short(o), x: r.left + (gx(o.col) + NW / 2) * k2, y: r.bottom + 2, label: title, value: tb.node, text: tb.text, avoid: tipPlace };
         }
         const title = tx(d, '%1 · 전체의 %2', `${o.s.name} → ${o.t.name}`, pct1(o.v / TOTALV));
         if (short(o.s)) rows.push({ tone: 'f1', box: true, value: pct0(o.v / out(o.s)), name: tx(d, '%s 유출 중', o.s.name) });
         if (short(o.t)) rows.push({ tone: 'f1', box: true, value: pct0(o.v / inn(o.t)), name: tx(d, '%s 유입 중', o.t.name) });
         const tb = tipBody(rows.length ? { value: show(f, o.v), rows } : { rows }, title);
         const mx = (gx(o.s.col) + NW + gx(o.t.col)) / 2;
-        return { x: r.left + mx * k2, y: r.top + ((o.gys + o.gyt) / 2 + o.gw / 2) * k2, side: mx < W / 2 ? 'right' : 'left', label: title, value: tb.node, text: tb.text, avoid: tipPlace };
+        return { tip: rows.length > 0, x: r.left + mx * k2, y: r.bottom + 2, label: title, value: tb.node, text: tb.text, avoid: tipPlace };
       },
       () => { nextAt = performance.now() + HOLD; setTrace(rest()); }, true);
     plot.addEventListener('keydown', (e) => {

@@ -20,6 +20,7 @@
 .vzb-sk-node { fill: var(--vzb-ink); stroke: transparent; stroke-width: 10px; pointer-events: all; cursor: pointer; transition: fill var(--vzb-fade); }   /* 투명한 테두리는 가는 노드를 짚기 쉽게 하는 손 닿는 자리 */
 .vzb-sk-svg.is-trace .vzb-sk-node:not(.is-lit) { fill: var(--vzb-other); }
 .vzb-sk-lab { font-size: 14px; paint-order: stroke; stroke: var(--vzb-card); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; transition: opacity var(--vzb-fade); }
+.vzb-sk-hit { fill: transparent; stroke: none; pointer-events: all; cursor: pointer; }   /* 이름표를 짚어도 그 노드를 짚습니다 */
 .vzb-sk-nm { font-weight: 400; fill: var(--vzb-ink-2); }
 .vzb-sk-val { font-weight: 700; fill: var(--vzb-ink); font-variant-numeric: tabular-nums; }
 .vzb-sk-sh { font-weight: 400; fill: var(--vzb-ink); font-variant-numeric: tabular-nums; }

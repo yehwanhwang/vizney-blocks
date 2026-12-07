@@ -2,7 +2,6 @@
   "title": "매출이 온 곳과 간 곳",
   "subtitle": "판매 채널, 카테고리, 쓰임 · 2026년 3분기",
   "format": "krw",
-  "focus": "뷰티",
   "links": [
     { "source": "앱", "target": "식품", "value": 150000000 },
     { "source": "앱", "target": "뷰티", "value": 170000000 },

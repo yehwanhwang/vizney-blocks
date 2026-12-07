@@ -1,4 +1,4 @@
-<!-- Vizney Blocks v0.92 · Box Plot · Box Plot Spread (box-plot-spread)
+<!-- Vizney Blocks v0.93 · Box Plot · Box Plot Spread (box-plot-spread)
      https://blocks.vizney.com/cards/box-plot-spread.html · © 2026 Vizney · MIT License
      Paste anywhere inside <body> and it draws itself. Change only the JSON below ("lang": "en" keeps the card's own words in English). -->
 <style>

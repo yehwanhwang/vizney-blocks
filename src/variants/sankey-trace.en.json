@@ -4,7 +4,6 @@
   "lang": "en",
   "format": "usd",
   "decimals": 0,
-  "focus": "Beauty",
   "links": [
     { "source": "App", "target": "Grocery", "value": 150000 },
     { "source": "App", "target": "Beauty", "value": 170000 },

@@ -1,4 +1,4 @@
-<!-- Vizney Blocks v0.92 · 생키 다이어그램 · Sankey Trace (sankey-trace)
+<!-- Vizney Blocks v0.93 · 생키 다이어그램 · Sankey Trace (sankey-trace)
      https://blocks.vizney.com/ko/cards/sankey-trace.html · © 2026 Vizney · MIT License
      <body> 안 원하는 자리에 붙여 넣으면 그려집니다. 데이터는 아래 JSON만 바꾸세요. -->
 <style>
@@ -259,7 +259,6 @@
   "title": "매출이 온 곳과 간 곳",
   "subtitle": "판매 채널, 카테고리, 쓰임 · 2026년 3분기",
   "format": "krw",
-  "focus": "뷰티",
   "links": [
     { "source": "앱", "target": "식품", "value": 150000000 },
     { "source": "앱", "target": "뷰티", "value": 170000000 },
@@ -820,14 +819,14 @@
   // 움직임(Trace): 짚으면 띠가 왼쪽에서 짚은 노드로 흘러들어오고, 노드에서 잠깐 멎은 뒤 오른쪽으로 흘러 나갑니다. '들어와서 나간다'는 순서 그대로입니다.
   // 데이터는 띠(links: 출발 → 도착, 값)로 받습니다. 노드와 열은 카드가 정합니다: 열은 가장 긴 경로를 따라 정하고(출발만 있는 노드가 첫 열), 노드의 크기는 들어온 값과 나간 값 가운데 큰 쪽입니다.
   // 같은 열의 노드는 처음 나온 순서대로 위에서 아래로 놓고, 높이는 연결된 노드의 가운데로 끌어당긴 뒤 겹치지 않게 벌립니다. 띠의 폭은 모든 열이 같은 눈금입니다.
-  // focus(노드의 이름)를 적으면 그 노드를 짚은 장면에서 시작합니다. 가만히 있어도 한 요소의 들어온 것과 나간 것이 보이게 하려면 적습니다. 비우면 아무것도 짚지 않은 전체 장면입니다.
+  // 처음은 아무것도 짚지 않은 전체 장면입니다. 무엇을 볼지는 보는 사람이 고르기 때문입니다. focus(노드의 이름)를 적은 화면만 그 노드를 짚은 장면에서 시작합니다.
   // 마우스를 올린 곳은 잠깐, 누른 곳(키보드는 Enter)은 머물고, 머물던 곳을 다시 누르거나 Esc를 누르면 전체 장면으로 돌아갑니다. 띠를 짚으면 그 띠 하나와 양 끝 노드에서의 몫을 보입니다.
   // 화면에 들어올 때는 띠가 왼쪽에서 오른쪽으로 한 번 그어집니다. 다시 보기 단추로 되풀이합니다.
   // 툴팁은 그림에 적은 값을 되풀이하지 않습니다: 짚은 곳이 전체에서 차지하는 몫과, 자리가 없어 이름표를 줄이거나 적지 못한 노드의 값 · 몫만 적습니다.
   // 위아래 화살표는 노드(열마다 위에서 아래로)에 이어 띠를 차례로 짚고, 좌우 화살표는 노드에서 가장 큰 띠를 따라 이웃 열의 노드로, 띠에서 출발 · 도착 노드로 옮깁니다.
   // 데이터가 바뀌어 다시 그릴 때(data-vzb-live)는 처음부터 긋지 않고, 노드와 띠가 있던 자리와 폭에서 새 값으로 옮겨 가며(Move) 짚은 곳은 이어 갑니다.
   // 같은 이름의 노드, 같은 출발 · 도착의 띠가 같은 그림이고, 새 것은 제자리에서 나타나며 빠진 것은 흐려집니다. 열의 수나 카드 크기가 달라지면 바로 그립니다.
-  // 카드를 감싼 요소에 data-vzb-loop가 있으면(갤러리) 손을 대기 전까지 들어오는 띠와 나가는 띠가 모두 있는 노드를 차례로 짚어 보입니다.
+  // 카드를 감싼 요소에 data-vzb-loop가 있으면(갤러리) 손을 대기 전까지 전체 장면에서 시작해 들어오는 띠와 나가는 띠가 모두 있는 노드를 차례로 짚어 보이고 전체 장면으로 돌아옵니다.
   mount('sankey-trace', (card, d, f) => {
     // 걸러서 남은 흐름이 없을 때(links가 빈 배열이거나 값이 모두 0)는 오류가 아니라 빈 화면입니다.
     const none = () => {
@@ -1391,12 +1390,12 @@
       }, { threshold: 0.3 });
       io.observe(card);
     } else { inView = true; start(); }
-    // 갤러리(data-vzb-loop): 다 그어진 뒤, 손을 대기 전과 손을 뗀 지 6초 뒤부터 들어오는 띠와 나가는 띠가 모두 있는 노드를 차례로(열마다 위에서 아래로) 짚어 보입니다. 그런 노드가 없으면 모든 노드를 돕니다.
+    // 갤러리(data-vzb-loop): 다 그어진 뒤, 손을 대기 전과 손을 뗀 지 6초 뒤부터 전체 장면에서 시작해 들어오는 띠와 나가는 띠가 모두 있는 노드를 차례로(열마다 위에서 아래로) 짚어 보이고 전체 장면으로 돌아옵니다. 그런 노드가 없으면 모든 노드를 돕니다.
     if (loop) {
       const timer = setInterval(() => {
         if (!card.isConnected) { clearInterval(timer); return; }
         if (!inView || playing || holds.size || t < TOTAL || performance.now() < quiet) return;
-        const byY = (a, b) => a.col - b.col || a.y - b.y, hubs = nodes.filter((n) => n.ins.length && n.outs.length).sort(byY), tour = hubs.length ? hubs : nodes.slice().sort(byY);
+        const byY = (a, b) => a.col - b.col || a.y - b.y, hubs = nodes.filter((n) => n.ins.length && n.outs.length).sort(byY), tour = [null, ...(hubs.length ? hubs : nodes.slice().sort(byY))];
         pinO = tour[(tour.indexOf(pinO) + 1) % tour.length];   // 갤러리의 둘러보기는 카드 요소에 적지 않습니다
         setTrace(pinO);
       }, HOLD + 600);

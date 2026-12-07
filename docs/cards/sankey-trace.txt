@@ -1,4 +1,4 @@
-<!-- Vizney Blocks v0.93 · Sankey Diagram · Sankey Trace (sankey-trace)
+<!-- Vizney Blocks v0.94 · Sankey Diagram · Sankey Trace (sankey-trace)
      https://blocks.vizney.com/cards/sankey-trace.html · © 2026 Vizney · MIT License
      Paste anywhere inside <body> and it draws itself. Change only the JSON below ("lang": "en" keeps the card's own words in English). -->
 <style>
@@ -823,14 +823,15 @@
   // 움직임(Trace): 짚으면 띠가 왼쪽에서 짚은 노드로 흘러들어오고, 노드에서 잠깐 멎은 뒤 오른쪽으로 흘러 나갑니다. '들어와서 나간다'는 순서 그대로입니다.
   // 데이터는 띠(links: 출발 → 도착, 값)로 받습니다. 노드와 열은 카드가 정합니다: 열은 가장 긴 경로를 따라 정하고(출발만 있는 노드가 첫 열), 노드의 크기는 들어온 값과 나간 값 가운데 큰 쪽입니다.
   // 같은 열의 노드는 처음 나온 순서대로 위에서 아래로 놓고, 높이는 연결된 노드의 가운데로 끌어당긴 뒤 겹치지 않게 벌립니다. 띠의 폭은 모든 열이 같은 눈금입니다.
-  // 처음은 아무것도 짚지 않은 전체 장면입니다. 무엇을 볼지는 보는 사람이 고르기 때문입니다. focus(노드의 이름)를 적은 화면만 그 노드를 짚은 장면에서 시작합니다.
+  // 고르기 전에는 들어오는 띠와 나가는 띠가 모두 있는 노드를 차례로(열마다 위에서 아래로) 짚어 보입니다. 전체 장면은 색 없이 회색 띠뿐이라, 이 카드가 무엇을 보여 주는지가 짚어야 보이기 때문입니다. 그런 노드가 없으면 모든 노드를 돕니다.
+  // 마우스를 올리거나 키보드로 들어오면 멈추고, 보는 사람이 누른 곳이 있으면 돌지 않습니다. 머물던 곳을 풀면(다시 누르기 · Esc) 전체 장면으로 돌아갔다가 6초 뒤부터 다시 돕니다. 화면 밖에서는 멈춥니다.
+  // tour를 false로 적으면 돌지 않고 전체 장면에 멈춥니다. focus(노드의 이름)를 적으면 그 노드를 짚은 장면에서 시작하고 돌지 않습니다.
   // 마우스를 올린 곳은 잠깐, 누른 곳(키보드는 Enter)은 머물고, 머물던 곳을 다시 누르거나 Esc를 누르면 전체 장면으로 돌아갑니다. 띠를 짚으면 그 띠 하나와 양 끝 노드에서의 몫을 보입니다.
   // 화면에 들어올 때는 띠가 왼쪽에서 오른쪽으로 한 번 그어집니다. 다시 보기 단추로 되풀이합니다.
   // 툴팁은 그림에 적은 값을 되풀이하지 않습니다: 짚은 곳이 전체에서 차지하는 몫과, 자리가 없어 이름표를 줄이거나 적지 못한 노드의 값 · 몫만 적습니다.
   // 위아래 화살표는 노드(열마다 위에서 아래로)에 이어 띠를 차례로 짚고, 좌우 화살표는 노드에서 가장 큰 띠를 따라 이웃 열의 노드로, 띠에서 출발 · 도착 노드로 옮깁니다.
   // 데이터가 바뀌어 다시 그릴 때(data-vzb-live)는 처음부터 긋지 않고, 노드와 띠가 있던 자리와 폭에서 새 값으로 옮겨 가며(Move) 짚은 곳은 이어 갑니다.
   // 같은 이름의 노드, 같은 출발 · 도착의 띠가 같은 그림이고, 새 것은 제자리에서 나타나며 빠진 것은 흐려집니다. 열의 수나 카드 크기가 달라지면 바로 그립니다.
-  // 카드를 감싼 요소에 data-vzb-loop가 있으면(갤러리) 손을 대기 전까지 전체 장면에서 시작해 들어오는 띠와 나가는 띠가 모두 있는 노드를 차례로 짚어 보이고 전체 장면으로 돌아옵니다.
   mount('sankey-trace', (card, d, f) => {
     // 걸러서 남은 흐름이 없을 때(links가 빈 배열이거나 값이 모두 0)는 오류가 아니라 빈 화면입니다.
     const none = () => {
@@ -1145,7 +1146,7 @@
       const k = moving ? fadeK() : 1, done = t >= TOTAL || moving, F = frontAt(t);
       const pack = (o, keys) => { const q = {}; keys.forEach((key) => { q[key] = o.q[key].x; q[`${key}v`] = o.q[key].v; }); return q; };
       return {
-        inView, W, H, C, xs: xs.map((_, c) => gx(c)), xv: xs.map((_, c) => (cxs[c] ? cxs[c].v : 0)),
+        inView, W, H, C, tour: tourO ? tourO.name : null, xs: xs.map((_, c) => gx(c)), xv: xs.map((_, c) => (cxs[c] ? cxs[c].v : 0)),
         nodes: nodes.map((n) => Object.assign(pack(n, NK), { name: n.name, col: n.col, label: n.tx.textContent, o: moving && n.o0 < 1 ? oOf(n, k) : done ? 1 : clamp((t - timeAt(xs[n.col]) + 40) / 200) })),
         links: links.map((l) => Object.assign(pack(l, LK), { key: l.key, sc: l.s.col, tc: l.t.col, o: moving && l.o0 < 1 ? oOf(l, k) : done ? 1 : clamp((F - xs[l.s.col] - NW) / Math.max(1, xs[l.t.col] - xs[l.s.col] - NW)) })),
       };
@@ -1225,8 +1226,11 @@
 
     // 짚기: 노드를 짚으면 그 노드로 들어온 띠와 나간 띠를, 띠를 짚으면 그 띠 하나를 켭니다. 이어진 노드에는 그 띠의 값과 몫을 적습니다
     // (노드를 짚었을 때: 들어온 쪽은 짚은 노드에 들어온 것 가운데 몫, 나간 쪽은 나간 것 가운데 몫. 띠를 짚었을 때: 출발 노드에서 나간 것 가운데 몫, 도착 노드에 들어온 것 가운데 몫).
-    let atO = null, pinO = null, quiet = 0;
-    const touch = () => { quiet = performance.now() + 6000; };
+    // pinO는 보는 사람이 누른 곳, tourO는 고르기 전에 카드가 차례로 짚는 곳입니다. 마우스가 벗어나면 누른 곳으로, 없으면 차례로 짚던 곳으로 돌아갑니다.
+    const TOUR = d.tour !== false;
+    let atO = null, pinO = null, tourO = null, quiet = 0, nextAt = 0;
+    const rest = () => pinO || tourO;
+    const touch = () => { tourO = null; quiet = performance.now() + 6000; };
     function setTrace(o, quick) {
       o = o || null;
       if (o === atO) return;
@@ -1271,7 +1275,6 @@
     }
 
     // 재생: 화면에 보이고(inView) 마우스 · 포커스로 잠시 멈추지 않았을 때(holds)만 그어집니다. 카드가 페이지에서 빠지면 멈춥니다.
-    const loop = !!card.closest('[data-vzb-loop]');
     const holds = new Set();
     let playing = false, seen = false, inView = false, raf = 0, lastStamp = 0;
     const busy = () => playing && !holds.size;
@@ -1281,7 +1284,7 @@
       const dt = lastStamp ? Math.min(64, stamp - lastStamp) : 16;
       lastStamp = stamp;
       if (moving) stepMove(dt);   // 옮겨 가기와 짚기는 데이터 · 조작에 대한 답이라, 마우스가 올라가 있어도 끝까지 갑니다
-      if (busy()) { t = Math.min(TOTAL, t + dt); if (t >= TOTAL) { playing = false; quiet = Math.max(quiet, performance.now() + HOLD); } }
+      if (busy()) { t = Math.min(TOTAL, t + dt); if (t >= TOTAL) { playing = false; quiet = Math.max(quiet, performance.now() + 600); } }
       if (sw && performance.now() - sw.t0 >= sw.dur) sw = null;
       render();
       if (moving || busy() || sw) raf = requestAnimationFrame(tick); else lastStamp = 0;
@@ -1310,7 +1313,7 @@
       },
       (i) => {
         const o = stops[i], r = plot.getBoundingClientRect(), k2 = r.width / (W || 1), rows = [];
-        touch();
+        nextAt = performance.now() + HOLD;   // 잠깐 짚는 동안에는 차례로 짚던 곳을 그대로 둡니다
         setTrace(o);
         if (o.ins) {
           o.ins.slice().sort((a, b) => a.s.y - b.s.y).forEach((l) => { if (short(l.s)) rows.push({ tone: 'f1', box: true, value: show(f, l.v), name: `← ${l.s.name} · ${pct0(l.v / inn(o))}` }); });
@@ -1327,7 +1330,7 @@
         const mx = (gx(o.s.col) + NW + gx(o.t.col)) / 2;
         return { x: r.left + mx * k2, y: r.top + ((o.gys + o.gyt) / 2 + o.gw / 2) * k2, side: mx < W / 2 ? 'right' : 'left', label: title, value: tb.node, text: tb.text, avoid: tipPlace };
       },
-      () => setTrace(pinO), true);
+      () => { nextAt = performance.now() + HOLD; setTrace(rest()); }, true);
     plot.addEventListener('keydown', (e) => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       const i = ctl.at(), right = e.key === 'ArrowRight';
@@ -1379,6 +1382,7 @@
       let o = null;
       if (saved != null) { try { o = findO(JSON.parse(saved)); } catch (e) { o = null; } } else o = findO(d.focus);
       if (o) { pinO = o; setTrace(o, true); }
+      else if (TOUR && from && from.tour != null) { tourO = byName.get(String(from.tour)) || null; if (tourO) setTrace(tourO, true); }   // 차례로 짚던 곳도 이어 갑니다
     }
     onSize(plot, (w, h) => layout(w, h));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (W) layout(W, H); });
@@ -1394,15 +1398,19 @@
       }, { threshold: 0.3 });
       io.observe(card);
     } else { inView = true; start(); }
-    // 갤러리(data-vzb-loop): 다 그어진 뒤, 손을 대기 전과 손을 뗀 지 6초 뒤부터 전체 장면에서 시작해 들어오는 띠와 나가는 띠가 모두 있는 노드를 차례로(열마다 위에서 아래로) 짚어 보이고 전체 장면으로 돌아옵니다. 그런 노드가 없으면 모든 노드를 돕니다.
-    if (loop) {
+    // 고르기 전의 둘러보기: 다 그어진 뒤, 보는 사람이 누른 곳이 없는 동안 들어오는 띠와 나가는 띠가 모두 있는 노드를 차례로 짚습니다. 카드 요소(data-vzb-focus)에는 적지 않습니다.
+    if (TOUR) {
+      nextAt = performance.now() + (tourO ? HOLD + 600 : 0);
       const timer = setInterval(() => {
         if (!card.isConnected) { clearInterval(timer); return; }
-        if (!inView || playing || holds.size || t < TOTAL || performance.now() < quiet) return;
-        const byY = (a, b) => a.col - b.col || a.y - b.y, hubs = nodes.filter((n) => n.ins.length && n.outs.length).sort(byY), tour = [null, ...(hubs.length ? hubs : nodes.slice().sort(byY))];
-        pinO = tour[(tour.indexOf(pinO) + 1) % tour.length];   // 갤러리의 둘러보기는 카드 요소에 적지 않습니다
-        setTrace(pinO);
-      }, HOLD + 600);
+        const now = performance.now();
+        if (!inView || !W || playing || moving || holds.size || t < TOTAL || pinO || now < quiet || now < nextAt) return;
+        const byY = (a, b) => a.col - b.col || a.y - b.y, hubs = nodes.filter((n) => n.ins.length && n.outs.length).sort(byY), tour = hubs.length ? hubs : nodes.slice().sort(byY);
+        if (!tour.length) return;
+        tourO = tour[(tour.indexOf(tourO) + 1) % tour.length];
+        nextAt = now + HOLD + 600;
+        setTrace(tourO);
+      }, 200);
     }
   });
 })();

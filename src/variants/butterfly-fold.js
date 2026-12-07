@@ -9,7 +9,7 @@
   // 줄마다 조금씩 늦게 움직여 위에서 아래로 물결이 지나가고(파도타기), 같은 줄의 좌우 막대는 늘 함께 움직입니다.
   // 움직이는 동안 막대는 원근으로 짧아 보이고, 멈춘 장면의 길이는 값 그대로입니다.
   // 값은 날개에 붙어 함께 움직이며 접힐수록 옅어지고, 이름은 움직이지 않습니다.
-  // 카드가 화면에 보이면 한 번 움직이고, 다시 보기 단추로 되풀이합니다. 마우스를 올리거나 키보드로 포커스하면 움직임을 잠시 멈춥니다.
+  // 카드가 화면에 보이면 한 번 움직이고, 다시 보기 단추로 되풀이합니다. 재생 중에 마우스를 올리거나 키보드로 포커스하면 멈추지 않고 곧바로 마지막 장면까지 갑니다.
   // 데이터가 바뀌어 다시 그릴 때(data-vzb-live)는 처음부터 접고 펴지 않고, 펼친 날개에서 막대가 있던 길이와 자리에서 새 길이와 자리로 옮겨 갑니다(같은 이름의 항목이 같은 줄).
   // 새 항목은 경첩에서 자라고 빠진 항목은 흐려지며 사라집니다. 앞 카드가 접고 펴던 중이었거나 그룹 · 카드 크기가 달라지면 옮겨 가지 않고 펼친 날개를 바로 그립니다.
   // 카드를 감싼 요소에 data-vzb-loop가 있으면(갤러리) 끝에서 잠시 쉬고, 날개를 접었다가 처음부터 다시 펼칩니다.
@@ -353,18 +353,18 @@
       };
     });
 
-    // 재생: 화면에 보이고(inView) 마우스 · 포커스로 잠시 멈추지 않았을 때(holds)만 나아갑니다. 카드가 페이지에서 빠지면 멈춥니다.
+    // 재생: 화면에 보일 때(inView)만 움직입니다. 재생 중에 마우스 · 포커스가 들어오면(holds) 멈추지 않고 곧바로 마지막 장면까지 가고, 갤러리의 되풀이만 그동안 쉽니다. 카드가 페이지에서 빠지면 멈춥니다.
     // 옮겨 가기는 데이터가 바뀐 데 대한 답이라, 마우스가 올라가 있어도 끝까지 갑니다.
     const loop = !!card.closest('[data-vzb-loop]');
     const holds = new Set();
     let idle = 0, playing = false, seen = false, inView = false, raf = 0, last = 0;
-    const busy = () => playing && !holds.size;
+    const busy = () => playing && !(holds.size && idle > 0);
     const fold = () => { c0 = curve(tau - WAVE / 2); mode = 'close'; tau = 0; };   // 지금 자리에서 접기 시작합니다
     function advance(dt) {
       if (idle > 0) { idle = Math.max(0, idle - dt); if (!idle) fold(); return; }   // 갤러리: 쉬고 난 뒤 날개를 접고, 처음부터 다시 펼칩니다
       tau += dt;
       if (mode === 'close') { if (tau >= CLOSE + LAG + WAVE) { mode = 'play'; tau = 0; } return; }
-      if (tau >= END + LAG + WAVE + LINGER + FADE) { tau = 1e9; if (loop) idle = Math.max(200, REST - LINGER); else playing = false; }
+      if (tau >= END + LAG + WAVE + LINGER + FADE) { tau = 1e9; if (loop) idle = Math.max(200, REST - LINGER); else playing = false; if (holds.size) requestAnimationFrame(() => again(plot)); }
     }
     function tick(stamp) {
       raf = 0;
@@ -372,7 +372,7 @@
       const dt = last ? Math.min(64, stamp - last) : 16;
       last = stamp;
       if (moving) stepMove(dt);
-      if (busy()) advance(dt);
+      if (busy()) advance(dt * (holds.size ? 8 : 1));   // 재생 중에 마우스 · 포커스가 들어오면 멈추지 않고 여덟 배 빠르기로 마지막 장면까지 갑니다
       render();
       if (moving || busy()) raf = requestAnimationFrame(tick); else last = 0;
     }
@@ -390,7 +390,7 @@
     btn.addEventListener('click', play);
     plot.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') holds.add('hover'); });
     plot.addEventListener('pointerleave', () => { holds.delete('hover'); kick(); });
-    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) holds.add('focus'); });   // 키보드로 들어왔을 때만 멈춥니다
+    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) holds.add('focus'); });   // 키보드로 들어왔을 때만 셉니다
     plot.addEventListener('blur', () => { holds.delete('focus'); kick(); });
     // 짚는 자리: 항목(줄). 마우스는 그 줄을 짚고, 키보드는 위아래 화살표로 옮깁니다.
     // 짚으면 그 줄에 옅은 띠를 깔고 이름과 두 값을 굵게 두며, 적은 쪽에 반대쪽 색의 점선이 나타납니다(값은 숨기지 않습니다). 툴팁은 두 값을 되풀이하지 않고,

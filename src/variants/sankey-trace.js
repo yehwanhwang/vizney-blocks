@@ -465,7 +465,7 @@
       stops.forEach((o, j) => { o.si = j; });
     }
 
-    // 재생: 화면에 보이고(inView) 마우스 · 포커스로 잠시 멈추지 않았을 때(holds)만 그어집니다. 카드가 페이지에서 빠지면 멈춥니다.
+    // 재생: 화면에 보일 때(inView)만 그어집니다. 그어지는 중에 마우스 · 포커스가 들어오면(holds) 멈추지 않고 곧바로 다 그어집니다. 카드가 페이지에서 빠지면 멈춥니다.
     const holds = new Set();
     let playing = false, seen = false, inView = false, raf = 0, lastStamp = 0;
     const busy = () => playing;
@@ -476,7 +476,7 @@
       lastStamp = stamp;
       if (moving) stepMove(dt);   // 옮겨 가기와 짚기는 데이터 · 조작에 대한 답이라, 마우스가 올라가 있어도 끝까지 갑니다
       if (busy()) { t = Math.min(TOTAL, t + dt * (holds.size ? 8 : 1));   // 그어지는 동안 마우스 · 포커스가 들어오면 멈추지 않고 곧바로 다 긋습니다
-         if (t >= TOTAL) { playing = false; quiet = Math.max(quiet, performance.now() + 600); } }
+         if (t >= TOTAL) { playing = false; quiet = Math.max(quiet, performance.now() + 600); if (holds.size) requestAnimationFrame(() => again(plot)); } }
       if (sw && performance.now() - sw.t0 >= sw.dur) sw = null;
       render();
       if (moving || busy() || sw) raf = requestAnimationFrame(tick); else lastStamp = 0;

@@ -288,23 +288,22 @@
     // 지금 화면의 장면: 데이터가 바뀌어 카드를 갈아 끼울 때 새 카드에 넘깁니다.
     keep(card, () => (!PW ? from : { inView, W: PW, H: PH, kv: kv.x, kvv: kv.v, leaves: leaves.filter((l) => l.pos).map((l) => ({ key: l.key, r: l.s.map((s) => s.x), v: l.s.map((s) => s.v) })) }));
 
-    // 재생: 화면에 보이면 칸이 하나씩 자라고 멈춥니다. 마우스 · 포커스로 잠시 멈춥니다(처음 자라는 동안만).
+    // 재생: 화면에 보이면 칸이 하나씩 자라고 멈춥니다. 자라는 중에 마우스 · 포커스가 들어오면 차례를 기다리지 않고 곧바로 다 자랍니다.
     const holds = new Set();
     let inView = false, seen = false, last = 0, raf = 0, idle = 0;
-    const frozen = () => intro && holds.size > 0;
-    const on = () => card.isConnected && inView && PW > 0 && !frozen() && (moving() || (intro && started && pending()));
+    const on = () => card.isConnected && inView && PW > 0 && (moving() || (intro && started && pending()));
     function tick(stamp) {
       raf = 0;
       if (!on()) { last = 0; return; }
       const dt = last ? Math.min(64, stamp - last) : 16;
       last = stamp;
       if (intro && started) {
-        clock += dt;
+        clock += dt * (holds.size ? 8 : 1);   // 재생 중에 마우스 · 포커스가 들어오면 멈추지 않고 여덟 배 빠르기로 마지막 장면까지 갑니다
         leaves.forEach((l) => { if (!l.go && clock >= l.k * STAG) l.go = true; });
         if (!pending()) intro = false;
       }
       step(dt);
-      if (introRun && !intro && !moving()) { introRun = false; kv.x = scopeValue(); }
+      if (introRun && !intro && !moving()) { introRun = false; kv.x = scopeValue(); if (holds.size) requestAnimationFrame(() => again(plot)); }
       render();
       if (on()) raf = requestAnimationFrame(tick);
       else last = 0;

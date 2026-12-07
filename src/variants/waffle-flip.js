@@ -311,13 +311,13 @@
       };
     });
 
-    // 재생: 화면에 보이고(inView) 마우스 · 포커스로 잠시 멈추지 않았을 때(holds)만 움직입니다. 카드가 페이지에서 빠지면 멈춥니다.
+    // 재생: 화면에 보일 때(inView)만 움직입니다. 재생 중에 마우스 · 포커스가 들어오면(holds) 멈추지 않고 곧바로 마지막 장면까지 가고, 갤러리의 되풀이만 그동안 쉽니다. 카드가 페이지에서 빠지면 멈춥니다.
     const live = card.hasAttribute('data-vzb-live');   // 데이터가 바뀌어 다시 그린 카드: 처음부터 재생하지 않습니다
     const loop = !!card.closest('[data-vzb-loop]');
     const holds = new Set();
     let playing = false, seen = false, inView = false, rest = 0, lastStamp = 0, raf = 0, took = false;
     // 옮겨 가기는 데이터가 바뀐 데 대한 답이라, 마우스가 올라가 있어도 끝까지 갑니다.
-    const on = () => card.isConnected && inView && (moving || (playing && !holds.size));
+    const on = () => card.isConnected && inView && (moving || (playing && !(holds.size && rest > 0)));
     function tick(stamp) {
       raf = 0;
       if (!on()) { lastStamp = 0; return; }
@@ -326,8 +326,8 @@
       if (moving) { mt = performance.now() - m0; if (mt >= mtEnd + (braceKeep ? 0 : OUT + 60)) moving = false; }
       else if (rest > 0) { rest -= dt; if (rest <= 0) go(to === last ? 0 : last, 0); }   // 갤러리: 잠시 쉬고 다른 기간으로
       else {
-        t = Math.min(total(), t + dt);
-        if (t >= total()) { from = to; t = 0; if (loop && !took) rest = M.ms('rest'); else playing = false; }
+        t = Math.min(total(), t + dt * (holds.size ? 8 : 1));   // 재생 중에 마우스 · 포커스가 들어오면 멈추지 않고 여덟 배 빠르기로 마지막 장면까지 갑니다
+        if (t >= total()) { from = to; t = 0; if (loop && !took) rest = M.ms('rest'); else playing = false; if (holds.size) requestAnimationFrame(() => again(plot)); }
       }
       render();
       if (on()) raf = requestAnimationFrame(tick);
@@ -357,7 +357,7 @@
     }
     plot.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { holds.add('hover'); render(); } });
     plot.addEventListener('pointerleave', () => { holds.delete('hover'); kick(); });
-    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) { holds.add('focus'); render(); } });   // 키보드로 들어왔을 때만 멈춥니다
+    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) { holds.add('focus'); render(); } });   // 키보드로 들어왔을 때만 셉니다
     plot.addEventListener('blur', () => { holds.delete('focus'); kick(); });
     // 툴팁: 칸을 짚으면 그 항목의 칸만 진하게 남기고 비중(소수 한 자리) · 원래 값 · 앞 기간 대비 %p를 보여 줍니다.
     interact(plot, items.length,

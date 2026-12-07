@@ -229,13 +229,13 @@
       };
     });
 
-    // 재생: 화면에 보이고(inView) 마우스 · 포커스로 잠시 멈추지 않았을 때(holds)만 움직입니다. 카드가 페이지에서 빠지면 멈춥니다.
+    // 재생: 화면에 보일 때(inView)만 움직입니다. 재생 중에 마우스 · 포커스가 들어오면(holds) 멈추지 않고 곧바로 마지막 장면까지 가고, 갤러리의 되풀이만 그동안 쉽니다. 카드가 페이지에서 빠지면 멈춥니다.
     const live = card.hasAttribute('data-vzb-live');   // 데이터가 바뀌어 다시 그린 카드: 처음부터 재생하지 않습니다
     const loop = !!card.closest('[data-vzb-loop]');
     const holds = new Set();
     let playing = false, seen = false, inView = false, rest = 0, stamp0 = 0, raf = 0;
     // 옮겨 가기와 그 뒤의 한 번 튐은 데이터가 바뀐 데 대한 답이라, 마우스가 올라가 있어도 끝까지 갑니다.
-    const on = () => card.isConnected && inView && (moving || flashT < FLASH || gridA < 1 || (playing && !holds.size));
+    const on = () => card.isConnected && inView && (moving || flashT < FLASH || gridA < 1 || (playing && !(holds.size && rest > 0)));
     function tick(stamp) {
       raf = 0;
       if (!on()) { stamp0 = 0; return; }
@@ -245,9 +245,9 @@
       else {
         if (flashT < FLASH) { flashT += dt; if (flashT >= FLASH) markers.forEach((m) => { m.fresh = false; }); }
         if (gridA < 1) gridA = Math.min(1, gridA + dt / (FADE * 2));
-        if (playing && !holds.size) {
+        if (playing && !(holds.size && rest > 0)) {
           if (rest > 0) { rest -= dt; if (rest <= 0) t = 0; }
-          else { t = Math.min(TOTAL, t + dt); if (t >= TOTAL) { if (loop) rest = M.ms('rest'); else playing = false; } }
+          else { t = Math.min(TOTAL, t + dt * (holds.size ? 8 : 1)); if (t >= TOTAL) { if (loop) rest = M.ms('rest'); else playing = false; if (holds.size) requestAnimationFrame(() => again(plot)); } }
         }
       }
       render();
@@ -265,7 +265,7 @@
     btn.addEventListener('click', play);
     plot.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { holds.add('hover'); render(); } });
     plot.addEventListener('pointerleave', () => { holds.delete('hover'); kick(); });
-    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) { holds.add('focus'); render(); } });   // 키보드로 들어왔을 때만 멈춥니다
+    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) { holds.add('focus'); render(); } });   // 키보드로 들어왔을 때만 셉니다
     plot.addEventListener('blur', () => { holds.delete('focus'); kick(); });
     // 툴팁: 기간을 짚으면 세로선과 점으로 그 기간을 알리고, 앞 기간에서 이 기간으로 온 값(화살표)과 증감, 최고 · 최저 여부를 적습니다.
     // 머리의 숫자가 이미 그 값을 말하므로 툴팁은 그 값이 어떻게 이루어졌는지를 적습니다. 증감의 색은 머리의 배지와 같은 뜻입니다.

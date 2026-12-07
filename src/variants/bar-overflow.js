@@ -235,7 +235,7 @@
       limLine.setAttribute('y2', fx(ylC));
       limName.setAttribute('y', fx(ylC - 4));
       limVal.setAttribute('y', fx(ylC + 15));
-      // 깜빡임: 다 찬 뒤 넘친 구간만 옅어졌다 돌아오기를 되풀이하고, 진한 상태로 끝납니다. 멈춰서 값을 읽는 동안은 진하게 둡니다.
+      // 깜빡임: 다 찬 뒤 넘친 구간만 옅어졌다 돌아오기를 되풀이하고, 진한 상태로 끝납니다. 마우스 · 포커스로 값을 읽는 동안은 진하게 둡니다.
       // 옮겨 간 뒤에는 이번에 새로 한도를 넘은 막대만 한 번 깜빡입니다.
       const b = (t - FULL - WAIT) / BLINK, wave = (x) => 1 - 0.84 * (0.5 - 0.5 * Math.cos(2 * Math.PI * x));
       const glow = b <= 0 || b >= TIMES || holds.size ? 1 : wave(b);
@@ -289,13 +289,13 @@
       };
     });
 
-    // 재생: 화면에 보이고(inView) 마우스 · 포커스로 잠시 멈추지 않았을 때(holds)만 움직입니다. 카드가 페이지에서 빠지면 멈춥니다.
+    // 재생: 화면에 보일 때(inView)만 움직입니다. 재생 중에 마우스 · 포커스가 들어오면(holds) 멈추지 않고 곧바로 마지막 장면까지 가고, 갤러리의 되풀이만 그동안 쉽니다. 카드가 페이지에서 빠지면 멈춥니다.
     const live = card.hasAttribute('data-vzb-live');   // 데이터가 바뀌어 다시 그린 카드: 처음부터 재생하지 않습니다
     const loop = !!card.closest('[data-vzb-loop]');
     const holds = new Set();
     let playing = false, seen = false, inView = false, rest = 0, last = 0, raf = 0;
     // 옮겨 가기와 그 뒤의 한 번 깜빡임은 데이터가 바뀐 데 대한 답이라, 마우스가 올라가 있어도 끝까지 갑니다.
-    const on = () => card.isConnected && inView && (moving || flash < BLINK || (playing && !holds.size));
+    const on = () => card.isConnected && inView && (moving || flash < BLINK || (playing && !(holds.size && rest > 0)));
     function tick(stamp) {
       raf = 0;
       if (!on()) { last = 0; return; }
@@ -305,8 +305,8 @@
       else if (flash < BLINK) { flash += dt; if (flash >= BLINK) fresh.clear(); }
       else if (rest > 0) { rest -= dt; if (rest <= 0) t = 0; }
       else {
-        t = Math.min(TOTAL, t + dt);
-        if (t >= TOTAL) { if (loop) rest = M.ms('rest'); else playing = false; }
+        t = Math.min(TOTAL, t + dt * (holds.size ? 8 : 1));   // 재생 중에 마우스 · 포커스가 들어오면 멈추지 않고 여덟 배 빠르기로 마지막 장면까지 갑니다
+        if (t >= TOTAL) { if (loop) rest = M.ms('rest'); else playing = false; if (holds.size) requestAnimationFrame(() => again(plot)); }   // 마우스 · 포커스 아래에서 끝났으면 다 그린 장면에서 다시 짚습니다
       }
       render();
       if (on()) raf = requestAnimationFrame(tick);
@@ -316,7 +316,7 @@
     btn.addEventListener('click', play);
     plot.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { holds.add('hover'); render(); } });
     plot.addEventListener('pointerleave', () => { holds.delete('hover'); kick(); });
-    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) { holds.add('focus'); render(); } });   // 키보드로 들어왔을 때만 멈춥니다
+    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) { holds.add('focus'); render(); } });   // 키보드로 들어왔을 때만 셉니다
     plot.addEventListener('blur', () => { holds.delete('focus'); kick(); });
     // 툴팁: 막대를 짚으면 값, 한도, 넘치거나 남은 양과 한도 대비 비율을 보여 주고 그 막대만 진하게 남깁니다.
     // 넘친 양의 글자는 숨기지 않고 그대로 두며(숫자가 사라지면 오류처럼 보이므로), 그 글자가 보이는 막대는 툴팁에 넘친 양을 되풀이하지 않습니다.

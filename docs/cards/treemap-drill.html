@@ -23,7 +23,7 @@
 </head>
 <body>
 <main style="--w:640px">
-<!-- Vizney Blocks v0.95 · Treemap · Treemap Drill (treemap-drill)
+<!-- Vizney Blocks v0.96 · Treemap · Treemap Drill (treemap-drill)
      https://blocks.vizney.com/cards/treemap-drill.html · © 2026 Vizney · MIT License
      Paste anywhere inside <body> and it draws itself. Change only the JSON below ("lang": "en" keeps the card's own words in English). -->
 <style>
@@ -803,8 +803,11 @@
   // pick(clientX, clientY) → 순번, point(순번) → { x, y, label, value, text, side }(화면 좌표), clear() → 강조 해제
   // n은 개수나 개수를 돌려주는 함수입니다. vertical이면 위아래 화살표로 옮깁니다. 돌려주는 { show(순번), at() }로 키를 더 붙입니다.
   // 아무것도 고르지 않은 채 화살표를 누르면 기간 차트는 마지막(최근)부터, vertical이나 first면 첫 순번부터 짚습니다.
+  // 재생이 마우스 · 포커스 아래에서 끝났을 때 카드가 부릅니다: 마지막으로 가리킨 자리(키보드는 짚은 항목)를 다 그린 장면에서 다시 짚어, 툴팁과 강조가 지금 장면의 것이 되게 합니다.
+  const againOf = new WeakMap();
+  function again(plot) { const f = againOf.get(plot); if (f) f(); }
   function interact(plot, n, pick, point, clear, vertical, first) {
-    let idx = -1, touched = false;
+    let idx = -1, touched = false, lastAt = null;
     const count = () => (typeof n === 'function' ? n() : n);
     const live = el('span', 'vzb-sr');
     live.setAttribute('aria-live', 'polite');
@@ -826,9 +829,10 @@
     const [back, next] = vertical ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight'];
     // pick이 -1이면(조각 밖) 강조를 풉니다.
     const at = (e) => { const i = pick(e.clientX, e.clientY); if (i < 0) end(); else go(i); };
-    plot.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch' || touched) at(e); });
+    plot.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch' || touched) { lastAt = { clientX: e.clientX, clientY: e.clientY }; at(e); } });
     plot.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') { touched = true; at(e); } });
-    plot.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') end(); });
+    plot.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') { lastAt = null; end(); } });
+    againOf.set(plot, () => { if (lastAt) at(lastAt); else if (idx >= 0 && idx < count()) go(idx); });
     // 문서와 창에 건 듣기는 그래프가 페이지에서 빠지면(카드를 다시 그리면) 스스로 풉니다.
     const away = (e) => { if (!plot.isConnected) document.removeEventListener('pointerdown', away, true); else if (touched && !plot.contains(e.target)) { touched = false; end(); } };
     document.addEventListener('pointerdown', away, true);
@@ -1134,23 +1138,22 @@
     // 지금 화면의 장면: 데이터가 바뀌어 카드를 갈아 끼울 때 새 카드에 넘깁니다.
     keep(card, () => (!PW ? from : { inView, W: PW, H: PH, kv: kv.x, kvv: kv.v, leaves: leaves.filter((l) => l.pos).map((l) => ({ key: l.key, r: l.s.map((s) => s.x), v: l.s.map((s) => s.v) })) }));
 
-    // 재생: 화면에 보이면 칸이 하나씩 자라고 멈춥니다. 마우스 · 포커스로 잠시 멈춥니다(처음 자라는 동안만).
+    // 재생: 화면에 보이면 칸이 하나씩 자라고 멈춥니다. 자라는 중에 마우스 · 포커스가 들어오면 차례를 기다리지 않고 곧바로 다 자랍니다.
     const holds = new Set();
     let inView = false, seen = false, last = 0, raf = 0, idle = 0;
-    const frozen = () => intro && holds.size > 0;
-    const on = () => card.isConnected && inView && PW > 0 && !frozen() && (moving() || (intro && started && pending()));
+    const on = () => card.isConnected && inView && PW > 0 && (moving() || (intro && started && pending()));
     function tick(stamp) {
       raf = 0;
       if (!on()) { last = 0; return; }
       const dt = last ? Math.min(64, stamp - last) : 16;
       last = stamp;
       if (intro && started) {
-        clock += dt;
+        clock += dt * (holds.size ? 8 : 1);   // 재생 중에 마우스 · 포커스가 들어오면 멈추지 않고 여덟 배 빠르기로 마지막 장면까지 갑니다
         leaves.forEach((l) => { if (!l.go && clock >= l.k * STAG) l.go = true; });
         if (!pending()) intro = false;
       }
       step(dt);
-      if (introRun && !intro && !moving()) { introRun = false; kv.x = scopeValue(); }
+      if (introRun && !intro && !moving()) { introRun = false; kv.x = scopeValue(); if (holds.size) requestAnimationFrame(() => again(plot)); }
       render();
       if (on()) raf = requestAnimationFrame(tick);
       else last = 0;

@@ -267,13 +267,13 @@
       };
     });
 
-    // 재생: 화면에 보이고(inView) 마우스 · 포커스로 잠시 멈추지 않았을 때(holds)만 움직입니다. 카드가 페이지에서 빠지면 멈춥니다.
+    // 재생: 화면에 보일 때(inView)만 움직입니다. 재생 중에 마우스 · 포커스가 들어오면(holds) 멈추지 않고 곧바로 마지막 장면까지 가고, 갤러리의 되풀이만 그동안 쉽니다. 카드가 페이지에서 빠지면 멈춥니다.
     const live = card.hasAttribute('data-vzb-live');   // 데이터가 바뀌어 다시 그린 카드: 처음부터 재생하지 않습니다
     const loop = !!card.closest('[data-vzb-loop]');
     const holds = new Set();
     let playing = false, seen = false, inView = false, rest = 0, last = 0, raf = 0;
     // 옮겨 가기와 그 뒤의 한 번 튐은 데이터가 바뀐 데 대한 답이라, 마우스가 올라가 있어도 끝까지 갑니다.
-    const on = () => card.isConnected && inView && (moving || flash < POPMS || (playing && !holds.size));
+    const on = () => card.isConnected && inView && (moving || flash < POPMS || (playing && !(holds.size && rest > 0)));
     function tick(stamp) {
       raf = 0;
       if (!on()) { last = 0; return; }
@@ -283,8 +283,8 @@
       else if (flash < POPMS) { flash += dt; if (flash >= POPMS) fresh.clear(); }
       else if (rest > 0) { rest -= dt; if (rest <= 0) t = 0; }
       else {
-        t = Math.min(TOTAL, t + dt);
-        if (t >= TOTAL) { if (loop) rest = M.ms('rest'); else playing = false; }
+        t = Math.min(TOTAL, t + dt * (holds.size ? 8 : 1));   // 재생 중에 마우스 · 포커스가 들어오면 멈추지 않고 여덟 배 빠르기로 마지막 장면까지 갑니다
+        if (t >= TOTAL) { if (loop) rest = M.ms('rest'); else playing = false; if (holds.size) requestAnimationFrame(() => again(plot)); }   // 마우스 · 포커스 아래에서 끝났으면 다 그린 장면에서 다시 짚습니다
       }
       render();
       if (on()) raf = requestAnimationFrame(tick);
@@ -294,7 +294,7 @@
     btn.addEventListener('click', play);
     plot.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { holds.add('hover'); render(); } });
     plot.addEventListener('pointerleave', () => { holds.delete('hover'); kick(); });
-    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) { holds.add('focus'); render(); } });   // 키보드로 들어왔을 때만 멈춥니다
+    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) { holds.add('focus'); render(); } });   // 키보드로 들어왔을 때만 셉니다
     plot.addEventListener('blur', () => { holds.delete('focus'); kick(); });
     // 툴팁: 줄을 짚으면 차이(얼마 남았는지 · 얼마 앞섰는지)와 달성률이 어떻게 나왔는지를 적고 그 줄만 진하게 남깁니다.
     // 실적 · 목표 · 달성률의 글자는 숨기지 않고 그대로 두며(숫자가 사라지면 오류처럼 보이므로), 툴팁은 그 숫자를 되풀이하지 않고 모자라거나 앞선 양과 계산을 적습니다.

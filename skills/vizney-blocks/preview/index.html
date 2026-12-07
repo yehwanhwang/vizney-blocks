@@ -5,7 +5,7 @@
 <p class="vzb-asof">Example data · pick channels to redraw Monthly Ad Spend; the download gets what is on screen</p>
 <div class="vzb-demo-bar">
 <div><div class="vzb-demo-lab">Channel</div>
-<!-- Vizney Blocks v0.95 · Controls · Filter Chips (filter-chips)
+<!-- Vizney Blocks v0.96 · Controls · Filter Chips (filter-chips)
      https://blocks.vizney.com/cards/filter-chips.html · © 2026 Vizney · MIT License
      Paste anywhere inside <body> and it draws itself. Change only the JSON below ("lang": "en" keeps the card's own words in English). -->
 <style>
@@ -672,7 +672,7 @@
 </script>
 </div>
 <div>
-<!-- Vizney Blocks v0.95 · Controls · Download Button (download-button)
+<!-- Vizney Blocks v0.96 · Controls · Download Button (download-button)
      https://blocks.vizney.com/cards/download-button.html · © 2026 Vizney · MIT License
      Paste anywhere inside <body> and it draws itself. Change only the JSON below ("lang": "en" keeps the card's own words in English). -->
 <style>
@@ -1500,7 +1500,7 @@
 </div>
 <div class="vzb-demo-grid">
 <div id="spend">
-<!-- Vizney Blocks v0.95 · Bar Chart · Bar Overflow (bar-overflow)
+<!-- Vizney Blocks v0.96 · Bar Chart · Bar Overflow (bar-overflow)
      https://blocks.vizney.com/cards/bar-overflow.html · © 2026 Vizney · MIT License
      Paste anywhere inside <body> and it draws itself. Change only the JSON below ("lang": "en" keeps the card's own words in English). -->
 <style>
@@ -2227,8 +2227,11 @@
   // pick(clientX, clientY) → 순번, point(순번) → { x, y, label, value, text, side }(화면 좌표), clear() → 강조 해제
   // n은 개수나 개수를 돌려주는 함수입니다. vertical이면 위아래 화살표로 옮깁니다. 돌려주는 { show(순번), at() }로 키를 더 붙입니다.
   // 아무것도 고르지 않은 채 화살표를 누르면 기간 차트는 마지막(최근)부터, vertical이나 first면 첫 순번부터 짚습니다.
+  // 재생이 마우스 · 포커스 아래에서 끝났을 때 카드가 부릅니다: 마지막으로 가리킨 자리(키보드는 짚은 항목)를 다 그린 장면에서 다시 짚어, 툴팁과 강조가 지금 장면의 것이 되게 합니다.
+  const againOf = new WeakMap();
+  function again(plot) { const f = againOf.get(plot); if (f) f(); }
   function interact(plot, n, pick, point, clear, vertical, first) {
-    let idx = -1, touched = false;
+    let idx = -1, touched = false, lastAt = null;
     const count = () => (typeof n === 'function' ? n() : n);
     const live = el('span', 'vzb-sr');
     live.setAttribute('aria-live', 'polite');
@@ -2250,9 +2253,10 @@
     const [back, next] = vertical ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight'];
     // pick이 -1이면(조각 밖) 강조를 풉니다.
     const at = (e) => { const i = pick(e.clientX, e.clientY); if (i < 0) end(); else go(i); };
-    plot.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch' || touched) at(e); });
+    plot.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch' || touched) { lastAt = { clientX: e.clientX, clientY: e.clientY }; at(e); } });
     plot.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') { touched = true; at(e); } });
-    plot.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') end(); });
+    plot.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') { lastAt = null; end(); } });
+    againOf.set(plot, () => { if (lastAt) at(lastAt); else if (idx >= 0 && idx < count()) go(idx); });
     // 문서와 창에 건 듣기는 그래프가 페이지에서 빠지면(카드를 다시 그리면) 스스로 풉니다.
     const away = (e) => { if (!plot.isConnected) document.removeEventListener('pointerdown', away, true); else if (touched && !plot.contains(e.target)) { touched = false; end(); } };
     document.addEventListener('pointerdown', away, true);
@@ -2505,7 +2509,7 @@
       limLine.setAttribute('y2', fx(ylC));
       limName.setAttribute('y', fx(ylC - 4));
       limVal.setAttribute('y', fx(ylC + 15));
-      // 깜빡임: 다 찬 뒤 넘친 구간만 옅어졌다 돌아오기를 되풀이하고, 진한 상태로 끝납니다. 멈춰서 값을 읽는 동안은 진하게 둡니다.
+      // 깜빡임: 다 찬 뒤 넘친 구간만 옅어졌다 돌아오기를 되풀이하고, 진한 상태로 끝납니다. 마우스 · 포커스로 값을 읽는 동안은 진하게 둡니다.
       // 옮겨 간 뒤에는 이번에 새로 한도를 넘은 막대만 한 번 깜빡입니다.
       const b = (t - FULL - WAIT) / BLINK, wave = (x) => 1 - 0.84 * (0.5 - 0.5 * Math.cos(2 * Math.PI * x));
       const glow = b <= 0 || b >= TIMES || holds.size ? 1 : wave(b);
@@ -2559,13 +2563,13 @@
       };
     });
 
-    // 재생: 화면에 보이고(inView) 마우스 · 포커스로 잠시 멈추지 않았을 때(holds)만 움직입니다. 카드가 페이지에서 빠지면 멈춥니다.
+    // 재생: 화면에 보일 때(inView)만 움직입니다. 재생 중에 마우스 · 포커스가 들어오면(holds) 멈추지 않고 곧바로 마지막 장면까지 가고, 갤러리의 되풀이만 그동안 쉽니다. 카드가 페이지에서 빠지면 멈춥니다.
     const live = card.hasAttribute('data-vzb-live');   // 데이터가 바뀌어 다시 그린 카드: 처음부터 재생하지 않습니다
     const loop = !!card.closest('[data-vzb-loop]');
     const holds = new Set();
     let playing = false, seen = false, inView = false, rest = 0, last = 0, raf = 0;
     // 옮겨 가기와 그 뒤의 한 번 깜빡임은 데이터가 바뀐 데 대한 답이라, 마우스가 올라가 있어도 끝까지 갑니다.
-    const on = () => card.isConnected && inView && (moving || flash < BLINK || (playing && !holds.size));
+    const on = () => card.isConnected && inView && (moving || flash < BLINK || (playing && !(holds.size && rest > 0)));
     function tick(stamp) {
       raf = 0;
       if (!on()) { last = 0; return; }
@@ -2575,8 +2579,8 @@
       else if (flash < BLINK) { flash += dt; if (flash >= BLINK) fresh.clear(); }
       else if (rest > 0) { rest -= dt; if (rest <= 0) t = 0; }
       else {
-        t = Math.min(TOTAL, t + dt);
-        if (t >= TOTAL) { if (loop) rest = M.ms('rest'); else playing = false; }
+        t = Math.min(TOTAL, t + dt * (holds.size ? 8 : 1));   // 재생 중에 마우스 · 포커스가 들어오면 멈추지 않고 여덟 배 빠르기로 마지막 장면까지 갑니다
+        if (t >= TOTAL) { if (loop) rest = M.ms('rest'); else playing = false; if (holds.size) requestAnimationFrame(() => again(plot)); }   // 마우스 · 포커스 아래에서 끝났으면 다 그린 장면에서 다시 짚습니다
       }
       render();
       if (on()) raf = requestAnimationFrame(tick);
@@ -2586,7 +2590,7 @@
     btn.addEventListener('click', play);
     plot.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { holds.add('hover'); render(); } });
     plot.addEventListener('pointerleave', () => { holds.delete('hover'); kick(); });
-    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) { holds.add('focus'); render(); } });   // 키보드로 들어왔을 때만 멈춥니다
+    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) { holds.add('focus'); render(); } });   // 키보드로 들어왔을 때만 셉니다
     plot.addEventListener('blur', () => { holds.delete('focus'); kick(); });
     // 툴팁: 막대를 짚으면 값, 한도, 넘치거나 남은 양과 한도 대비 비율을 보여 주고 그 막대만 진하게 남깁니다.
     // 넘친 양의 글자는 숨기지 않고 그대로 두며(숫자가 사라지면 오류처럼 보이므로), 그 글자가 보이는 막대는 툴팁에 넘친 양을 되풀이하지 않습니다.
@@ -2631,7 +2635,7 @@
 </script>
 </div>
 <div>
-<!-- Vizney Blocks v0.95 · Waffle Chart · Waffle Flip (waffle-flip)
+<!-- Vizney Blocks v0.96 · Waffle Chart · Waffle Flip (waffle-flip)
      https://blocks.vizney.com/cards/waffle-flip.html · © 2026 Vizney · MIT License
      Paste anywhere inside <body> and it draws itself. Change only the JSON below ("lang": "en" keeps the card's own words in English). -->
 <style>
@@ -3390,8 +3394,11 @@
   // pick(clientX, clientY) → 순번, point(순번) → { x, y, label, value, text, side }(화면 좌표), clear() → 강조 해제
   // n은 개수나 개수를 돌려주는 함수입니다. vertical이면 위아래 화살표로 옮깁니다. 돌려주는 { show(순번), at() }로 키를 더 붙입니다.
   // 아무것도 고르지 않은 채 화살표를 누르면 기간 차트는 마지막(최근)부터, vertical이나 first면 첫 순번부터 짚습니다.
+  // 재생이 마우스 · 포커스 아래에서 끝났을 때 카드가 부릅니다: 마지막으로 가리킨 자리(키보드는 짚은 항목)를 다 그린 장면에서 다시 짚어, 툴팁과 강조가 지금 장면의 것이 되게 합니다.
+  const againOf = new WeakMap();
+  function again(plot) { const f = againOf.get(plot); if (f) f(); }
   function interact(plot, n, pick, point, clear, vertical, first) {
-    let idx = -1, touched = false;
+    let idx = -1, touched = false, lastAt = null;
     const count = () => (typeof n === 'function' ? n() : n);
     const live = el('span', 'vzb-sr');
     live.setAttribute('aria-live', 'polite');
@@ -3413,9 +3420,10 @@
     const [back, next] = vertical ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight'];
     // pick이 -1이면(조각 밖) 강조를 풉니다.
     const at = (e) => { const i = pick(e.clientX, e.clientY); if (i < 0) end(); else go(i); };
-    plot.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch' || touched) at(e); });
+    plot.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch' || touched) { lastAt = { clientX: e.clientX, clientY: e.clientY }; at(e); } });
     plot.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') { touched = true; at(e); } });
-    plot.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') end(); });
+    plot.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') { lastAt = null; end(); } });
+    againOf.set(plot, () => { if (lastAt) at(lastAt); else if (idx >= 0 && idx < count()) go(idx); });
     // 문서와 창에 건 듣기는 그래프가 페이지에서 빠지면(카드를 다시 그리면) 스스로 풉니다.
     const away = (e) => { if (!plot.isConnected) document.removeEventListener('pointerdown', away, true); else if (touched && !plot.contains(e.target)) { touched = false; end(); } };
     document.addEventListener('pointerdown', away, true);
@@ -3744,13 +3752,13 @@
       };
     });
 
-    // 재생: 화면에 보이고(inView) 마우스 · 포커스로 잠시 멈추지 않았을 때(holds)만 움직입니다. 카드가 페이지에서 빠지면 멈춥니다.
+    // 재생: 화면에 보일 때(inView)만 움직입니다. 재생 중에 마우스 · 포커스가 들어오면(holds) 멈추지 않고 곧바로 마지막 장면까지 가고, 갤러리의 되풀이만 그동안 쉽니다. 카드가 페이지에서 빠지면 멈춥니다.
     const live = card.hasAttribute('data-vzb-live');   // 데이터가 바뀌어 다시 그린 카드: 처음부터 재생하지 않습니다
     const loop = !!card.closest('[data-vzb-loop]');
     const holds = new Set();
     let playing = false, seen = false, inView = false, rest = 0, lastStamp = 0, raf = 0, took = false;
     // 옮겨 가기는 데이터가 바뀐 데 대한 답이라, 마우스가 올라가 있어도 끝까지 갑니다.
-    const on = () => card.isConnected && inView && (moving || (playing && !holds.size));
+    const on = () => card.isConnected && inView && (moving || (playing && !(holds.size && rest > 0)));
     function tick(stamp) {
       raf = 0;
       if (!on()) { lastStamp = 0; return; }
@@ -3759,8 +3767,8 @@
       if (moving) { mt = performance.now() - m0; if (mt >= mtEnd + (braceKeep ? 0 : OUT + 60)) moving = false; }
       else if (rest > 0) { rest -= dt; if (rest <= 0) go(to === last ? 0 : last, 0); }   // 갤러리: 잠시 쉬고 다른 기간으로
       else {
-        t = Math.min(total(), t + dt);
-        if (t >= total()) { from = to; t = 0; if (loop && !took) rest = M.ms('rest'); else playing = false; }
+        t = Math.min(total(), t + dt * (holds.size ? 8 : 1));   // 재생 중에 마우스 · 포커스가 들어오면 멈추지 않고 여덟 배 빠르기로 마지막 장면까지 갑니다
+        if (t >= total()) { from = to; t = 0; if (loop && !took) rest = M.ms('rest'); else playing = false; if (holds.size) requestAnimationFrame(() => again(plot)); }
       }
       render();
       if (on()) raf = requestAnimationFrame(tick);
@@ -3790,7 +3798,7 @@
     }
     plot.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { holds.add('hover'); render(); } });
     plot.addEventListener('pointerleave', () => { holds.delete('hover'); kick(); });
-    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) { holds.add('focus'); render(); } });   // 키보드로 들어왔을 때만 멈춥니다
+    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) { holds.add('focus'); render(); } });   // 키보드로 들어왔을 때만 셉니다
     plot.addEventListener('blur', () => { holds.delete('focus'); kick(); });
     // 툴팁: 칸을 짚으면 그 항목의 칸만 진하게 남기고 비중(소수 한 자리) · 원래 값 · 앞 기간 대비 %p를 보여 줍니다.
     interact(plot, items.length,
@@ -3842,7 +3850,7 @@
 </script>
 </div>
 <div class="is-wide">
-<!-- Vizney Blocks v0.95 · Bump Chart · Bump Race (bump-race)
+<!-- Vizney Blocks v0.96 · Bump Chart · Bump Race (bump-race)
      https://blocks.vizney.com/cards/bump-race.html · © 2026 Vizney · MIT License
      Paste anywhere inside <body> and it draws itself. Change only the JSON below ("lang": "en" keeps the card's own words in English). -->
 <style>
@@ -4617,8 +4625,11 @@
   // pick(clientX, clientY) → 순번, point(순번) → { x, y, label, value, text, side }(화면 좌표), clear() → 강조 해제
   // n은 개수나 개수를 돌려주는 함수입니다. vertical이면 위아래 화살표로 옮깁니다. 돌려주는 { show(순번), at() }로 키를 더 붙입니다.
   // 아무것도 고르지 않은 채 화살표를 누르면 기간 차트는 마지막(최근)부터, vertical이나 first면 첫 순번부터 짚습니다.
+  // 재생이 마우스 · 포커스 아래에서 끝났을 때 카드가 부릅니다: 마지막으로 가리킨 자리(키보드는 짚은 항목)를 다 그린 장면에서 다시 짚어, 툴팁과 강조가 지금 장면의 것이 되게 합니다.
+  const againOf = new WeakMap();
+  function again(plot) { const f = againOf.get(plot); if (f) f(); }
   function interact(plot, n, pick, point, clear, vertical, first) {
-    let idx = -1, touched = false;
+    let idx = -1, touched = false, lastAt = null;
     const count = () => (typeof n === 'function' ? n() : n);
     const live = el('span', 'vzb-sr');
     live.setAttribute('aria-live', 'polite');
@@ -4640,9 +4651,10 @@
     const [back, next] = vertical ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight'];
     // pick이 -1이면(조각 밖) 강조를 풉니다.
     const at = (e) => { const i = pick(e.clientX, e.clientY); if (i < 0) end(); else go(i); };
-    plot.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch' || touched) at(e); });
+    plot.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch' || touched) { lastAt = { clientX: e.clientX, clientY: e.clientY }; at(e); } });
     plot.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') { touched = true; at(e); } });
-    plot.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') end(); });
+    plot.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') { lastAt = null; end(); } });
+    againOf.set(plot, () => { if (lastAt) at(lastAt); else if (idx >= 0 && idx < count()) go(idx); });
     // 문서와 창에 건 듣기는 그래프가 페이지에서 빠지면(카드를 다시 그리면) 스스로 풉니다.
     const away = (e) => { if (!plot.isConnected) document.removeEventListener('pointerdown', away, true); else if (touched && !plot.contains(e.target)) { touched = false; end(); } };
     document.addEventListener('pointerdown', away, true);
@@ -4666,7 +4678,7 @@
   // 구간 막대 오른쪽(이름표 열 아래)에 되감기 · 재생/일시정지 · 빨리 감기 단추를 둡니다. 재생은 멈춘 자리부터(끝에 있으면 처음부터),
   // 되감기와 빨리 감기는 한 번 누르면 한 기간씩, 누르고 있으면 계속 빠르게 옮겨 가다가 놓은 자리에서 가까운 기간에 멈춥니다.
   // 순위는 카드가 values로 매깁니다(better가 down이면 작은 값이 1위). 같은 값은 앞 기간 순위, 그다음 적은 순서를 따르고, 값이 null인 기간은 선을 끊습니다.
-  // 움직임: 화면에 보이면 첫 기간에서 잠시 멈췄다가 끝까지 한 번 재생하고 멈춥니다. 그래프에 마우스를 올리거나 키보드로 포커스하면 잠시 멈춥니다.
+  // 움직임: 화면에 보이면 첫 기간에서 잠시 멈췄다가 끝까지 한 번 재생하고 멈춥니다. 재생 중에 그래프에 마우스를 올리거나 키보드로 포커스하면 멈추지 않고 곧바로 마지막 기간까지 갑니다(앞 기간은 구간 막대로 다시 봅니다).
   // 데이터가 바뀌어 다시 그릴 때(data-vzb-live)는 처음부터 재생하지 않고 고른 기간(카드 요소의 data-vzb-period, 없으면 마지막)을 이어 가며,
   // 화면에 있던 선이 새 순위 자리로 옮겨 갑니다(같은 이름의 항목이 같은 선). 새 항목은 제자리에서 나타나고 빠진 항목은 흐려지며 사라집니다.
   // 기간(labels)이나 카드 크기가 달라지면 옮겨 가지 않고 바로 그립니다.
@@ -4976,7 +4988,7 @@
       scrub.setAttribute('aria-valuetext', `${labels[cur]}: ${focus.name} ${rankText(focus.rk[cur])}`);
     }
 
-    // 재생: 화면에 보이고(inView) 마우스 · 포커스로 잠시 멈추지 않았을 때(holds)만 흐릅니다. 카드가 페이지에서 빠지면 멈춥니다.
+    // 재생: 화면에 보일 때(inView)만 움직입니다. 재생 중에 마우스 · 포커스가 들어오면(holds) 멈추지 않고 곧바로 마지막 장면까지 가고, 갤러리의 되풀이만 그동안 쉽니다. 카드가 페이지에서 빠지면 멈춥니다.
     // 기간 하나를 넘기는 시간 STEP, 처음 첫 기간을 읽는 시간 LEAD. 구간 막대로 옮길 때는 짧게 미끄러집니다(seek).
     const STEP = 520, LEAD = motion(card).ms('lead');
     const live = card.hasAttribute('data-vzb-live'), loop = !!card.closest('[data-vzb-loop]');
@@ -4987,7 +4999,7 @@
     let scan = 0;
     const busy = () => playing || seek || scan || rest > 0;
     // 옮겨 가기는 데이터가 바뀐 데 대한 답이라, 마우스가 올라가 있어도 끝까지 갑니다.
-    const on = () => card.isConnected && inView && (moving || (busy() && !holds.size));
+    const on = () => card.isConnected && inView && (moving || (busy() && !(holds.size && rest > 0)));
     function setBtn() {
       btn.classList.toggle('is-on', playing);
       btn.setAttribute('aria-label', playing ? tx(d, '일시정지') : tx(d, '재생'));
@@ -5015,19 +5027,20 @@
       const dt = stamp0 ? Math.min(100, stamp - stamp0) : 16;
       stamp0 = stamp;
       if (moving) stepMove(dt);
-      if (holds.size) { /* 잠시 멈춤: 기간은 그대로 둡니다 */ } else if (seek) {
+      if (seek) {
         seek.t = Math.min(seek.dur, seek.t + dt);
         p = seek.from + (seek.to - seek.from) * easeInOut(seek.t / seek.dur);
         if (seek.t >= seek.dur) { p = seek.to; const then = seek.then; seek = null; if (then) then(); }
       } else if (scan) {
         p = Math.max(0, Math.min(last, p + (scan * dt) / (STEP / 3)));   // 누르고 있는 동안 재생의 세 배 빠르기로
       } else if (rest > 0) {
-        rest -= dt;
+        if (!holds.size) rest -= dt;   // 갤러리의 되풀이는 마우스 · 포커스가 있는 동안 쉽니다
         if (rest <= 0) { rest = 0; glide(0, 900, () => { wait = 500; playing = true; setBtn(); }); }   // 갤러리: 처음으로 감고 다시 재생
       } else if (playing) {
-        if (wait > 0) wait -= dt;
-        else p = Math.min(last, p + dt / STEP);
-        if (p >= last) { playing = false; setBtn(); if (took) card.setAttribute('data-vzb-period', labels[last]); else if (loop) rest = 2600; }
+        const q = (holds.size ? 8 : 1);   // 재생 중에 마우스 · 포커스가 들어오면 멈추지 않고 여덟 배 빠르기로 마지막 장면까지 갑니다
+        if (wait > 0) wait -= dt * q;
+        else p = Math.min(last, p + (dt * q) / STEP);
+        if (p >= last) { playing = false; setBtn(); if (took) card.setAttribute('data-vzb-period', labels[last]); else if (loop) rest = 2600; if (holds.size) requestAnimationFrame(() => again(plot)); }
       }
       render();
       if (on()) raf = requestAnimationFrame(tick);
@@ -5114,7 +5127,7 @@
     });
     plot.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { holds.add('hover'); render(); } });
     plot.addEventListener('pointerleave', () => { holds.delete('hover'); kick(); });
-    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) { holds.add('focus'); render(); } });   // 키보드로 들어왔을 때만 멈춥니다
+    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) { holds.add('focus'); render(); } });   // 키보드로 들어왔을 때만 셉니다
     plot.addEventListener('blur', () => { holds.delete('focus'); kick(); });
     // 툴팁: 선을 짚으면 그 기간(지나온 기간 가운데 가장 가까운 기간)의 순위 · 값 · 앞 기간 대비 오르내림을 보이고 그 항목만 진하게 남깁니다.
     // 키보드는 그래프에 포커스한 뒤 위아래 화살표로 지금 기간의 순위 순서대로 옮깁니다.

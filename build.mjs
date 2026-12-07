@@ -16,7 +16,7 @@ import { guard } from './guard.mjs';
 const root = new URL('.', import.meta.url).pathname;
 const r = (p) => readFileSync(join(root, p), 'utf8');
 const FONT_DIR = process.env.SPOQA_DIR;
-const VERSION = 'v0.92';
+const VERSION = 'v0.93';
 const SITE = 'https://blocks.vizney.com';
 const REPO = 'https://github.com/yehwanhwang/vizney-blocks';
 const GUIDE = { ko: 'https://kr.vizney.com/chart-guide/', en: 'https://www.vizney.com/chart-guide/' };
@@ -371,16 +371,22 @@ const LOOP = new Set(GALLERY);
 // v0.53: tile widths follow the block. On the 3-column gallery a chart that reads along a long axis (13 months, a 5 × 20 waffle)
 // takes 2 columns; a chart that reads better compact (a donut, a single figure) and every control take 1. The tiles are laid out
 // so that rows alternate 2 + 1 and 1 + 2. A wide block left without a partner sits alone; narrow blocks left over go three to a row.
-const SPAN = { 'bar-overflow': 2, 'waffle-flip': 2, 'bump-race': 2, 'waterfall-walk': 2, 'funnel-wave': 2, 'butterfly-fold': 2, 'line-cross': 2, 'heatmap-slice': 2, 'bar-unstack': 2, 'sankey-trace': 2, 'table-tint': 2, 'treemap-drill': 2, 'scatter-spotlight': 2, 'box-plot-spread': 2 };
-const wideOf = (id) => SPAN[id] === 2;
+const SPAN = { 'bar-overflow': 2, 'waffle-flip': 2, 'bump-race': 2, 'waterfall-walk': 2, 'funnel-wave': 2, 'butterfly-fold': 2, 'line-cross': 2, 'heatmap-slice': 2, 'bar-unstack': 2, 'sankey-trace': 3, 'table-tint': 2, 'treemap-drill': 2, 'scatter-spotlight': 2, 'box-plot-spread': 2 };
+const wideOf = (id) => SPAN[id] === 2, fullOf = (id) => SPAN[id] === 3;
+// A block that spans the whole row (3) sits in a row of its own, right after the row that holds the block listed before it.
 const ORDER = (() => {
-  const wide = GALLERY.filter(wideOf), narrow = GALLERY.filter((id) => !wideOf(id)), out = [];
+  const list = GALLERY.filter((id) => !fullOf(id)), wide = list.filter(wideOf), narrow = list.filter((id) => !wideOf(id)), rows = [];
   for (let r = 0; wide.length || narrow.length; r++) {
-    if (wide.length && narrow.length) out.push(...(r % 2 ? [narrow.shift(), wide.shift()] : [wide.shift(), narrow.shift()]));
-    else if (wide.length) out.push(wide.shift());
-    else out.push(...narrow.splice(0, 3));
+    if (wide.length && narrow.length) rows.push(r % 2 ? [narrow.shift(), wide.shift()] : [wide.shift(), narrow.shift()]);
+    else if (wide.length) rows.push([wide.shift()]);
+    else rows.push(narrow.splice(0, 3));
   }
-  return out;
+  GALLERY.forEach((id, k) => {
+    if (!fullOf(id)) return;
+    const prev = GALLERY.slice(0, k).reverse().find((x) => !fullOf(x));
+    rows.splice(prev ? rows.findIndex((row) => row.includes(prev)) + 1 : 0, 0, [id]);
+  });
+  return rows.flat();
 })();
 // The title area: the title and the description at the left, two buttons at the right (laid out as on Vizney Styles).
 // Sponsor is the yellow one and opens GitHub Sponsors; Copy AI link copies the address of llms.txt (without scripts it is a plain
@@ -400,7 +406,7 @@ const gallery = (m, L) => `<section class="wrap gal" id="cards" aria-label="${L.
 <ul class="gal-grid">
 ${ORDER.map((id) => {
     const v = L.byId[id];
-    return `<li class="gt is-dark${tierOf(v) === 0 ? ' is-bare' : ''}${wideOf(id) ? ' is-wide' : ''}" id="${id}" data-gal="${id}" aria-labelledby="gt-${id}">
+    return `<li class="gt is-dark${tierOf(v) === 0 ? ' is-bare' : ''}${wideOf(id) ? ' is-wide' : ''}${fullOf(id) ? ' is-wide is-full' : ''}" id="${id}" data-gal="${id}" aria-labelledby="gt-${id}">
 <div class="gt-box"><div class="gt-in">
 <div class="gt-pv" data-mount="${id}"${LOOP.has(id) ? ' data-vzb-loop' : ''} style="min-height:${tierPx(v)}px"></div>
 </div></div>
@@ -516,8 +522,8 @@ const FIELD_OVERRIDE = {
     en: { title: 'what the values are (e.g. Monthly Revenue by Plan)', subtitle: 'the basis and the period (e.g. Subscription revenue, Nov 2025 – Nov 2026)', labels: 'the period names; 13 months for a monthly trend', series: '2 to 3 series in stacking order from the bottom, each with name and values (the value of each period, as many as labels, null for a missing value); the card computes the totals, the change and the scale', focus: 'the name of a series to start on the baseline; when empty the card starts fully stacked (recommended)', better: 'the color of the badge: up (when empty, green when it grows), down (green when it shrinks), neutral (no color)', unit: 'the word after the values (e.g. orders); leave it empty with format krw or usd' },
   },
   'sankey-trace': {
-    ko: { title: '무엇의 흐름인지(예: 주문 처리 경로)', subtitle: '흐름의 시작과 끝, 기간(예: 주문 접수에서 배송 결과까지, 2026년 10월)', links: '흐름 목록. 흐름마다 source(출발 노드 이름) · target(도착 노드 이름) · value(그 흐름의 양, 0 이상). 노드 · 열 · 노드의 값 · 몫은 카드가 계산한다. 같은 열의 노드는 links에 처음 나온 순서대로 위에서 아래로 놓이므로 보여 줄 순서로 적는다. 되돌아가는 흐름은 오류이고, 이름은 노드 옆에 적으므로 짧게', unit: '값 뒤에 붙는 말(예: 건)' },
-    en: { title: 'what flows (e.g. Order Fulfillment)', subtitle: 'where the flow starts and ends and the period (e.g. Orders from placement to delivery outcome, October 2026)', links: 'the flows, each with source (the name of the node it leaves), target (the name of the node it enters) and value (how much flows, 0 or more); the card works out the nodes, the columns, the values of the nodes and the shares. Nodes of one column stand top to bottom in the order they first appear in links, so list them in the order you want. A flow that loops back is an error, and names sit beside the nodes, so keep them short', unit: 'the word after the values (e.g. orders)' },
+    ko: { title: '무엇의 흐름인지(예: 매출이 온 곳과 간 곳)', subtitle: '단계의 이름과 기간(예: 판매 채널, 카테고리, 쓰임 · 2026년 3분기)', links: '흐름 목록. 흐름마다 source(출발 노드 이름) · target(도착 노드 이름) · value(그 흐름의 양, 0 이상). 노드 · 열 · 노드의 값 · 몫은 카드가 계산한다. 같은 열의 노드는 links에 처음 나온 순서대로 위에서 아래로 놓이므로 보여 줄 순서로 적는다. 가운데 열의 노드마다 들어오는 흐름과 나가는 흐름이 여럿이어야 짚었을 때 볼 것이 생긴다. 되돌아가는 흐름은 오류이고, 이름은 노드 옆에 적으므로 짧게', focus: '처음부터 짚어 둘 노드의 이름. 비우면 아무것도 짚지 않은 전체 장면(보통은 비운다)', unit: 'format이 count일 때 값 뒤에 붙는 말(예: 건)' },
+    en: { title: 'what flows (e.g. Where Revenue Came From and Went)', subtitle: 'the stages and the period (e.g. Sales channel, category and use · Q3 2026)', links: 'the flows, each with source (the name of the node it leaves), target (the name of the node it enters) and value (how much flows, 0 or more); the card works out the nodes, the columns, the values of the nodes and the shares. Nodes of one column stand top to bottom in the order they first appear in links, so list them in the order you want. Each node in the middle needs several inflows and several outflows for a pick to have something to show. A flow that loops back is an error, and names sit beside the nodes, so keep them short', focus: 'the name of a node to start picked; leave it out to start with nothing picked (the usual choice)', unit: 'with format count, the word after the values (e.g. orders)' },
   },
   'table-tint': {
     ko: { title: '무엇의 점수표인지(예: 카테고리별 판매 성과)', subtitle: '기간과 기준(예: 47주차, 지표별 목표 대비)', rows: '행 이름(예: 카테고리). 같은 이름이 같은 행이다', columns: '지표 목록. 지표마다 name · goal(목표, 숫자) · better(down이면 작을수록 좋음, 비우면 up) · format · unit · decimals(값의 표기) · tolerance(이 지표만의 근접 폭, 비우면 위의 tolerance)', values: '행마다 지표 순서대로 적은 값의 배열(없는 칸은 null). 달성 · 근접 · 미달과 달성한 칸의 수는 카드가 계산한다', tolerance: '목표에서 이만큼(목표 크기에 대한 비율) 안으로 벗어나면 근접. 비우면 0.05' },

@@ -206,11 +206,11 @@
       return { inView, u: n.u, uv: moving ? sf.v : 0, g: goalOn || st.ta > 0 ? n.g : -1, gv: moving ? sg.v : 0, ta: n.ta, val: n.val, goal: n.goal, met: metOf(n.val), fresh: st.fresh && (moving || flash < POPMS) };
     });
 
-    // 재생: 화면에 보이고(inView) 마우스 · 포커스로 잠시 멈추지 않았을 때(holds)만 움직입니다. 카드가 페이지에서 빠지면 멈춥니다.
+    // 재생: 화면에 보일 때(inView)만 움직입니다. 재생 중에 마우스 · 포커스가 들어오면(holds) 멈추지 않고 곧바로 마지막 장면까지 가고, 갤러리의 되풀이만 그동안 쉽니다. 카드가 페이지에서 빠지면 멈춥니다.
     const live = card.hasAttribute('data-vzb-live'), loop = !!card.closest('[data-vzb-loop]'), holds = new Set();
     let playing = false, seen = false, rest = 0, last = 0, raf = 0;
     // 옮겨 가기와 그 뒤의 한 번 튐은 데이터가 바뀐 데 대한 답이라, 마우스가 올라가 있어도 끝까지 갑니다.
-    const on = () => card.isConnected && inView && (moving || flash < POPMS || (playing && !holds.size));
+    const on = () => card.isConnected && inView && (moving || flash < POPMS || (playing && !(holds.size && rest > 0)));
     function tick(stamp) {
       raf = 0;
       if (!on()) { last = 0; return; }
@@ -219,7 +219,7 @@
       if (moving) step(dt);
       else if (flash < POPMS) { flash += dt; if (flash >= POPMS) st.fresh = false; }
       else if (rest > 0) { rest -= dt; if (rest <= 0) t = 0; }
-      else { t = Math.min(TOTAL, t + dt); if (t >= TOTAL) { if (loop) rest = M.ms('rest'); else playing = false; } }
+      else { t = Math.min(TOTAL, t + dt * (holds.size ? 8 : 1)); if (t >= TOTAL) { if (loop) rest = M.ms('rest'); else playing = false; if (holds.size) requestAnimationFrame(() => again(plot)); } }
       render();
       if (on()) raf = requestAnimationFrame(tick);
     }
@@ -228,7 +228,7 @@
     btn.addEventListener('click', play);
     plot.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') holds.add('hover'); });
     plot.addEventListener('pointerleave', () => { holds.delete('hover'); kick(); });
-    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) holds.add('focus'); });   // 키보드로 들어왔을 때만 멈춥니다
+    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) holds.add('focus'); });   // 키보드로 들어왔을 때만 셉니다
     plot.addEventListener('blur', () => { holds.delete('focus'); kick(); });
     // 툴팁: 0번은 값(범위 안의 위치 · 목표까지의 차이 · 지금 구간), 1번부터는 구간 띠(그 구간의 범위와 지금 값까지의 거리).
     // 큰 숫자와 차이의 글자는 숨기지 않고, 툴팁은 그 숫자를 되풀이하지 않고 어떻게 나왔는지(범위의 몇 %, 어느 구간)를 적습니다.

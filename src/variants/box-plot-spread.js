@@ -5,7 +5,7 @@
   // 짚을 그룹(focus)은 첫째 색, 나머지는 회색입니다. focus를 비우면 사분위 범위가 가장 넓은 그룹(가장 흩어진 그룹)을 짚습니다.
   // 움직임: 그룹마다 중앙값 선이 먼저 그어지고, 상자가 그 선에서 Q1과 Q3로 벌어지고, 수염이 상자 끝에서 뻗고, 이상치 점이 튑니다. 그룹은 왼쪽부터 차례로 움직입니다.
   // 값을 나타내는 상자와 수염은 넘치지 않고(Move), 이상치 점의 크기만 튑니다(Pop). 멈춘 장면만으로 모든 값이 읽힙니다. 카드가 화면에 보이면 한 번 움직이고,
-  // 다시 보기 단추로 되풀이합니다. data-vzb-loop 안(갤러리)에서는 끝에서 잠시 쉬고 되풀이합니다. 마우스를 올리거나 포커스하면 잠시 멈춥니다.
+  // 다시 보기 단추로 되풀이합니다. data-vzb-loop 안(갤러리)에서는 끝에서 잠시 쉬고 되풀이합니다. 재생 중에 마우스를 올리거나 포커스하면 멈추지 않고 곧바로 마지막 장면까지 갑니다.
   // 그룹을 짚으면 나머지가 옅어지고 툴팁이 Q1 → 중앙값 → Q3, 사분위 범위, 수염의 범위, 표본 수와 이상치 수를 적습니다(차트에는 눈금과 그룹 이름뿐이라 값을 툴팁이 모두 말합니다).
   // 데이터가 바뀌어 다시 그릴 때(data-vzb-live)는 처음부터 재생하지 않고, 화면에 있던 상자와 수염이 그 자리(px)에서 새 값으로 옮겨 갑니다(Move: 넘치지 않음).
   // 같은 이름의 그룹이 같은 상자입니다. 새 그룹은 0의 자리에서 자라고, 빠진 그룹은 흐려집니다. 자리가 바뀐 이상치만 옮겨 간 뒤 한 번 튑니다.
@@ -259,13 +259,13 @@
       };
     });
 
-    // 재생: 화면에 보이고(inView) 마우스 · 포커스로 잠시 멈추지 않았을 때(holds)만 움직입니다. 카드가 페이지에서 빠지면 멈춥니다.
+    // 재생: 화면에 보일 때(inView)만 움직입니다. 재생 중에 마우스 · 포커스가 들어오면(holds) 멈추지 않고 곧바로 마지막 장면까지 가고, 갤러리의 되풀이만 그동안 쉽니다. 카드가 페이지에서 빠지면 멈춥니다.
     const live = card.hasAttribute('data-vzb-live');   // 데이터가 바뀌어 다시 그린 카드: 처음부터 재생하지 않습니다
     const loop = !!card.closest('[data-vzb-loop]');
     const holds = new Set();
     let playing = false, seen = false, inView = false, rest = 0, last = 0, raf = 0;
     // 옮겨 가기와 그 뒤의 이상치 튐은 데이터가 바뀐 데 대한 답이라, 마우스가 올라가 있어도 끝까지 갑니다.
-    const on = () => card.isConnected && inView && (moving || popT < POPDUR || (playing && !holds.size));
+    const on = () => card.isConnected && inView && (moving || popT < POPDUR || (playing && !(holds.size && rest > 0)));
     function tick(stamp) {
       raf = 0;
       if (!on()) { last = 0; return; }
@@ -275,8 +275,8 @@
       else if (popT < POPDUR) { popT += dt; if (popT >= POPDUR) popT = BIG; }
       else if (rest > 0) { rest -= dt; if (rest <= 0) t = 0; }
       else {
-        t = Math.min(TOTAL, t + dt);
-        if (t >= TOTAL) { if (loop) rest = M.ms('rest'); else playing = false; }
+        t = Math.min(TOTAL, t + dt * (holds.size ? 8 : 1));   // 재생 중에 마우스 · 포커스가 들어오면 멈추지 않고 여덟 배 빠르기로 마지막 장면까지 갑니다
+        if (t >= TOTAL) { if (loop) rest = M.ms('rest'); else playing = false; if (holds.size) requestAnimationFrame(() => again(plot)); }   // 마우스 · 포커스 아래에서 끝났으면 다 그린 장면에서 다시 짚습니다
       }
       render();
       if (on()) raf = requestAnimationFrame(tick);
@@ -286,7 +286,7 @@
     btn.addEventListener('click', play);
     plot.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { holds.add('hover'); render(); } });
     plot.addEventListener('pointerleave', () => { holds.delete('hover'); kick(); });
-    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) { holds.add('focus'); render(); } });   // 키보드로 들어왔을 때만 멈춥니다
+    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) { holds.add('focus'); render(); } });   // 키보드로 들어왔을 때만 셉니다
     plot.addEventListener('blur', () => { holds.delete('focus'); kick(); });
     // 툴팁: 그룹을 짚으면 그 그룹만 진하게 남기고, Q1 → 중앙값 → Q3, 사분위 범위, 수염의 범위, 표본 수와 이상치 수를 적습니다.
     interact(plot, N,

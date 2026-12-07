@@ -417,12 +417,12 @@
       };
     });
 
-    // 재생: 화면에 보이고(inView) 마우스 · 포커스로 잠시 멈추지 않았을 때(holds)만 흐름이 나아갑니다. 물결은 손을 댄 동안에도 잦아들 때까지 움직입니다.
+    // 재생: 화면에 보일 때(inView)만 움직입니다. 재생 중에 마우스 · 포커스가 들어오면(holds) 멈추지 않고 곧바로 마지막 장면까지 가고, 갤러리의 되풀이만 그동안 쉽니다. 물결은 손을 댄 동안에도 잦아들 때까지 움직입니다.
     // 카드가 페이지에서 빠지면 멈춥니다.
     const loop = !!card.closest('[data-vzb-loop]');
     const holds = new Set();
     let playing = false, seen = false, inView = false, raf = 0, lastStamp = 0;
-    const busy = () => playing && !holds.size;
+    const busy = () => playing && !(holds.size && idle > 0);
     function advance(dt) {
       if (idle > 0) {
         idle = Math.max(0, idle - dt);
@@ -435,7 +435,7 @@
       const F = frontAt(t);
       wetTo(F, speedAt(t));
       if (F >= W && !splashed) { splashed = true; splash(); }
-      if (t >= TOTAL) { if (loop) idle = HOLD + DRAIN; else playing = false; }
+      if (t >= TOTAL) { if (loop) idle = HOLD + DRAIN; else playing = false; if (holds.size) requestAnimationFrame(() => again(plot)); }
     }
     function tick(stamp) {
       raf = 0;
@@ -445,7 +445,7 @@
       if (moving) stepMove(dt);   // 옮겨 가기는 데이터가 바뀐 데 대한 답이라, 마우스가 올라가 있어도 끝까지 갑니다
       else {
         if (frMax > 0) stepFroth(dt, null);
-        if (busy()) advance(dt);
+        if (busy()) advance(dt * (holds.size ? 8 : 1));   // 재생 중에 마우스 · 포커스가 들어오면 멈추지 않고 여덟 배 빠르기로 마지막 장면까지 갑니다
       }
       stepSim(dt);
       render();
@@ -463,7 +463,7 @@
     let lastX = null, lastT = 0;   // 마우스가 지난 자리와 때(물을 미는 빠르기를 잽니다)
     plot.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') holds.add('hover'); });
     plot.addEventListener('pointerleave', () => { holds.delete('hover'); lastX = null; kick(); });
-    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) holds.add('focus'); });   // 키보드로 들어왔을 때만 멈춥니다
+    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) holds.add('focus'); });   // 키보드로 들어왔을 때만 셉니다
     plot.addEventListener('blur', () => { holds.delete('focus'); kick(); });
     plot.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;

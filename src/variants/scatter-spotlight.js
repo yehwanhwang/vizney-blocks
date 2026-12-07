@@ -281,13 +281,13 @@
       render();
       kick();
     }
-    // 재생: 화면에 보이고(inView) 마우스 · 포커스로 잠시 멈추지 않았을 때(holds)만 움직입니다. 카드가 페이지에서 빠지면 멈춥니다.
+    // 재생: 화면에 보일 때(inView)만 움직입니다. 재생 중에 마우스 · 포커스가 들어오면(holds) 멈추지 않고 곧바로 마지막 장면까지 가고, 갤러리의 되풀이만 그동안 쉽니다. 카드가 페이지에서 빠지면 멈춥니다.
     const live = card.hasAttribute('data-vzb-live');
     const loop = !!card.closest('[data-vzb-loop]');
     const holds = new Set();
     let playing = false, seen = false, inView = false, rest = 0, stamp0 = 0, raf = 0;
     const gBusy = () => Math.abs(gd.x - (at >= 0 ? 1 : 0)) > 0.002 || Math.abs(gd.v) > 0.01;
-    const on = () => card.isConnected && inView && (moving || gridA < 1 || gBusy() || (at >= 0 && spotT < POP.dur) || (playing && !holds.size));
+    const on = () => card.isConnected && inView && (moving || gridA < 1 || gBusy() || (at >= 0 && spotT < POP.dur) || (playing && !(holds.size && rest > 0)));
     function tick(stamp) {
       raf = 0;
       if (!on()) { stamp0 = 0; return; }
@@ -296,12 +296,12 @@
       spotT += dt;
       if (moving) step(dt);
       else if (gridA < 1) gridA = Math.min(1, gridA + dt / (FADE * 2));
-      if (!moving && playing && !holds.size) {
+      if (!moving && playing && !(holds.size && rest > 0)) {
         if (rest > 0) { rest -= dt; if (rest <= 0) reset(); }
         else {
-          t = Math.min(TOTAL, t + dt);
-          if (!spotDone && t >= TL1) { spotDone = true; setSpot(pin); }
-          if (t >= TOTAL) { if (loop) rest = M.ms('rest'); else playing = false; }
+          t = Math.min(TOTAL, t + dt * (holds.size ? 8 : 1));   // 재생 중에 마우스 · 포커스가 들어오면 멈추지 않고 여덟 배 빠르기로 마지막 장면까지 갑니다
+          if (!spotDone && t >= TL1) { spotDone = true; if (api.at() < 0) setSpot(pin); }   // 보는 사람이 짚고 있는 점은 그대로 둡니다
+          if (t >= TOTAL) { if (loop) rest = M.ms('rest'); else playing = false; if (holds.size) requestAnimationFrame(() => again(plot)); }
         }
       }
       springTo(gd, at >= 0 ? 1 : 0, MK, MC, dt);
@@ -326,7 +326,7 @@
     btn.addEventListener('click', play);
     plot.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { holds.add('hover'); render(); } });
     plot.addEventListener('pointerleave', () => { holds.delete('hover'); kick(); });
-    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) { holds.add('focus'); if (api.at() < 0 && pin >= 0) api.show(pts[pin].k); render(); } });   // 키보드로 들어왔을 때만 멈춥니다
+    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) { holds.add('focus'); if (api.at() < 0 && pin >= 0) api.show(pts[pin].k); render(); } });   // 키보드로 들어왔을 때만 셉니다
     plot.addEventListener('blur', () => { holds.delete('focus'); kick(); });
     // 점 고르기: 가장 가까운 점(손이 닿는 범위 안)의 x 순서
     const nearest = (cx, cy) => {

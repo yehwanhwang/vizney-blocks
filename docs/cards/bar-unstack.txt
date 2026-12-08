@@ -1,4 +1,4 @@
-<!-- Vizney Blocks v0.96 · Bar Chart · Bar Unstack (bar-unstack)
+<!-- Vizney Blocks v0.97 · Bar Chart · Bar Unstack (bar-unstack)
      https://blocks.vizney.com/cards/bar-unstack.html · © 2026 Vizney · MIT License
      Paste anywhere inside <body> and it draws itself. Change only the JSON below ("lang": "en" keeps the card's own words in English). -->
 <style>

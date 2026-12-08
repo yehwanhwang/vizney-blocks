@@ -1,4 +1,4 @@
-<!-- Vizney Blocks v0.96 · Area Chart · Area Trace (area-trace)
+<!-- Vizney Blocks v0.97 · Area Chart · Area Trace (area-trace)
      https://blocks.vizney.com/cards/area-trace.html · © 2026 Vizney · MIT License
      Paste anywhere inside <body> and it draws itself. Change only the JSON below ("lang": "en" keeps the card's own words in English). -->
 <style>

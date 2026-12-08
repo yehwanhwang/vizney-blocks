@@ -9,7 +9,7 @@
 .vzb-sl-area { position: relative; padding-top: 1px; cursor: pointer; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .vzb-sl-rail { position: relative; height: 22px; }
 .vzb-sl-track { position: absolute; left: 0; right: 0; top: 8px; height: 6px; border-radius: min(var(--vzb-radius-control, 3px), 3px); background: var(--vzb-other); }
-.vzb-sl-fill { position: absolute; left: 0; top: 8px; width: 1px; height: 6px; background: var(--vzb-ink); transform-origin: 0 50%; }
+.vzb-sl-fill { position: absolute; left: 0; right: 0; top: 8px; height: 6px; background: var(--vzb-ink); transform-origin: 0 50%; }   /* 레일 폭의 띠를 줄여 그립니다. 1px 띠를 늘리면, 화면 배율이 125%일 때 1px이 기기 픽셀 하나(0.8px)로 맞춰져 띠가 80%만 그려집니다 */
 .vzb-sl-thumb { position: absolute; left: 0; top: 1px; width: 20px; height: 20px; margin-left: -10px; border-radius: var(--vzb-radius-control, 50%); background: var(--vzb-ink); cursor: grab; outline: none; transition: box-shadow var(--vzb-fade); }
 .vzb-sl-area.is-drag, .vzb-sl-area.is-drag .vzb-sl-thumb { cursor: grabbing; }
 .vzb-sl-thumb.is-held { box-shadow: 0 0 0 6px color-mix(in srgb, var(--vzb-ink) 16%, transparent); }   /* 잡고 있는 손잡이: 둘레가 옅게 번집니다 */

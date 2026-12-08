@@ -1,4 +1,4 @@
-<!-- Vizney Blocks v0.96 · Bullet Chart · Bullet Fill (bullet-fill)
+<!-- Vizney Blocks v0.97 · Bullet Chart · Bullet Fill (bullet-fill)
      https://blocks.vizney.com/cards/bullet-fill.html · © 2026 Vizney · MIT License
      Paste anywhere inside <body> and it draws itself. Change only the JSON below ("lang": "en" keeps the card's own words in English). -->
 <style>

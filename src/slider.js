@@ -151,7 +151,7 @@
     function draw() {
       A.style.transform = `translateX(${sa.x.toFixed(2)}px)`;
       B.style.transform = `translateX(${sb.x.toFixed(2)}px)`;
-      fill.style.transform = `translateX(${sa.x.toFixed(2)}px) scaleX(${Math.max(0, sb.x - sa.x).toFixed(2)})`;
+      fill.style.transform = `translateX(${sa.x.toFixed(2)}px) scaleX(${(Math.max(0, sb.x - sa.x) / Math.max(1, W)).toFixed(5)})`;
       // 값은 손잡이 가운데 아래에 두되 레일 밖으로 나가지 않게 하고, 두 값이 8px 안으로 붙으면 합친 하나를 가운데에 둡니다.
       const at0 = (x, w) => Math.max(0, Math.min(Math.max(0, W - w), x - w / 2)), xa = at0(sa.x, wa), xb = at0(sb.x, wb);
       const one = lo === hi || xa + wa + 8 > xb;

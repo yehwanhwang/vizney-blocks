@@ -23,7 +23,7 @@
 </head>
 <body>
 <main style="--w:640px">
-<!-- Vizney Blocks v0.96 · 범프 차트 · Bump Race (bump-race)
+<!-- Vizney Blocks v0.97 · 범프 차트 · Bump Race (bump-race)
      https://blocks.vizney.com/ko/cards/bump-race.html · © 2026 Vizney · MIT License
      <body> 안 원하는 자리에 붙여 넣으면 그려집니다. 데이터는 아래 JSON만 바꾸세요. -->
 <style>
@@ -848,7 +848,7 @@
   // 구간 막대 오른쪽(이름표 열 아래)에 되감기 · 재생/일시정지 · 빨리 감기 단추를 둡니다. 재생은 멈춘 자리부터(끝에 있으면 처음부터),
   // 되감기와 빨리 감기는 한 번 누르면 한 기간씩, 누르고 있으면 계속 빠르게 옮겨 가다가 놓은 자리에서 가까운 기간에 멈춥니다.
   // 순위는 카드가 values로 매깁니다(better가 down이면 작은 값이 1위). 같은 값은 앞 기간 순위, 그다음 적은 순서를 따르고, 값이 null인 기간은 선을 끊습니다.
-  // 움직임: 화면에 보이면 첫 기간에서 잠시 멈췄다가 끝까지 한 번 재생하고 멈춥니다. 재생 중에 그래프에 마우스를 올리거나 키보드로 포커스하면 멈추지 않고 곧바로 마지막 기간까지 갑니다(앞 기간은 구간 막대로 다시 봅니다).
+  // 움직임: 화면에 보이면 첫 기간에서 잠시 멈췄다가 끝까지 한 번 재생하고 멈춥니다. 그래프에 마우스를 올리거나 키보드로 포커스하면 잠시 멈춥니다.
   // 데이터가 바뀌어 다시 그릴 때(data-vzb-live)는 처음부터 재생하지 않고 고른 기간(카드 요소의 data-vzb-period, 없으면 마지막)을 이어 가며,
   // 화면에 있던 선이 새 순위 자리로 옮겨 갑니다(같은 이름의 항목이 같은 선). 새 항목은 제자리에서 나타나고 빠진 항목은 흐려지며 사라집니다.
   // 기간(labels)이나 카드 크기가 달라지면 옮겨 가지 않고 바로 그립니다.
@@ -1158,7 +1158,7 @@
       scrub.setAttribute('aria-valuetext', `${labels[cur]}: ${focus.name} ${rankText(focus.rk[cur])}`);
     }
 
-    // 재생: 화면에 보일 때(inView)만 움직입니다. 재생 중에 마우스 · 포커스가 들어오면(holds) 멈추지 않고 곧바로 마지막 장면까지 가고, 갤러리의 되풀이만 그동안 쉽니다. 카드가 페이지에서 빠지면 멈춥니다.
+    // 재생: 화면에 보이고(inView) 마우스 · 포커스로 잠시 멈추지 않았을 때(holds)만 흐릅니다. 카드가 페이지에서 빠지면 멈춥니다.
     // 기간 하나를 넘기는 시간 STEP, 처음 첫 기간을 읽는 시간 LEAD. 구간 막대로 옮길 때는 짧게 미끄러집니다(seek).
     const STEP = 520, LEAD = motion(card).ms('lead');
     const live = card.hasAttribute('data-vzb-live'), loop = !!card.closest('[data-vzb-loop]');
@@ -1169,7 +1169,7 @@
     let scan = 0;
     const busy = () => playing || seek || scan || rest > 0;
     // 옮겨 가기는 데이터가 바뀐 데 대한 답이라, 마우스가 올라가 있어도 끝까지 갑니다.
-    const on = () => card.isConnected && inView && (moving || (busy() && !(holds.size && rest > 0)));
+    const on = () => card.isConnected && inView && (moving || (busy() && !holds.size));
     function setBtn() {
       btn.classList.toggle('is-on', playing);
       btn.setAttribute('aria-label', playing ? tx(d, '일시정지') : tx(d, '재생'));
@@ -1197,20 +1197,19 @@
       const dt = stamp0 ? Math.min(100, stamp - stamp0) : 16;
       stamp0 = stamp;
       if (moving) stepMove(dt);
-      if (seek) {
+      if (holds.size) { /* 잠시 멈춤: 기간은 그대로 둡니다 */ } else if (seek) {
         seek.t = Math.min(seek.dur, seek.t + dt);
         p = seek.from + (seek.to - seek.from) * easeInOut(seek.t / seek.dur);
         if (seek.t >= seek.dur) { p = seek.to; const then = seek.then; seek = null; if (then) then(); }
       } else if (scan) {
         p = Math.max(0, Math.min(last, p + (scan * dt) / (STEP / 3)));   // 누르고 있는 동안 재생의 세 배 빠르기로
       } else if (rest > 0) {
-        if (!holds.size) rest -= dt;   // 갤러리의 되풀이는 마우스 · 포커스가 있는 동안 쉽니다
+        rest -= dt;
         if (rest <= 0) { rest = 0; glide(0, 900, () => { wait = 500; playing = true; setBtn(); }); }   // 갤러리: 처음으로 감고 다시 재생
       } else if (playing) {
-        const q = (holds.size ? 8 : 1);   // 재생 중에 마우스 · 포커스가 들어오면 멈추지 않고 여덟 배 빠르기로 마지막 장면까지 갑니다
-        if (wait > 0) wait -= dt * q;
-        else p = Math.min(last, p + (dt * q) / STEP);
-        if (p >= last) { playing = false; setBtn(); if (took) card.setAttribute('data-vzb-period', labels[last]); else if (loop) rest = 2600; if (holds.size) requestAnimationFrame(() => again(plot)); }
+        if (wait > 0) wait -= dt;
+        else p = Math.min(last, p + dt / STEP);
+        if (p >= last) { playing = false; setBtn(); if (took) card.setAttribute('data-vzb-period', labels[last]); else if (loop) rest = 2600; }
       }
       render();
       if (on()) raf = requestAnimationFrame(tick);
@@ -1297,7 +1296,7 @@
     });
     plot.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { holds.add('hover'); render(); } });
     plot.addEventListener('pointerleave', () => { holds.delete('hover'); kick(); });
-    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) { holds.add('focus'); render(); } });   // 키보드로 들어왔을 때만 셉니다
+    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) { holds.add('focus'); render(); } });   // 키보드로 들어왔을 때만 멈춥니다
     plot.addEventListener('blur', () => { holds.delete('focus'); kick(); });
     // 툴팁: 선을 짚으면 그 기간(지나온 기간 가운데 가장 가까운 기간)의 순위 · 값 · 앞 기간 대비 오르내림을 보이고 그 항목만 진하게 남깁니다.
     // 키보드는 그래프에 포커스한 뒤 위아래 화살표로 지금 기간의 순위 순서대로 옮깁니다.

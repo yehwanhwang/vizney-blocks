@@ -1,10 +1,10 @@
   // Heatmap Ripple: 두 갈래(카테고리 × 지역 같은 rows × cols)로 나눈 한 가지 값을 칸에 숫자로 적고 진하기로 칠한 뒤, 짚은 칸을 기준으로 표 전체를 다시 칠하는 히트맵입니다.
-  // 색으로 칠한 표는 비슷한 색의 두 칸 가운데 어느 쪽이 큰지 가리기 어렵습니다. 칸 하나를 짚으면 그 칸보다 높은 칸은 초록(좋은 쪽), 낮은 칸은 빨강(나쁜 쪽)의 증감 색 한 단계로 다시 칠해집니다. 차이의 크기는 칸의 숫자가 말합니다. 낮을수록 좋은 값은 "better": "low"로 색을 맞바꿉니다.
-  // 칸의 숫자도 값에서 '짚은 칸과의 차이'로 바뀝니다(짚은 칸은 제 값을 굵게 적고 글자색 테두리를 두릅니다). 색은 방향을, 숫자는 크기를 말합니다.
-  // 움직임: 다시 칠하는 색과 숫자는 짚은 칸에서 바깥으로 번져 나갑니다(칸마다 짚은 칸에서 떨어진 만큼 늦게 바뀝니다). 눈이 기준 칸에서 출발하게 하는 것이 뜻이라, 가장 먼 칸도 0.26초 안에 바뀌기 시작합니다.
+  // 색으로 칠한 표는 한 칸이 전체에서 어느 수준인지 가늠하기 어렵습니다. 칸 하나를 짚으면 그 칸보다 높은 칸만 첫째 데이터 색 한 가지로 남고, 낮은 칸은 색이 빠져 회색이 됩니다. 색이 남은 자리가 '이 칸보다 높은 곳'입니다.
+  // 칸의 숫자는 값 그대로 둡니다(짚은 칸은 제 값을 굵게 적고 글자색 테두리를 두릅니다). 아래 줄에 그 칸이 전체에서 몇 번째인지와 높은 칸 · 낮은 칸의 수를 적습니다.
+  // 움직임: 다시 칠하는 색은 짚은 칸에서 바깥으로 번져 나갑니다(칸마다 짚은 칸에서 떨어진 만큼 늦게 바뀝니다). 눈이 기준 칸에서 출발하게 하는 것이 뜻이라, 가장 먼 칸도 0.26초 안에 바뀌기 시작합니다.
   // 처음은 아무 칸도 짚지 않은 전체 장면입니다: 모든 칸을 값의 크기대로 첫째 데이터 색의 다섯 단계로 칠합니다(0에서 가장 큰 값까지를 같은 폭으로 끊습니다). focus(["행 이름", "열 이름"])를 적은 화면만 그 칸을 짚은 채로 시작합니다.
   // 칸에 마우스를 올리면 그 칸을 잠시 기준으로 삼고, 누르거나(터치 포함) 포커스한 뒤 화살표를 누르면 기준이 그 칸에 머뭅니다. 마우스가 그래프를 벗어나면 머물던 칸으로(없으면 전체 장면으로) 돌아갑니다. 머물던 칸을 다시 누르거나 Esc를 누르면 전체 장면으로 돌아갑니다.
-  // 아래 줄에는 전체 장면에서는 색의 단계를, 칸을 짚으면 그 칸보다 높은 칸과 낮은 칸의 수를 적습니다(카드가 셉니다). 값과 차이를 칸에 다 적으므로 툴팁은 띄우지 않습니다.
+  // 아래 줄에는 전체 장면에서는 색의 단계를, 칸을 짚으면 그 칸의 순위와 높은 칸 · 낮은 칸의 수를 적습니다(카드가 셉니다). 값을 칸에 다 적으므로 툴팁은 띄우지 않습니다.
   // 데이터가 바뀌어 다시 그릴 때(data-vzb-live)는 칸의 숫자가 화면에 있던 값에서 새 값으로 옮겨 가고(Move: 넘치지 않음) 색은 그 숫자를 따라 바뀌며, 보는 사람이 짚은 칸은 이어 갑니다. rows · cols가 달라지면 바로 그립니다.
   // 카드를 감싼 요소에 data-vzb-loop가 있으면(갤러리) 손을 대기 전까지 전체 장면에서 시작해 가장 높은 칸 · 가운데 칸 · 가장 낮은 칸을 차례로 짚어 보이고 전체 장면으로 돌아옵니다.
   mount('heatmap-ripple', (card, d, f) => {
@@ -23,9 +23,6 @@
     const got = items.filter((it) => it.v != null);
     const span = Math.max(1e-9, ...got.map((it) => Math.abs(it.v)));
     const nameOf = (it) => `${rows[it.r]} · ${cols[it.c]}`;
-    // 차이의 표기: 비율(pct)은 %p로, 그 밖에는 값과 같은 서식으로 적고 앞에 부호를 붙입니다.
-    const diffText = (g) => (Math.abs(g) < 1e-9 ? '0' : `${g > 0 ? '+' : '-'}${f.rel ? show(f, Math.abs(g)) : pp(f, g)}`);
-    const diffUnit = f.rel ? '' : '%p';
     // 칸이 좁을 때(tight): 숫자를 12px로 내리고, 비율 · 개수처럼 단위가 크기를 바꾸지 않는 서식은 단위를 뺍니다(단위는 아래 줄의 범례에 있습니다).
     const bare = !d.format || d.format === 'pct' || d.format === 'count';
     let tight = false;
@@ -42,7 +39,7 @@
     const foot = el('div', 'vzb-foot vzb-fill vzb-hr'), plot = el('div', 'vzb-plot vzb-hr-plot'), grid = el('div', 'vzb-hr-grid');
     plot.tabIndex = 0;
     plot.setAttribute('role', 'img');
-    plot.setAttribute('aria-label', tx(d, '%1. 행 %2개, 열 %3개의 값입니다. 화살표로 칸을 옮기면 그 칸을 기준으로 다른 칸이 높은지 낮은지 알려 줍니다. 모든 값은 이어지는 표에 있습니다.', d.title || '', R, C));
+    plot.setAttribute('aria-label', tx(d, '%1. 행 %2개, 열 %3개의 값입니다. 화살표로 칸을 옮기면 그 칸이 몇 번째인지와 더 높은 칸 · 낮은 칸의 수를 알려 줍니다. 모든 값은 이어지는 표에 있습니다.', d.title || '', R, C));
     grid.setAttribute('aria-hidden', 'true');
     grid.style.gridTemplateColumns = `fit-content(30%) repeat(${C}, minmax(0, 1fr))`;
     grid.style.gridTemplateRows = `auto repeat(${R}, minmax(28px, 1fr))`;   // 행은 남은 높이를 똑같이 나눠 씁니다
@@ -57,11 +54,7 @@
       items.slice(r * C, r * C + C).forEach((it) => {
         it.node = el('div', `vzb-hr-cell${it.v == null ? ' is-null' : ''}`);
         it.val = el('span', 'vzb-hr-v');
-        it.dif = el('span', 'vzb-hr-d');
-        it.dn = el('b');
-        it.du = el('small', null, diffUnit);
-        it.dif.append(it.dn, it.du);
-        it.node.append(it.val, it.dif);
+        it.node.append(it.val);
         grid.append(it.node);
       });
     });
@@ -85,16 +78,16 @@
     sr.append(table);
     card.append(say, sr);
 
-    // 색: 칸마다 섞는 몫(--vzb-p)과 갈래를 적습니다. 색으로 바꾸는 식은 heatmap-ripple.css에 있습니다.
-    // 전체 장면은 is-up(첫째 데이터 색)의 다섯 단계입니다. 칸을 짚으면 증감 색으로 다시 칠합니다: 기준보다 좋은 쪽은 is-gd(--vzb-good 초록), 나쁜 쪽은 is-bd(--vzb-bad 빨강) 한 단계(30%)입니다. 색은 방향만 말하고 크기는 칸의 숫자(기준과의 차이)가 말하므로, 진하기로 크기를 나누지 않습니다. 기준과 같은 칸은 바탕 그대로입니다.
-    // 높을수록 좋은 값이 기본이고, "better": "low"(반품률 · 비용처럼 낮을수록 좋은 값)를 적으면 낮은 쪽이 초록입니다. 이 몫에서 칸의 숫자는 두 바탕 모두 4.5:1 넘게 읽힙니다.
-    const SEQ = [0.09, 0.26, 0.44, 0.68, 0.88], TONE = 0.3, LOWGOOD = d.better === 'low';
+    // 색: 칸마다 갈래와 섞는 몫(--vzb-p)을 적습니다. 색으로 바꾸는 식은 heatmap-ripple.css에 있습니다.
+    // 전체 장면은 is-up(첫째 데이터 색)의 다섯 단계입니다. 칸을 짚으면 두 가지로만 가릅니다: 그 칸보다 높은 칸은 is-ab(첫째 데이터 색 한 단계), 낮은 칸은 is-be(색을 뺀 회색)입니다.
+    // 묻는 것이 '이 칸보다 높은가 낮은가' 하나라, 진하기로 크기를 나누지 않습니다. 크기는 칸의 숫자가 말합니다. 기준과 같은 칸은 바탕 그대로입니다.
+    const SEQ = [0.09, 0.26, 0.44, 0.68, 0.88], HI = 0.68;
     const toneOf = (v, base, far) => {
       if (v == null) return { k: '', p: 0 };
       if (base == null) return { k: 'up', p: SEQ[Math.min(4, Math.floor((Math.max(0, v) / span) * 5))] };
-      const g = v - base, a = Math.abs(g);
-      if (a < far * 1e-6) return { k: '', p: 0 };
-      return { k: (g > 0) !== LOWGOOD ? 'gd' : 'bd', p: TONE };
+      const g = v - base;
+      if (Math.abs(g) < far * 1e-6) return { k: '', p: 0 };
+      return g > 0 ? { k: 'ab', p: HI } : { k: 'be', p: 0 };
     };
     const M = motion(card), [MK, MC] = M.pair('move');
     items.forEach((it) => { it.sv = { x: it.v == null ? 0 : it.v, v: 0 }; });
@@ -109,29 +102,28 @@
       let up = 0, dn = 0;
       items.forEach((it, i) => {
         const v = now(it), t = toneOf(v, base, far), on = i === ref;
-        const cls = `vzb-hr-cell${it.v == null ? ' is-null' : ''}${t.k ? ` is-${t.k}` : ''}${t.p >= 0.6 ? ' is-hi' : ''}${on ? ' is-on' : ''}${base != null && !on && v != null ? ' is-dif' : ''}`;
+        const cls = `vzb-hr-cell${it.v == null ? ' is-null' : ''}${t.k ? ` is-${t.k}` : ''}${t.p >= 0.6 ? ' is-hi' : ''}${on ? ' is-on' : ''}`;
         if (it.cls !== cls) { it.cls = cls; it.node.className = cls; }
         const ps = `${(t.p * 100).toFixed(0)}%`;
         if (it.ps !== ps) { it.ps = ps; it.node.style.setProperty('--vzb-p', ps); }
         const txt = v == null ? (tight ? '–' : tx(d, '데이터 없음')) : cellText(v);
         if (it.txt !== txt) { it.txt = txt; it.val.textContent = txt; }
         if (base != null && v != null && !on) {
-          const g = v - base, dt = diffText(g);
-          if (it.dt !== dt) { it.dt = dt; it.dn.textContent = dt; }
+          const g = v - base;
           if (g > far * 1e-6) up++; else if (g < -far * 1e-6) dn++;
         }
       });
       rowH.forEach((h, r) => h.classList.toggle('is-on', ref >= 0 && r === items[ref].r));
       colH.forEach((h, c) => h.classList.toggle('is-on', ref >= 0 && c === items[ref].c));
       grid.classList.toggle('is-ref', ref >= 0);
-      // 칸이 좁으면 기준 칸의 이름과 값은 빼고 수만 적습니다(기준 칸은 테두리와 굵은 행 · 열 이름으로 보입니다). 한 줄에 들어가야 짚을 때 격자가 밀리지 않습니다.
-      const text = ref < 0 ? '' : tight ? tx(d, '높은 칸 %1개 · 낮은 칸 %2개', up, dn) : tx(d, '%1 %2보다 높은 칸 %3개 · 낮은 칸 %4개', nameOf(items[ref]), show(f, base), up, dn);
+      // 아래 줄: 짚은 칸이 전체에서 몇 번째인지(높은 칸의 수 + 1)와 높은 칸 · 낮은 칸의 수. 칸이 좁으면 기준 칸의 이름과 값은 빼고 수만 적습니다(기준 칸은 테두리와 굵은 행 · 열 이름으로 보입니다). 한 줄에 들어가야 짚을 때 격자가 밀리지 않습니다.
+      const text = ref < 0 ? '' : tight ? tx(d, '높은 칸 %1개 · 낮은 칸 %2개', up, dn) : tx(d, '%1 %2 · %3칸 중 %4번째 · 높은 칸 %5개 · 낮은 칸 %6개', nameOf(items[ref]), show(f, base), got.length, up + 1, up, dn);
       if (capText.textContent !== text) capText.textContent = text;
       const ck = ref < 0 ? 'all' : 'ref';
       if (capKey !== ck) {
         capKey = ck;
         if (ref < 0) { legLo.textContent = show(f, 0); legHi.textContent = show(f, span); legSw.replaceChildren(...swatches(SEQ, 'is-up')); }
-        else { legLo.textContent = tx(d, '낮음'); legHi.textContent = tx(d, '높음'); legSw.replaceChildren(...swatches([TONE], LOWGOOD ? 'is-gd' : 'is-bd'), el('i', 'vzb-hr-sw is-on'), ...swatches([TONE], LOWGOOD ? 'is-bd' : 'is-gd')); }
+        else { legLo.textContent = tx(d, '낮음'); legHi.textContent = tx(d, '높음'); legSw.replaceChildren(el('i', 'vzb-hr-sw is-be'), el('i', 'vzb-hr-sw is-on'), ...swatches([HI], 'is-ab')); }
       }
     }
     // 번짐: 칸마다 기준 칸에서 떨어진 거리만큼 늦게 바뀝니다(가장 먼 칸이 260ms). 전체 장면으로 돌아갈 때도 마지막 기준 칸에서 번집니다.

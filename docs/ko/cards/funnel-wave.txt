@@ -283,8 +283,8 @@
   // 원화 표기(조 · 억 · 만 · 원)는 영어에서도 그대로 둡니다. 숫자 표기는 두 언어가 같습니다.
   const EN = {
     'rows · cols · values를 확인하세요.': 'Check rows, cols and values.',
-    '%1. 행 %2개, 열 %3개의 값입니다. 화살표로 칸을 옮기면 그 칸을 기준으로 다른 칸이 높은지 낮은지 알려 줍니다. 모든 값은 이어지는 표에 있습니다.': '%1. Values in %2 rows and %3 columns. Move across the cells with the arrow keys to hear whether the other cells are higher or lower than that cell. All values are in the table that follows.',
-    '%1 %2보다 높은 칸 %3개 · 낮은 칸 %4개': '%3 above %1 %2 · %4 below',
+    '%1. 행 %2개, 열 %3개의 값입니다. 화살표로 칸을 옮기면 그 칸이 몇 번째인지와 더 높은 칸 · 낮은 칸의 수를 알려 줍니다. 모든 값은 이어지는 표에 있습니다.': '%1. Values in %2 rows and %3 columns. Move across the cells with the arrow keys to hear where that cell ranks and how many cells are higher and lower. All values are in the table that follows.',
+    '%1 %2 · %3칸 중 %4번째 · 높은 칸 %5개 · 낮은 칸 %6개': '%1 %2 · #%4 of %3 · %5 higher · %6 lower',
     '높은 칸 %1개 · 낮은 칸 %2개': '%1 higher · %2 lower',
     '낮음': 'Lower',
     '높음': 'Higher',

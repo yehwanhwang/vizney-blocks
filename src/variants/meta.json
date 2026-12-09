@@ -399,8 +399,8 @@
   "name": "박스 플롯",
   "variants": [
    {
-    "id": "box-plot-spread",
-    "name": "Box Plot Spread",
+    "id": "box-plot-peek",
+    "name": "Box Plot Peek",
     "uses": [
      "chart"
     ],

@@ -1,4 +1,4 @@
-  // Box Plot Spread: 그룹마다 한 측정값의 분포(퍼짐)를 상자 수염 그림으로 그립니다. 상자는 사분위(Q1–Q3), 상자 안의 선은 중앙값, 수염은 상자 밖 1.5 × 사분위 범위(IQR) 안에서
+  // Box Plot Peek: 그룹마다 한 측정값의 분포(퍼짐)를 상자 수염 그림으로 그립니다. 상자는 사분위(Q1–Q3), 상자 안의 선은 중앙값, 수염은 상자 밖 1.5 × 사분위 범위(IQR) 안에서
   // 가장 먼 값까지이고, 그 밖의 값은 이상치 점입니다. 같은 눈금에 그룹을 나란히 세워 어느 그룹이 한쪽으로 치우치고 얼마나 흩어졌는지 견줍니다.
   // 데이터는 두 가지입니다. groups[].values에 원래 값을 적으면 카드가 사분위(선형 보간: 정렬한 값에서 (n-1)×p 번째, 엑셀 QUARTILE.INC · R 7번과 같은 방법)와 수염 · 이상치를 계산합니다.
   // 이미 계산한 값이면 groups[]에 min · q1 · median · q3 · max(수염 끝)와 outliers(선택) · n(선택)을 적습니다. values가 있으면 values가 먼저입니다.
@@ -10,7 +10,7 @@
   // 데이터가 바뀌어 다시 그릴 때(data-vzb-live)는 처음부터 재생하지 않고, 화면에 있던 상자와 수염이 그 자리(px)에서 새 값으로 옮겨 갑니다(Move: 넘치지 않음).
   // 같은 이름의 그룹이 같은 상자입니다. 새 그룹은 0의 자리에서 자라고, 빠진 그룹은 흐려집니다. 자리가 바뀐 이상치만 옮겨 간 뒤 한 번 튑니다.
   // 눈금이 함께 바뀌어도 상자는 화면에서 있던 자리에서 새 자리로 곧장 한 번에 갑니다. 아래 줄의 숫자는 화면의 상자를 그대로 세어 함께 바뀝니다.
-  mount('box-plot-spread', (card, d, f) => {
+  mount('box-plot-peek', (card, d, f) => {
     // 걸러서 남은 그룹이 없을 때(groups가 빈 배열)는 오류가 아니라 빈 화면입니다.
     if (Array.isArray(d.groups) && !d.groups.length) {
       head(card, d, f, null);
@@ -87,23 +87,24 @@
     tk.forEach((t) => gridG.append(t.line, t.tx));
     const mk = (name) => {
       const o = { g: svgEl('g', { class: 'vzb-bp-grp' }), wh: svgEl('path', { class: 'vzb-bp-wh' }), box: svgEl('rect', { class: 'vzb-bp-box' }), mh: svgEl('line', { class: 'vzb-bp-mh' }), ml: svgEl('line', { class: 'vzb-bp-ml' }), dots: svgEl('g', { class: 'vzb-bp-outs' }), sw: svgEl('g', { class: 'vzb-bp-sw' }), nm: svgText(0, 0, name, 'vzb-bp-name', 'middle') };
-      o.g.append(o.wh, o.box, o.mh, o.ml, o.dots, o.sw, o.nm);
+      o.g.append(o.wh, o.sw, o.box, o.mh, o.ml, o.dots, o.nm);   // 원래 값의 점은 상자 밑에 두어, 속을 비운 상자의 테두리와 중앙값 선이 점 위에 보이게 합니다
       return o;
     };
     items.forEach((it) => { Object.assign(it, mk(it.name)); barsG.append(it.g); });
     svg.append(gridG, goneG, barsG);
-    const fam = getComputedStyle(card).fontFamily, fx = (v) => v.toFixed(1), clamp = (v) => Math.max(0, Math.min(1, v));
-    const KS = ['lo', 'q1', 'med', 'q3', 'hi'], TOP = 8, NAMEH = 22, RD = 3.5, RS = 3, GAP = 6;
+    const fam = getComputedStyle(card).fontFamily, fx = (v) => v.toFixed(1), clamp = (v) => Math.max(0, Math.min(1, v)), BIG = 1e9;
+    const KS = ['lo', 'q1', 'med', 'q3', 'hi'], TOP = 8, NAMEH = 22, RD = 3.5, RS = 3;
     let RB = 4;
-    // 펼치기: 짚은 그룹(at)의 상자가 칸의 왼쪽으로 비켜서고, 그 그룹의 원래 값(주문 하나하나)이 상자에서 오른쪽으로 흩어져 나와 점으로 섭니다.
-    // 점의 높이는 처음부터 끝까지 그 값의 자리이고, 움직이는 것은 가로 자리뿐입니다(값이 아니므로 Settle). 그래서 펼치는 동안에도 점은 늘 바른 값에 있습니다.
-    // ow는 상자가 비켜선 정도(0~1), sp는 점이 흩어진 정도(0~1)이고 둘 다 Settle로 갑니다.
-    const M = motion(card), [SK, SC] = M.pair('settle'), [MK, MC] = M.pair('move'), FADE = M.ms('fade') || 1;
-    let W = 0, H = 0, y0 = 0, s = 1, gutL = 0, bw = 20, cw = 1, ow = 1, span = 1, two = false;
+    // 숨바꼭질: 원래 값(주문 하나하나)은 평소에 상자 안에 숨어 있습니다. 그룹을 짚으면 그 그룹의 점이 상자 가운데에서 튀어나와(Pop) 제 자리에 서고,
+    // 다른 그룹으로 옮기거나 그래프를 벗어나면 상자 가운데로 쏙 숨습니다(Fade의 시간). 점의 높이는 처음부터 끝까지 그 값의 자리이고, 움직이는 것은 가로 자리와 크기뿐입니다.
+    // 점은 상자 안(중앙값에 가까운 값)부터 바깥(꼬리)으로 차례로 나옵니다. 상자가 요약한 가운데 절반이 먼저 보이고, 그다음 퍼짐이 보이게 하기 위해서입니다.
+    const M = motion(card), POP = M.curve('pop'), [MK, MC] = M.pair('move'), FADE = M.ms('fade') || 1;
+    const HIDE = Math.max(FADE, 160), SPREAD = Math.max(240, (M.ms('seq') || 1200) / 3);   // 숨는 시간, 차례로 나오는 데 걸리는 시간(가장 먼 점이 나오기 시작할 때까지)
+    let W = 0, H = 0, y0 = 0, s = 1, gutL = 0, bw = 20, cw = 1, span = 1, two = false;
     let from = before(card), moving = false, up = null, gone = [], oldDots = [];
-    let at = -1, pin = pointed.k, ready = false;   // at: 펼친 그룹(-1이면 모두 접힘), pin: 마우스가 그래프를 벗어나면 돌아갈 그룹
+    let at = -1, pin = pointed.k, ready = false;   // at: 점이 나와 있는 그룹(-1이면 모두 숨음), pin: 마우스가 그래프를 벗어나면 돌아갈 그룹
     const shown = () => items[at >= 0 ? at : pin];
-    items.forEach((it) => { it.ow = { x: 0, v: 0 }; it.sp = { x: 0, v: 0 }; it.hs = null; it.off = []; });
+    items.forEach((it) => { it.on = false; it.pt = BIG; it.was = 0; it.off = []; it.dl = []; });
     const dotsOf = (o, cx, list, a) => {
       while (o.dots.childNodes.length < list.length) o.dots.append(svgEl('circle', { class: 'vzb-bp-dot' }));
       while (o.dots.childNodes.length > list.length) o.dots.lastChild.remove();
@@ -124,39 +125,41 @@
       o.wh.setAttribute('d', `M${fx(cx)},${fx(y0 - E.q3)}V${fx(y0 - E.hi)}M${fx(cx - ww)},${fx(y0 - E.hi)}H${fx(cx + ww)}M${fx(cx)},${fx(y0 - E.q1)}V${fx(y0 - E.lo)}M${fx(cx - ww)},${fx(y0 - E.lo)}H${fx(cx + ww)}`);
       return { lo: E.lo, q1: E.q1, med: E.med, q3: E.q3, hi: E.hi };
     };
-    // 칸의 자리: 칸은 왼쪽부터 같은 폭(cw)으로 놓입니다. o는 그룹마다 펼친 정도입니다.
-    const slotsOf = (o) => {
-      const ws = o.map((v) => cw + (ow - cw) * v), sum = ws.reduce((a, v) => a + v, 0) || 1, k = span / sum;
-      let x = gutL;
-      return ws.map((w, i) => { const l = x; x += w * k; return { l, w: w * k, o: o[i] }; });
-    };
-    // 상자의 가운데: 접힌 칸은 칸의 가운데이고, 펼치면 상자가 칸의 왼쪽으로 비켜서고 그 오른쪽을 점이 씁니다.
-    const boxX = (sl) => sl.l + (sl.w / 2) * (1 - sl.o) + (bw / 2 + 4) * sl.o;
-    const aim = () => items.map((it) => (it.k === at ? 1 : 0));
-    // 한 줄로 쌓은 점(beeswarm): 낮은 값부터, 이미 놓인 점과 겹치지 않는 가장 왼쪽 자리에 둡니다. 폭이 모자라면 가로로만 줄여 겹치게 둡니다.
+    // 점을 상자의 가운데 세로줄을 중심으로 좌우로 쌓습니다(beeswarm). 낮은 값부터, 이미 놓인 점과 겹치지 않는 가장 가운데에 가까운 자리에 둡니다.
+    // 칸보다 넓어지면 가로로만 줄여 겹치게 둡니다. 나오는 차례(dl)는 중앙값에서 가까운 값부터입니다.
     function swarm(it) {
-      if (!it.vals) { it.off = []; return; }
-      const d2 = (RS * 2 + 1) ** 2, placed = [], room = Math.max(0, cw - bw - 8 - GAP - RS * 2 - 4);
+      if (!it.vals) { it.off = []; it.dl = []; return; }
+      const d2 = (RS * 2 + 1) ** 2, placed = [], room = Math.max(RS, cw / 2 - RS - 6);
       it.hs = it.vals.map((v) => (v - dmin) * s);
       it.hs.forEach((y) => {
-        const near = placed.filter((p) => Math.abs(p.y - y) ** 2 < d2);
-        const cand = [0, ...near.map((p) => p.x + Math.sqrt(d2 - (p.y - y) ** 2))].sort((a, b) => a - b);
+        const near = placed.filter((p) => (p.y - y) ** 2 < d2);
+        const cand = [0];
+        near.forEach((p) => { const r = Math.sqrt(d2 - (p.y - y) ** 2); cand.push(p.x + r, p.x - r); });
+        cand.sort((a, b) => Math.abs(a) - Math.abs(b) || b - a);
         const x = cand.find((c) => near.every((p) => (p.x - c) ** 2 + (p.y - y) ** 2 >= d2 - 0.01));
         placed.push({ x, y });
       });
-      const most = Math.max(...placed.map((p) => p.x), 0), k = most > room ? room / most : 1;
+      const most = Math.max(...placed.map((p) => Math.abs(p.x)), 0), k = most > room ? room / most : 1;
       it.off = placed.map((p) => p.x * k);
+      const rank = it.vals.map((v, i) => [Math.abs(v - it.med), i]).sort((a, b) => a[0] - b[0]);
+      const gap = rank.length > 1 ? SPREAD / (rank.length - 1) : 0;
+      it.dl = [];
+      rank.forEach(([, i], r) => { it.dl[i] = r * gap; });
+      it.dur = (rank.length > 1 ? SPREAD : 0) + POP.dur;
     }
+    // 점 하나의 크기(0~1): 나오는 중이면 제 차례부터 Pop으로 커지고, 숨는 중이면 숨기 시작할 때의 크기에서 HIDE 동안 줄어듭니다.
+    const grow = (it, i, t) => Math.max(0, POP.at(t - it.dl[i]));
+    const sizeOf = (it, i) => (it.on ? grow(it, i, it.pt) : Math.min(1, grow(it, i, it.was)) * clamp(1 - it.pt / HIDE));
+    const busyOf = (it) => (it.on ? it.pt < it.dur : it.pt < HIDE);
     function layout(w, h) {
       W = w; H = h;
       RB = len(card, 'radius-mark', 4);
       svg.setAttribute('width', w); svg.setAttribute('height', h); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
       gutL = Math.ceil(Math.max(...tk.map((x) => textW(x.tx.textContent, 400, fam, 12)))) + 10;
       span = Math.max(1, w - gutL);
-      // 칸은 모두 같은 폭입니다. 펼쳐도 칸의 폭은 그대로라 이웃 그룹이 밀려나지 않고, 마우스 아래의 그룹이 달아나지 않습니다.
-      ow = cw = span / N;
-      bw = Math.max(10, Math.min(48, cw * 0.3));
-      // 접힌 칸에 이름이 다 들어가지 않으면 이름을 두 줄로 엇갈려 적어, 이름마다 이웃 칸까지 두 칸의 폭을 씁니다(좁은 폭에서 이름이 잘리지 않게).
+      cw = span / N;
+      bw = Math.max(12, Math.min(48, cw * 0.36));
+      // 칸에 이름이 다 들어가지 않으면 이름을 두 줄로 엇갈려 적어, 이름마다 이웃 칸까지 두 칸의 폭을 씁니다(좁은 폭에서 이름이 잘리지 않게).
       two = N > 2 && items.some((it) => textW(it.name, 700, fam, 12) > cw - 4);
       y0 = h - NAMEH - (two ? 14 : 0);
       s = Math.max(1, y0 - TOP) / (dmax - dmin);
@@ -166,13 +169,14 @@
         x.line.setAttribute('y1', fx(y)); x.line.setAttribute('y2', fx(y));
         x.tx.setAttribute('x', gutL - 8); x.tx.setAttribute('y', fx(y + 4));
       });
-      const fin2 = slotsOf(aim());
       items.forEach((it) => {
         it.H = { lo: (it.lo - dmin) * s, q1: (it.q1 - dmin) * s, med: (it.med - dmin) * s, q3: (it.q3 - dmin) * s, hi: (it.hi - dmin) * s };
         it.oh = it.out.map((v) => (v - dmin) * s);
-        it.fx = (boxX(fin2[it.k]) - gutL) / span;
+        it.cx = gutL + cw * (it.k + 0.5);
+        it.fx = (it.k + 0.5) / N;
         swarm(it);
-        while (it.sw.childNodes.length < it.off.length) it.sw.append(svgEl('circle', { class: 'vzb-bp-pt', r: RS }));
+        while (it.sw.childNodes.length < it.off.length) it.sw.append(svgEl('circle', { class: 'vzb-bp-pt' }));
+        while (it.sw.childNodes.length > it.off.length) it.sw.lastChild.remove();
         it.nm.setAttribute('y', fx(y0 + 15 + (two && it.k % 2 ? 14 : 0)));
       });
       if (from) { begin(from); from = null; }
@@ -180,17 +184,15 @@
       kick();
     }
     // 앞 장면에서 시작합니다. 같은 이름의 그룹은 그 자리와 높이에서, 새 그룹은 0의 자리에서 출발하고, 빠진 그룹은 그 자리에 남겨 흐려지게 합니다.
-    // 펼친 그룹과 머물던 그룹은 이름으로 이어 갑니다. 펼친 그룹의 점은 상자로 들어갔다가, 상자와 수염이 다 옮겨 간 뒤 새 값으로 다시 흩어져 나옵니다.
+    // 점이 나와 있던 그룹과 머물던 그룹은 이름으로 이어 갑니다. 나와 있던 점은 상자로 숨었다가, 상자와 수염이 다 옮겨 간 뒤 새 값으로 다시 나옵니다.
     function begin(prev) {
       if (!prev || !Array.isArray(prev.groups)) return;
       const byName = (nm) => items.findIndex((it) => it.name === nm);
       if (prev.pin != null && byName(prev.pin) >= 0) pin = byName(prev.pin);
       if (prev.at != null) at = byName(prev.at);
       ready = ready || !!prev.ready;
-      const old = new Map(prev.groups.map((p) => [p.key, p]));
-      items.forEach((it) => { const p = old.get(it.key); if (p) it.ow = { x: p.ow || 0, v: p.owv || 0 }; });
-      if (!prev.inView) return;
-      const base0 = Math.max(0, -dmin * s);
+      if (!prev.inView) { if (at >= 0) Object.assign(items[at], { on: true, pt: BIG }); return; }
+      const old = new Map(prev.groups.map((p) => [p.key, p])), base0 = Math.max(0, -dmin * s);
       up = { x: prev.upp > 0 ? prev.upp : 1 / s, v: prev.uv || 0 };
       items.forEach((it) => {
         const p = old.get(it.key);
@@ -207,7 +209,8 @@
           goneG.append(g.g);
           oldDots.push(g);
         }
-        it.sp = { x: 0, v: 0 };
+        // 나와 있던 점(값이 바뀌기 전의 점)은 숨은 채로 둡니다. 새 값의 점은 다 옮겨 간 뒤에 나옵니다.
+        it.on = false; it.pt = BIG; it.was = 0;
       });
       gone = [...old.values()].map((p) => {
         const g = Object.assign(mk(p.name), { H: p.h, x: p.x, out: p.out, a: p.a == null ? 1 : p.a });
@@ -221,36 +224,21 @@
       gone.forEach((g) => g.g.remove());
       oldDots.forEach((g) => g.g.remove());
       gone = []; oldDots = [];
+      if (at >= 0) peek(at, true);
     }
-    // 한 프레임: 칸의 폭과 점의 흩어짐은 Settle, 옮겨 가는 상자 · 수염의 높이와 자리는 Move로 갑니다. 아직 움직이는 것이 있으면 참을 돌려줍니다.
+    // 옮겨 가기: 상자 · 수염의 높이와 자리를 Move로 새 값에 보냅니다. 눈금이 함께 바뀌어도 있던 자리와 새 자리 사이를 한 방향으로만 갑니다.
     function step(dt) {
-      let busy = false;
-      const go = (sp, to, span0, k, c) => {
-        springTo(sp, to, k, c, dt);
-        if (Math.abs(sp.x - to) > span0 * 0.0006 || Math.abs(sp.v) > span0 * 0.01) busy = true; else { sp.x = to; sp.v = 0; }
-      };
-      const goal = aim();
-      items.forEach((it) => {
-        go(it.ow, goal[it.k], 1, SK, SC);
-        // 점은 칸이 다 넓어진 쪽으로 갈 때만 흩어지고, 접힐 때는 칸과 함께 상자로 들어갑니다. 옮겨 가는 동안에는 상자에 들어가 있습니다.
-        go(it.sp, goal[it.k] && !moving ? 1 : 0, 1, SK, SC);
-      });
-      if (moving) {
-        let mv = false;
-        const hh = Math.max(1, y0);
-        const g2 = (sp, to, sp0) => { springTo(sp, to, MK, MC, dt); if (Math.abs(sp.x - to) > sp0 * 0.0006 || Math.abs(sp.v) > sp0 * 0.01) mv = true; else { sp.x = to; sp.v = 0; } };
-        g2(up, 1 / s, 1 / s);
-        const fin2 = slotsOf(goal);
-        items.forEach((it) => { KS.forEach((k) => g2(it.hsp[k], it.H[k], hh)); g2(it.sx, (boxX(fin2[it.k]) - gutL) / span, 1); });
-        [...gone, ...oldDots].forEach((g) => { g.a = Math.max(0, g.a - dt / FADE); if (g.a > 0) mv = true; });
-        if (!mv) settle();
-        busy = true;
-      }
-      return busy;
+      let mv = false;
+      const hh = Math.max(1, y0);
+      const go = (sp, to, sp0) => { springTo(sp, to, MK, MC, dt); if (Math.abs(sp.x - to) > sp0 * 0.0006 || Math.abs(sp.v) > sp0 * 0.01) mv = true; else { sp.x = to; sp.v = 0; } };
+      go(up, 1 / s, 1 / s);
+      items.forEach((it) => { KS.forEach((k) => go(it.hsp[k], it.H[k], hh)); go(it.sx, it.fx, 1); });
+      [...gone, ...oldDots].forEach((g) => { g.a = Math.max(0, g.a - dt / FADE); if (g.a > 0) mv = true; });
+      if (!mv) settle();
     }
     function render() {
       if (!W) return;
-      const mv = moving, sl = slotsOf(items.map((it) => it.ow.x)), cur = shown();
+      const mv = moving, cur = shown();
       [...gone, ...oldDots].forEach((g) => {
         const cx = gutL + g.x * span;
         if (g.H) draw(g, cx, g.H);
@@ -259,28 +247,31 @@
         g.nm.setAttribute('x', fx(cx)); g.nm.setAttribute('y', fx(y0 + 15));
       });
       items.forEach((it) => {
-        const sk = sl[it.k], cx = mv ? gutL + it.sx.x * span : boxX(sk);
+        const cx = mv ? gutL + it.sx.x * span : it.cx;
         const E = mv ? { lo: it.hsp.lo.x, q1: it.hsp.q1.x, med: it.hsp.med.x, q3: it.hsp.q3.x, hi: it.hsp.hi.x } : it.H;
         it.cur = draw(it, cx, E);
         it.curX = (cx - gutL) / span;
         it.g.classList.toggle('is-focus', it === cur);
-        // 이름은 칸의 가운데에 두고, 칸보다 길면 끝을 줄임표로 줄입니다(이름 전체는 툴팁과 표에 있습니다).
+        // 이름은 칸의 가운데에 두고, 자리보다 길면 끝을 줄임표로 줄입니다(이름 전체는 툴팁과 표에 있습니다).
         let nm = it.name;
-        while (nm.length > 1 && textW(nm, it === cur ? 700 : 400, fam, 12) > (two ? sk.w + cw : sk.w) - 4) nm = nm.slice(0, -1);
+        while (nm.length > 1 && textW(nm, it === cur ? 700 : 400, fam, 12) > (two ? 2 * cw : cw) - 4) nm = nm.slice(0, -1);
         const label = nm === it.name ? nm : `${nm.trimEnd()}…`;
         if (it.nm.textContent !== label) it.nm.textContent = label;
-        it.nm.setAttribute('x', fx(sk.l + sk.w / 2));
-        // 펼친 점: 높이는 늘 값의 자리이고, 가로로만 상자 가운데에서 제자리로 흩어집니다. 상자 안에 있는 동안은 보이지 않습니다.
-        const p = it.sp.x, a = clamp(p * 3), x0 = cx + bw / 2 + GAP + RS;
+        it.nm.setAttribute('x', fx(cx));
+        // 점: 높이는 늘 값의 자리이고, 크기와 함께 가로 자리가 상자 가운데에서 제자리로 나옵니다(숨을 때는 거꾸로 가운데로 들어갑니다).
+        let most = 0;
         it.off.forEach((o, i) => {
-          const c = it.sw.childNodes[i];
-          c.setAttribute('cx', fx(cx + (x0 + o - cx) * p));
+          const c = it.sw.childNodes[i], k = sizeOf(it, i);
+          most = Math.max(most, k);
+          c.setAttribute('cx', fx(cx + o * Math.min(1, k)));
           c.setAttribute('cy', fx(y0 - it.hs[i]));
-          c.setAttribute('opacity', fx(a));
+          c.setAttribute('r', fx(RS * k));
+          c.setAttribute('opacity', k > 0.02 ? 1 : 0);
         });
-        // 이상치 점(수염 밖의 값)은 원래 값이 흩어져 나오는 동안 그 점들 속으로 물러납니다.
+        // 상자는 점이 나와 있는 동안 속이 비어 점이 비쳐 보입니다. 이상치 점(수염 밖의 값)은 원래 값의 점 속으로 물러납니다.
+        it.g.classList.toggle('is-peek', most > 0.05);
         const op = mv ? (it.fresh ? 0 : 1) : 1;
-        dotsOf(it, cx, it.oh, op * (it.off.length ? 1 - a : 1));
+        dotsOf(it, cx, it.oh, op * (it.off.length ? 1 - clamp(most * 2) : 1));
       });
       if (mv && up) setSum(sumOf(cur.name, (cur.hsp.q3.x - cur.hsp.q1.x) * up.x, (cur.hsp.hi.x - cur.hsp.lo.x) * up.x));
       else setSum(sumOf(cur.name, cur.q3 - cur.q1, cur.hi - cur.lo));
@@ -293,7 +284,7 @@
         inView, ready, at: at >= 0 ? items[at].name : null, pin: items[pin].name, upp: mv ? up.x : 1 / s, uv: mv ? up.v : 0,
         groups: items.map((it) => ({
           key: it.key, name: it.name, x: it.curX, xv: mv ? it.sx.v : 0, h: it.cur, hv: mv ? Object.fromEntries(KS.map((k) => [k, it.hsp[k].v])) : null,
-          out: mv && it.fresh ? [] : it.oh, ow: it.ow.x, owv: it.ow.v,
+          out: mv && it.fresh ? [] : it.oh,
         })).concat(gone.map((g) => ({ key: `\n${g.x}`, name: g.nm.textContent, x: g.x, xv: 0, h: g.H, hv: null, out: g.out, a: g.a }))),
       };
     });
@@ -307,73 +298,72 @@
       const dt = last ? Math.min(100, stamp - last) : 16;
       last = stamp;
       let busy = false;
-      if (wait > 0) { wait -= dt; busy = true; if (wait <= 0) { wait = 0; open(pin); } }
-      if (step(dt)) busy = true;
+      if (wait > 0) { wait -= dt; busy = true; if (wait <= 0) { wait = 0; peek(pin); } }
+      if (moving) { step(dt); busy = true; }
+      items.forEach((it) => { if (busyOf(it)) { it.pt += dt; busy = true; } });
       render();
       if (busy) raf = requestAnimationFrame(tick); else last = 0;
     }
     function kick() { if (!raf && W && inView) raf = requestAnimationFrame(tick); }
-    // 그룹 펼치기: 한 번에 한 그룹만 펼칩니다. 앞 그룹은 점이 상자로 들어가며 접히고, 새 그룹은 상자가 비켜서며 점이 흩어집니다.
-    function open(i) {
+    // 점 꺼내기: 한 번에 한 그룹만 점이 나와 있습니다. 앞 그룹의 점은 상자로 숨고, 새 그룹의 점이 상자에서 나옵니다.
+    function peek(i, again) {
       ready = true;
-      if (i === at) return;
+      if (i === at && !again) return;
+      items.forEach((it) => {
+        const on = it.k === i && !moving;
+        if (on === it.on && !(again && on)) return;
+        if (on) { it.on = true; it.pt = 0; } else { it.was = it.pt >= BIG ? it.dur : it.pt; it.on = false; it.pt = 0; }
+      });
       at = i;
       render();
       kick();
     }
-    // 화면에 처음 보이면 상자를 그린 채 뜸(Lead)을 두고, 짚을 그룹(focus, 비우면 가장 흩어진 그룹)을 펼칩니다. 마지막 장면은 그 그룹이 펼쳐진 장면입니다.
-    const start = () => { if (seen) return; seen = true; if (ready) open(pin); else wait = M.ms('lead') || 1; kick(); };
+    // 화면에 처음 보이면 상자만 그린 채 뜸(Lead)을 두고, 짚을 그룹(focus, 비우면 가장 흩어진 그룹)의 점을 꺼냅니다. 마지막 장면은 그 그룹의 점이 나와 있는 장면입니다.
+    const start = () => { if (seen) return; seen = true; if (ready) peek(pin); else wait = M.ms('lead') || 1; kick(); };
     const touch = () => { idle = performance.now() + 6000; if (wait > 0) { wait = 0; ready = true; } };
-    // 짚기: 마우스를 올린 그룹을 잠시 펼치고, 그래프를 벗어나면 머물던 그룹(pin)으로 돌아갑니다. 누르거나 키보드로 옮긴 그룹이 머무는 그룹이 됩니다.
-    const pickAt = (cx) => {
-      const x = cx - plot.getBoundingClientRect().left;
-      const sl = slotsOf(aim());
-      return x < gutL || x > gutL + span ? -1 : Math.max(0, sl.findIndex((q) => x < q.l + q.w) < 0 ? N - 1 : sl.findIndex((q) => x < q.l + q.w));
-    };
+    // 짚기: 마우스를 올린 그룹의 점이 잠시 나오고, 그래프를 벗어나면 숨어 머물던 그룹(pin)의 점이 다시 나옵니다. 누르거나 키보드로 옮긴 그룹이 머무는 그룹이 됩니다.
+    const pickAt = (cx) => { const x = cx - plot.getBoundingClientRect().left - gutL; return x < 0 || x > span ? -1 : Math.min(N - 1, Math.floor(x / cw)); };
     const ui = interact(plot, N, (cx) => pickAt(cx),
       (k) => {
         const it = items[k], r = plot.getBoundingClientRect();
         touch();
-        open(k);
-        svg.classList.add('is-hover');
+        peek(k);
         const tail = [it.n == null ? '' : tx(d, '표본 %s개', it.n), it.out.length ? tx(d, it.out.length === 1 ? '이상치 %s개|1' : '이상치 %s개', it.out.length) : ''].filter(Boolean).join(' · ');
         const note = [tx(d, '사분위 범위 %s', show(f, it.q3 - it.q1)), tx(d, '범위 %1 – %2', show(f, it.lo), show(f, it.hi)), tail];
         const tb = tipBody({ flow: [{ value: show(f, it.q1), name: 'Q1' }, { value: show(f, it.med), name: tx(d, '중앙값') }, { value: show(f, it.q3), name: 'Q3' }], note }, it.name);
-        // 툴팁은 펼친 칸(상자와 점)을 덮지 않는 자리에 둡니다.
-        const q = slotsOf(aim())[k];
-        const avoid = () => [{ left: r.left + q.l, right: r.left + q.l + q.w, top: r.top, bottom: r.bottom, weight: 4 }];
-        return { x: r.left + q.l + (k >= N / 2 ? 0 : q.w), y: r.top + y0 - it.H.med, label: it.name, value: tb.node, text: tb.text, side: k >= N / 2 ? 'left' : 'right', avoid };
+        // 툴팁은 짚은 칸(상자와 점)을 덮지 않는 자리에 둡니다.
+        const avoid = () => [{ left: r.left + gutL + cw * k, right: r.left + gutL + cw * (k + 1), top: r.top, bottom: r.bottom, weight: 4 }];
+        return { x: r.left + it.cx + (k >= N / 2 ? -cw / 2 : cw / 2), y: r.top + y0 - it.H.med, label: it.name, value: tb.node, text: tb.text, side: k >= N / 2 ? 'left' : 'right', avoid };
       },
-      () => { svg.classList.remove('is-hover'); if (ready) open(pin); },
+      () => { if (ready) peek(pin); },
       false, true);
     plot.addEventListener('pointerdown', () => { const k = ui.at(); if (k >= 0) { pin = k; touch(); } });
     plot.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { e.preventDefault(); pin = pointed.k; ui.end(); open(pin); touch(); return; }
+      if (e.key === 'Escape') { e.preventDefault(); pin = pointed.k; ui.end(); peek(pin); touch(); return; }
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') requestAnimationFrame(() => { const k = ui.at(); if (k >= 0) pin = k; });
     });
 
-    if (live) ready = true;
     if (from) inView = !!from.inView;
-    if (live && !from) at = pin;
+    if (live) { ready = true; if (!from) { at = pin; Object.assign(items[pin], { on: true, pt: BIG }); } }
     onSize(plot, layout);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (W) layout(W, H); });
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver((es) => {
         if (!card.isConnected) { io.disconnect(); return; }
         inView = es[es.length - 1].isIntersecting;
-        if (!inView && moving) { settle(); render(); }   // 화면 밖에서는 옮겨 가기를 끝낸 장면으로 둡니다
+        if (!inView && moving) { settle(); items.forEach((it) => { it.pt = BIG; }); render(); }   // 화면 밖에서는 옮겨 가기를 끝낸 장면으로 둡니다
         if (inView) start();
         kick();
       }, { threshold: 0.3 });
       io.observe(card);
     } else { inView = true; start(); }
-    // 갤러리(data-vzb-loop): 화면에 보이는 동안, 손을 대기 전과 손을 뗀 지 6초 뒤부터 그룹을 왼쪽부터 차례로 펼쳐 보입니다.
+    // 갤러리(data-vzb-loop): 화면에 보이는 동안, 손을 대기 전과 손을 뗀 지 6초 뒤부터 그룹마다 차례로 점을 꺼냈다 숨깁니다.
     if (card.closest('[data-vzb-loop]')) {
       const timer = setInterval(() => {
         if (!card.isConnected) { clearInterval(timer); return; }
-        if (!inView || !ready || performance.now() < idle || ui.at() >= 0 || plot.matches(':focus-visible')) return;
+        if (!inView || !ready || moving || performance.now() < idle || ui.at() >= 0 || plot.matches(':focus-visible')) return;
         pin = (Math.max(at, 0) + 1) % N;   // 갤러리의 둘러보기는 카드 요소에 적지 않습니다
-        open(pin);
+        peek(pin);
       }, M.ms('rest') || 2600);
     }
   });

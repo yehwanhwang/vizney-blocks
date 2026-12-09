@@ -294,13 +294,10 @@
   // 왼쪽의 한국어 원문이 키입니다. %s에는 값이 차례로, %1 · %2에는 그 순서의 값이 들어가고, '|' 뒤는 같은 말을 구분하는 꼬리표라 화면에는 안 나옵니다.
   // 원화 표기(조 · 억 · 만 · 원)는 영어에서도 그대로 둡니다. 숫자 표기는 두 언어가 같습니다.
   const EN = {
-    'rows · cols · values를 확인하세요.': 'Check rows, cols and values.',
-    '%1. 행 %2개, 열 %3개의 값입니다. 화살표로 칸을 옮기면 그 칸을 기준으로 다른 칸이 높은지 낮은지 알려 줍니다. 모든 값은 이어지는 표에 있습니다.': '%1. Values in %2 rows and %3 columns. Move across the cells with the arrow keys to hear whether the other cells are higher or lower than that cell. All values are in the table that follows.',
-    '%1 %2보다 높은 칸 %3개 · 낮은 칸 %4개': '%3 above %1 %2 · %4 below',
-    '높은 칸 %1개 · 낮은 칸 %2개': '%1 higher · %2 lower',
-    '낮음': 'Lower',
-    '높음': 'Higher',
-    '전체 장면': 'Whole view',
+    'periods · rows · cols · values를 확인하세요.': 'Check periods, rows, cols and values.',
+    '%1. 행 %2개, 열 %3개의 값을 %4와 %5 두 기간으로 견줍니다. 화살표로 칸을 옮기면 두 기간의 값을 알려 줍니다. 모든 값은 이어지는 표에 있습니다.': '%1. Values in %2 rows and %3 columns, compared between %4 and %5. Move across the cells with the arrow keys to hear both values. All values are in the table that follows.',
+    '%1. 행 %2개, 열 %3개의 값입니다. 화살표로 칸을 옮깁니다. 모든 값은 이어지는 표에 있습니다.': '%1. Values in %2 rows and %3 columns. Move across the cells with the arrow keys. All values are in the table that follows.',
+    '단계가 오른 칸 %s개': '%s up a step', '내린 칸 %s개': '%s down a step', '%1: 단계가 오른 칸 %2개, 내린 칸 %3개': '%1: %2 cells up a step, %3 down',
     '값': 'Value', '이름': 'Name', '기간': 'Period', '항목': 'Item', '일': 'days', '%s%p': '%spp', '증가': 'up', '감소': 'down', '%s 대비': 'vs %s', '비교 기간': 'prior period', '%1의 %2': '%2 of %1',
     '비중': 'Share', '%s위': '#%s', '%s 순위': '%s ranks', '%s계단 오름': 'up %s', '%s계단 내림': 'down %s', '그대로': 'unchanged', '처음부터 다시': 'Replay', '한도': 'Limit', '차이': 'Difference', '%s 초과|한도': '%s over',
     '%1 초과 · %2의 %3%': '%1 over · %3% of %2', '%1 남음 · %2의 %3%': '%1 left · %3% of %2', '%1개 중 %2개 %3 초과 · +%4': '%2 of %1 over %3 · +%4', '%1개 중 %2개 %3 초과': '%2 of %1 over %3',

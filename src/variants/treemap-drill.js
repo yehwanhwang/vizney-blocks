@@ -66,19 +66,23 @@
       hd.append(b);
       return b;
     };
-    const back = iconBtn('vzb-tm-btn vzb-tm-back', tx(d, '전체 그룹으로 돌아가기'), ['M10 3.5L5.5 8L10 12.5']);
     const btn = iconBtn('vzb-tm-btn', tx(d, '처음부터 다시'), ['M3.7 9a4.4 4.4 0 1 0 1.2-4.2', 'M4.6 2.6v2.6h2.6']);
     const fig = el('div', 'vzb-fig'), numEl = el('div', 'vzb-num vzb-tm-num'), numT = document.createTextNode(''), unitEl = el('span', 'vzb-unit');
     const dl = el('span', 'vzb-delta'), vs = el('span', 'vzb-vs');
+    // 경로: 큰 숫자 뒤에 지금 보는 단계를 '전체 › 그룹'으로 적습니다. 그룹에 들어가면 '전체'가 단추가 되어, 누르면 전체 그룹으로 돌아갑니다.
+    const nav = el('span', 'vzb-tm-path'), back = el('button', 'vzb-tm-crumb', tx(d, '전체')), sep = el('span', 'vzb-tm-sep', '›'), cur = el('span', 'vzb-tm-cur');
+    back.type = 'button';
+    sep.setAttribute('aria-hidden', 'true');
+    nav.append(back, sep, cur);
     numEl.append(numT, unitEl);
     dl.append(vs);
-    fig.append(numEl, dl);
+    fig.append(numEl, nav, dl);
     card.append(fig);
     let figKey = '';
     const scopeValue = () => (zoom >= 0 ? gs[zoom].value : total);
     function setFig(v) {
       const [a, u] = f.parts(whole ? Math.round(v) : v);
-      const text = zoom >= 0 ? `${gs[zoom].name} · ${tx(d, '전체의 %s', pct1(gs[zoom].share))}` : `${tx(d, G === 1 ? '%s개 그룹|1' : '%s개 그룹', G)} · ${tx(d, N === 1 ? '%s개 항목|1' : '%s개 항목', N)}`;
+      const text = zoom >= 0 ? tx(d, '전체의 %s', pct1(gs[zoom].share)) : `${tx(d, G === 1 ? '%s개 그룹|1' : '%s개 그룹', G)} · ${tx(d, N === 1 ? '%s개 항목|1' : '%s개 항목', N)}`;
       const k = `${a}|${u}|${text}`;
       if (k === figKey) return;
       figKey = k;
@@ -230,8 +234,10 @@
         l.cls('is-hot', one ? l.k === tile : l.gi === h);
         l.rect.setAttribute('class', `vzb-tm-tile vzb-tm-g${Math.min(one && l.gi === zoom ? l.g.leaves.indexOf(l.k) : l.gi, 7)}`);
       });
-      back.hidden = zoom < 0;
-      back.tabIndex = zoom < 0 ? -1 : 0;
+      back.disabled = zoom < 0;   // 전체 그룹 화면에서는 '전체'가 지금 단계라 단추가 아닙니다
+      if (zoom < 0) { back.removeAttribute('aria-label'); back.setAttribute('aria-current', 'true'); } else { back.setAttribute('aria-label', tx(d, '전체 그룹으로 돌아가기')); back.removeAttribute('aria-current'); }
+      sep.hidden = cur.hidden = zoom < 0;
+      cur.textContent = zoom >= 0 ? gs[zoom].name : '';
     }
     const snap = () => leaves.forEach((l) => { l.s.forEach((s, i) => { s.x = l.t[i]; s.v = 0; }); l.go = true; l.rest = true; });
     const origin = () => leaves.forEach((l) => { const g = R0.G[l.gi]; l.s.forEach((s, i) => { s.x = i < 2 ? g[i] : 0; s.v = 0; }); l.go = false; l.rest = false; });

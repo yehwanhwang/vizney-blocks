@@ -4,7 +4,7 @@
    칸에 마우스를 올리거나 포커스하면 나머지 칸이 옅어집니다. 칸이 움직이는 동안 글은 숨었다가 자리를 잡으면 나타납니다.
    칸이 자라고 옮겨 가는 움직임은 스크립트가 그립니다. 다시 보기 · 돌아가기 단추는 머리의 오른쪽 위입니다(32px, 머리 안 조작부와 같은 크기). */
 .vzb-card[data-vzb="treemap-drill"] { min-height: max(var(--vzb-unit) * 2, 100%); }   /* 2단위가 바닥이고, 놓인 자리가 더 높으면 그 높이를 채웁니다 */
-.vzb-card[data-vzb="treemap-drill"] .vzb-hd { position: relative; padding-right: 76px; }   /* 오른쪽 위 단추 둘의 자리 */
+.vzb-card[data-vzb="treemap-drill"] .vzb-hd { position: relative; padding-right: 40px; }   /* 오른쪽 위 다시 보기 단추의 자리 */
 .vzb-tm-num { font-variant-numeric: tabular-nums; }
 .vzb-tm.vzb-foot { padding-top: 12px; }
 .vzb-tm-plot { min-height: 120px; touch-action: pan-y; }
@@ -34,7 +34,14 @@
 .vzb-tm-none { margin: auto 0; color: var(--vzb-muted); text-align: center; }
 .vzb-tm-btn { position: absolute; top: -4px; right: 0; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--vzb-radius-control, 50%); background: var(--vzb-track); color: var(--vzb-ink); cursor: pointer; }
 .vzb-tm-btn[hidden] { display: none; }
-.vzb-tm-back { right: 40px; }
+.vzb-tm-path { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--vzb-ink); white-space: nowrap; }
+.vzb-tm-crumb { height: 32px; padding: 0 12px; border: 0; border-radius: var(--vzb-radius-control, 16px); background: var(--vzb-track); color: var(--vzb-ink); font: inherit; cursor: pointer; }   /* 들어간 뒤의 '전체': 누르면 돌아가는 단추(32px, 머리 안 조작부와 같은 크기) */
+.vzb-tm-crumb:hover { background: var(--vzb-other); }
+.vzb-tm-crumb:disabled { padding: 0; background: none; font-weight: 700; cursor: default; }   /* 전체 그룹 화면: 지금 단계라 굵은 글자뿐입니다 */
+.vzb-tm-crumb:focus-visible { outline: 2px solid var(--vzb-focus, var(--vzb-primary)); outline-offset: 2px; }
+.vzb-tm-sep { color: var(--vzb-muted); }
+.vzb-tm-cur { overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.vzb-tm-sep[hidden], .vzb-tm-cur[hidden] { display: none; }
 .vzb-tm-btn:hover { background: var(--vzb-other); }
 .vzb-tm-btn:focus-visible { outline: 2px solid var(--vzb-focus, var(--vzb-primary)); outline-offset: 2px; }
 .vzb-tm-ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }

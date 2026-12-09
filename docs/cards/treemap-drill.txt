@@ -227,7 +227,7 @@
    칸에 마우스를 올리거나 포커스하면 나머지 칸이 옅어집니다. 칸이 움직이는 동안 글은 숨었다가 자리를 잡으면 나타납니다.
    칸이 자라고 옮겨 가는 움직임은 스크립트가 그립니다. 다시 보기 · 돌아가기 단추는 머리의 오른쪽 위입니다(32px, 머리 안 조작부와 같은 크기). */
 .vzb-card[data-vzb="treemap-drill"] { min-height: max(var(--vzb-unit) * 2, 100%); }   /* 2단위가 바닥이고, 놓인 자리가 더 높으면 그 높이를 채웁니다 */
-.vzb-card[data-vzb="treemap-drill"] .vzb-hd { position: relative; padding-right: 76px; }   /* 오른쪽 위 단추 둘의 자리 */
+.vzb-card[data-vzb="treemap-drill"] .vzb-hd { position: relative; padding-right: 40px; }   /* 오른쪽 위 다시 보기 단추의 자리 */
 .vzb-tm-num { font-variant-numeric: tabular-nums; }
 .vzb-tm.vzb-foot { padding-top: 12px; }
 .vzb-tm-plot { min-height: 120px; touch-action: pan-y; }
@@ -257,7 +257,14 @@
 .vzb-tm-none { margin: auto 0; color: var(--vzb-muted); text-align: center; }
 .vzb-tm-btn { position: absolute; top: -4px; right: 0; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--vzb-radius-control, 50%); background: var(--vzb-track); color: var(--vzb-ink); cursor: pointer; }
 .vzb-tm-btn[hidden] { display: none; }
-.vzb-tm-back { right: 40px; }
+.vzb-tm-path { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--vzb-ink); white-space: nowrap; }
+.vzb-tm-crumb { height: 32px; padding: 0 12px; border: 0; border-radius: var(--vzb-radius-control, 16px); background: var(--vzb-track); color: var(--vzb-ink); font: inherit; cursor: pointer; }   /* 들어간 뒤의 '전체': 누르면 돌아가는 단추(32px, 머리 안 조작부와 같은 크기) */
+.vzb-tm-crumb:hover { background: var(--vzb-other); }
+.vzb-tm-crumb:disabled { padding: 0; background: none; font-weight: 700; cursor: default; }   /* 전체 그룹 화면: 지금 단계라 굵은 글자뿐입니다 */
+.vzb-tm-crumb:focus-visible { outline: 2px solid var(--vzb-focus, var(--vzb-primary)); outline-offset: 2px; }
+.vzb-tm-sep { color: var(--vzb-muted); }
+.vzb-tm-cur { overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.vzb-tm-sep[hidden], .vzb-tm-cur[hidden] { display: none; }
 .vzb-tm-btn:hover { background: var(--vzb-other); }
 .vzb-tm-btn:focus-visible { outline: 2px solid var(--vzb-focus, var(--vzb-primary)); outline-offset: 2px; }
 .vzb-tm-ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -892,19 +899,23 @@
       hd.append(b);
       return b;
     };
-    const back = iconBtn('vzb-tm-btn vzb-tm-back', tx(d, '전체 그룹으로 돌아가기'), ['M10 3.5L5.5 8L10 12.5']);
     const btn = iconBtn('vzb-tm-btn', tx(d, '처음부터 다시'), ['M3.7 9a4.4 4.4 0 1 0 1.2-4.2', 'M4.6 2.6v2.6h2.6']);
     const fig = el('div', 'vzb-fig'), numEl = el('div', 'vzb-num vzb-tm-num'), numT = document.createTextNode(''), unitEl = el('span', 'vzb-unit');
     const dl = el('span', 'vzb-delta'), vs = el('span', 'vzb-vs');
+    // 경로: 큰 숫자 뒤에 지금 보는 단계를 '전체 › 그룹'으로 적습니다. 그룹에 들어가면 '전체'가 단추가 되어, 누르면 전체 그룹으로 돌아갑니다.
+    const nav = el('span', 'vzb-tm-path'), back = el('button', 'vzb-tm-crumb', tx(d, '전체')), sep = el('span', 'vzb-tm-sep', '›'), cur = el('span', 'vzb-tm-cur');
+    back.type = 'button';
+    sep.setAttribute('aria-hidden', 'true');
+    nav.append(back, sep, cur);
     numEl.append(numT, unitEl);
     dl.append(vs);
-    fig.append(numEl, dl);
+    fig.append(numEl, nav, dl);
     card.append(fig);
     let figKey = '';
     const scopeValue = () => (zoom >= 0 ? gs[zoom].value : total);
     function setFig(v) {
       const [a, u] = f.parts(whole ? Math.round(v) : v);
-      const text = zoom >= 0 ? `${gs[zoom].name} · ${tx(d, '전체의 %s', pct1(gs[zoom].share))}` : `${tx(d, G === 1 ? '%s개 그룹|1' : '%s개 그룹', G)} · ${tx(d, N === 1 ? '%s개 항목|1' : '%s개 항목', N)}`;
+      const text = zoom >= 0 ? tx(d, '전체의 %s', pct1(gs[zoom].share)) : `${tx(d, G === 1 ? '%s개 그룹|1' : '%s개 그룹', G)} · ${tx(d, N === 1 ? '%s개 항목|1' : '%s개 항목', N)}`;
       const k = `${a}|${u}|${text}`;
       if (k === figKey) return;
       figKey = k;
@@ -1056,8 +1067,10 @@
         l.cls('is-hot', one ? l.k === tile : l.gi === h);
         l.rect.setAttribute('class', `vzb-tm-tile vzb-tm-g${Math.min(one && l.gi === zoom ? l.g.leaves.indexOf(l.k) : l.gi, 7)}`);
       });
-      back.hidden = zoom < 0;
-      back.tabIndex = zoom < 0 ? -1 : 0;
+      back.disabled = zoom < 0;   // 전체 그룹 화면에서는 '전체'가 지금 단계라 단추가 아닙니다
+      if (zoom < 0) { back.removeAttribute('aria-label'); back.setAttribute('aria-current', 'true'); } else { back.setAttribute('aria-label', tx(d, '전체 그룹으로 돌아가기')); back.removeAttribute('aria-current'); }
+      sep.hidden = cur.hidden = zoom < 0;
+      cur.textContent = zoom >= 0 ? gs[zoom].name : '';
     }
     const snap = () => leaves.forEach((l) => { l.s.forEach((s, i) => { s.x = l.t[i]; s.v = 0; }); l.go = true; l.rest = true; });
     const origin = () => leaves.forEach((l) => { const g = R0.G[l.gi]; l.s.forEach((s, i) => { s.x = i < 2 ? g[i] : 0; s.v = 0; }); l.go = false; l.rest = false; });

@@ -17,7 +17,8 @@
 .vzb-sc-tlab { fill: var(--vzb-ink-2); paint-order: stroke; stroke: var(--vzb-card); stroke-width: 3px; stroke-linejoin: round; }
 .vzb-sc-tline { stroke: var(--vzb-ink); stroke-width: 1.5; stroke-dasharray: 5 4; }
 .vzb-sc-trend { transition: opacity var(--vzb-fade); }
-.vzb-sc-svg.is-spot .vzb-sc-trend { opacity: 0.45; }
+.vzb-sc-res { transition: opacity var(--vzb-fade); }
+.vzb-sc-rline, .vzb-sc-rcap { stroke: var(--vzb-primary); stroke-width: 2.5; stroke-linecap: round; }
 .vzb-sc-pt { transition: opacity var(--vzb-fade); }
 .vzb-sc-pt.is-dim { opacity: 0.35; }
 .vzb-sc-dot { fill: var(--vzb-muted); stroke: var(--vzb-card); stroke-width: 2; transition: fill var(--vzb-fade); }

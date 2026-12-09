@@ -27,7 +27,7 @@ Copy-paste HTML cards: charts you read through their motion, and the dashboard c
 
 ## 카드
 
-차트 카드의 이름은 차트 종류 뒤에 그 카드의 움직임을 붙여 짓고(Bar Overflow: 막대가 한도를 넘침, Waffle Flip: 와플 칸이 뒤집힘, Bump Race: 범프 차트의 순위 다툼, Waterfall Walk: 워터폴의 단계를 한 걸음씩 걸어감, Funnel Wave: 퍼널의 단계를 물결처럼 흘러내림, Butterfly Fold: 버터플라이의 두 날개를 접었다 펼침, Donut Tick: 도넛이 조각 하나씩 째깍 넘어감, Line Cross: 라인 차트의 두 선이 엇갈림, Heatmap Slice: 히트맵을 짚은 칸에서 가로세로로 잘라 봄, Bar Unstack: 쌓은 막대에서 짚은 계열을 바닥으로 내려 봄, Sankey Trace: 생키에서 짚은 요소로 들어온 것과 나간 것을 따라 그음, Table Tint: 표의 칸이 목표와 견준 색으로 물듦, Bullet Fill: 불릿 차트의 막대가 목표 눈금을 향해 차오름, Area Trace: 면적 차트의 선이 그어지며 면이 채워지고 숫자가 따라 셈, Treemap Drill: 트리맵의 그룹을 눌러 그 안으로 들어감, Scatter Spotlight: 산점도의 점이 떠올라 추세선이 그어짐, Gauge Sweep: 게이지의 호가 차올라 목표 눈금에 닿음, Box Plot Peek: 박스 플롯의 상자와 수염이 중앙값에서 벌어짐), 컨트롤은 찾는 말 그대로 짓습니다. 카드 id는 카드 이름을 소문자와 하이픈으로 적은 것입니다(Bump Race → `bump-race`). 카드 코드는 `https://blocks.vizney.com/ko/cards/<id>.txt`(영어는 `/cards/<id>.txt`)에, 그 카드만 그린 페이지는 같은 자리의 `.html`에 있습니다.
+차트 카드의 이름은 차트 종류 뒤에 그 카드의 움직임을 붙여 짓고(Bar Overflow: 막대가 한도를 넘침, Waffle Flip: 와플 칸이 뒤집힘, Bump Race: 범프 차트의 순위 다툼, Waterfall Walk: 워터폴의 단계를 한 걸음씩 걸어감, Funnel Wave: 퍼널의 단계를 물결처럼 흘러내림, Butterfly Fold: 버터플라이의 두 날개를 접었다 펼침, Donut Tick: 도넛이 조각 하나씩 째깍 넘어감, Line Cross: 라인 차트의 두 선이 엇갈림, Heatmap Slice: 히트맵을 짚은 칸에서 가로세로로 잘라 봄, Bar Unstack: 쌓은 막대에서 짚은 계열을 바닥으로 내려 봄, Sankey Trace: 생키에서 짚은 요소로 들어온 것과 나간 것을 따라 그음, Table Tint: 표의 칸이 목표와 견준 색으로 물듦, Bullet Fill: 불릿 차트의 막대가 목표 눈금을 향해 차오름, Area Trace: 면적 차트의 선이 그어지며 면이 채워지고 숫자가 따라 셈, Treemap Drill: 트리맵의 그룹을 눌러 그 안으로 들어감, Scatter Spotlight: 산점도의 점이 떠올라 추세선이 그어짐, Gauge Sweep: 게이지의 호가 차올라 목표 눈금에 닿음, Box Plot Peek: 박스 플롯의 상자 안에 숨은 점이 짚을 때 고개를 내밂), 컨트롤은 찾는 말 그대로 짓습니다. 카드 id는 카드 이름을 소문자와 하이픈으로 적은 것입니다(Bump Race → `bump-race`). 카드 코드는 `https://blocks.vizney.com/ko/cards/<id>.txt`(영어는 `/cards/<id>.txt`)에, 그 카드만 그린 페이지는 같은 자리의 `.html`에 있습니다.
 
 | 카드 | 종류 | 쓰는 때 |
 |---|---|---|
@@ -48,7 +48,7 @@ Copy-paste HTML cards: charts you read through their motion, and the dashboard c
 | [Treemap Drill](https://blocks.vizney.com/ko/cards/treemap-drill.html) | 트리맵 | 카테고리별 매출이나 상품 · 채널별 매출처럼 항목이 10~30개로 많은 전체를 면적으로 보고, 그룹을 눌러 그 안의 세부 항목을 크게 볼 때. 칸이 자라며 차오르고, 그룹을 누르면 그 안으로 들어갑니다 |
 | [Scatter Spotlight](https://blocks.vizney.com/ko/cards/scatter-spotlight.html) | 산점도 | 매장 · 상품별 주문 금액과 배달 시간처럼 항목 25~60개의 두 값 관계와 추세에서 벗어난 항목을 볼 때. 점이 차례로 떠오른 뒤 추세선이 그어지고, 짚은 점에서 두 축으로 안내선이 뻗습니다 |
 | [Gauge Sweep](https://blocks.vizney.com/ko/cards/gauge-sweep.html) | 게이지 차트 | 월 매출처럼 지표 하나가 목표에 얼마나 다가왔는지 볼 때. 호가 차오르며 목표 눈금에 닿고, 가운데 숫자가 호와 함께 셉니다 |
-| [Box Plot Peek](https://blocks.vizney.com/ko/cards/box-plot-peek.html) | 박스 플롯 | 카테고리별 주문 금액이나 매장별 배송 일수처럼 그룹마다 값이 어디에 몰리고 얼마나 흩어졌는지를 견줄 때. 중앙값 선이 먼저 그어지고 상자 · 수염 · 이상치 점이 차례로 나타납니다 |
+| [Box Plot Peek](https://blocks.vizney.com/ko/cards/box-plot-peek.html) | 박스 플롯 | 카테고리별 주문 금액이나 매장별 배송 일수처럼 그룹마다 값이 어디에 몰리고 얼마나 흩어졌는지를 견줄 때. 상자 안에 숨어 있던 실제 값의 점이, 마우스를 올린 그룹에서만 좌우로 나왔다 숨습니다 |
 | [Date Picker](https://blocks.vizney.com/ko/cards/date-picker.html) | 컨트롤 | 주문일이나 기준일처럼 날짜로 화면을 거를 때. 날짜 둘을 고르는 동안 기간과 일수가 따라오고, 고르면 띠가 시작일에서 끝일까지 그어집니다. 날짜를 직접 치거나 연월 제목을 눌러 먼 달 · 해로 바로 갈 수 있습니다 |
 | [Range Slider](https://blocks.vizney.com/ko/cards/range-slider.html) | 컨트롤 | 주문 금액이나 수량처럼 이어지는 값으로 화면을 거를 때. 끄는 동안 범위에 드는 분포가 레일 위에 뜨고, 값을 눌러 금액을 직접 칠 수 있습니다 |
 | [Filter Chips](https://blocks.vizney.com/ko/cards/filter-chips.html) | 컨트롤 | 채널이나 지역처럼 몇 개 안 되는 이름으로 화면을 거를 때. 전체 칩이 지금 몇 개를 골랐는지 보여 줍니다 |

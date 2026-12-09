@@ -202,7 +202,7 @@
         it.nm.setAttribute('y', fx(y0 + 15 + (two && it.k % 2 ? 14 : 0)));
       });
       // 아래 줄의 칸은 어느 그룹을 짚어도 같은 자리에 있게, 칸마다 가장 긴 값의 폭으로 잡습니다.
-      const wide = (vals) => textW(vals.map((v) => (typeof v === 'string' ? v : partsOf(v).join(''))).join(' – '), 700, fam, 14);
+      const wide = (vals) => vals.reduce((a, v, i) => { const [n, u] = typeof v === 'string' ? [v, ''] : partsOf(v); return a + textW((i ? ' – ' : '') + n, 700, fam, 14) + (u ? textW(u, 400, fam, 12) + 1 : 0); }, 0);
       const rr = (v) => (allInt ? Math.round(v) : v);
       [['med', (it) => [rr(it.med)]], ['box', (it) => [rr(it.q1), rr(it.q3)]], ['rng', (it) => [rr(it.lo), rr(it.hi)]], ['n', (it) => [it.n == null ? '-' : num(it.n, 0)]]]
         .forEach(([k, of]) => { cells[k].v.style.minWidth = `${Math.ceil(Math.max(...items.map((it) => wide(of(it)))))}px`; });

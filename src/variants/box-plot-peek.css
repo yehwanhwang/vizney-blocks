@@ -24,7 +24,7 @@
 .vzb-bp-ml { stroke: var(--vzb-ink); stroke-width: 2; }
 .vzb-bp-grp { transition: opacity var(--vzb-fade); }
 .vzb-bp-none { margin: auto 0; color: var(--vzb-muted); text-align: center; }
-.vzb-bp-ctl { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 10px; }
+.vzb-bp-ctl { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 10px; }
 .vzb-bp-stat { display: flex; flex-direction: column; min-width: 0; }
 .vzb-bp-lab { font-size: 12px; line-height: 16px; color: var(--vzb-muted); white-space: nowrap; }
 .vzb-bp-val { display: block; font-size: 14px; line-height: 20px; font-weight: 700; color: var(--vzb-ink); white-space: nowrap; font-variant-numeric: tabular-nums; }

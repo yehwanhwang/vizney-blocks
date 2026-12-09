@@ -315,6 +315,13 @@
   // 왼쪽의 한국어 원문이 키입니다. %s에는 값이 차례로, %1 · %2에는 그 순서의 값이 들어가고, '|' 뒤는 같은 말을 구분하는 꼬리표라 화면에는 안 나옵니다.
   // 원화 표기(조 · 억 · 만 · 원)는 영어에서도 그대로 둡니다. 숫자 표기는 두 언어가 같습니다.
   const EN = {
+    'rows · cols · values를 확인하세요.': 'Check rows, cols and values.',
+    '%1. 행 %2개, 열 %3개의 값입니다. 화살표로 칸을 옮기면 그 칸을 기준으로 다른 칸이 높은지 낮은지 알려 줍니다. 모든 값은 이어지는 표에 있습니다.': '%1. Values in %2 rows and %3 columns. Move across the cells with the arrow keys to hear whether the other cells are higher or lower than that cell. All values are in the table that follows.',
+    '%1 %2보다 높은 칸 %3개 · 낮은 칸 %4개': '%3 above %1 %2 · %4 below',
+    '높은 칸 %1개 · 낮은 칸 %2개': '%1 higher · %2 lower',
+    '낮음': 'Lower',
+    '높음': 'Higher',
+    '전체 장면': 'Whole view',
     '값': 'Value', '이름': 'Name', '기간': 'Period', '항목': 'Item', '일': 'days', '%s%p': '%spp', '증가': 'up', '감소': 'down', '%s 대비': 'vs %s', '비교 기간': 'prior period', '%1의 %2': '%2 of %1',
     '비중': 'Share', '%s위': '#%s', '%s 순위': '%s ranks', '%s계단 오름': 'up %s', '%s계단 내림': 'down %s', '그대로': 'unchanged', '처음부터 다시': 'Replay', '한도': 'Limit', '차이': 'Difference', '%s 초과|한도': '%s over',
     '%1 초과 · %2의 %3%': '%1 over · %3% of %2', '%1 남음 · %2의 %3%': '%1 left · %3% of %2', '%1개 중 %2개 %3 초과 · +%4': '%2 of %1 over %3 · +%4', '%1개 중 %2개 %3 초과': '%2 of %1 over %3',
@@ -341,10 +348,8 @@
     'options에 항목을 2~5개 적으세요.': 'List 2 to 5 items in options.',
     'rows · cols와 values를 확인하세요.': 'Check rows, cols and values.', '평균의 %s배': '%s× the average', '적음': 'Low', '많음': 'High',
     '%1. %2. 화살표로 칸을 옮기면 그 행과 열의 값이 막대로 바뀌고, Esc를 누르면 전체로 돌아갑니다. 모든 값은 이어지는 표에 있습니다.': '%1. %2. Use the arrow keys to move between cells; the bars show the values of that row and column. Press Escape to go back to all cells. Every value is in the table that follows.',
-    '전체 평균': 'Overall average',
-    'rows · columns · values를 확인하세요.': 'Check rows, columns and values.', 'columns의 goal에 목표를 숫자로 적으세요.': 'Write the goal as a number in goal of each column.', '목표': 'Goal', '달성': 'Met', '근접': 'Near', '미달': 'Missed', '실제': 'Actual',
-    '목표와 같음': 'On goal', '목표보다 %s 높음': '%s above goal', '목표보다 %s 낮음': '%s below goal', '%1개 중 %2개가 목표 달성 · 미달 %3개': '%2 of %1 cells meet goal · %3 missed',
-    '%1. 칸 %2개 가운데 %3개가 목표 달성, %4개가 미달입니다. 화살표로 칸을 옮기면 그 칸의 값과 목표를 알려 줍니다. 모든 값은 이어지는 표에 있습니다.': '%1. %3 of %2 cells meet goal and %4 missed. Use the arrow keys to move between cells; each one tells its value against its goal. Every value is in the table that follows.',
+    '전체 평균': 'Overall average', '목표': 'Goal',
+    '목표와 같음': 'On goal', '목표보다 %s 높음': '%s above goal', '목표보다 %s 낮음': '%s below goal',
     '%s 역전': 'Crossed in %s', 'items에 항목을 1~2개 적으세요.': 'List 1 or 2 items in items.',
     '%1. %2 %3 %4, %5 %6. 좌우 화살표로 기간을 옮기고 Enter로 짚을 선을 바꿉니다. 모든 값은 이어지는 표에 있습니다.': '%1. In %2, %3 %4 and %5 %6. Use the left and right arrows to move between periods and Enter to switch the highlighted line. Every value is in the table that follows.',
     '%1. %2 %3 %4. 좌우 화살표로 기간을 옮깁니다. 모든 값은 이어지는 표에 있습니다.': '%1. In %2, %3 %4. Use the left and right arrows to move between periods. Every value is in the table that follows.',

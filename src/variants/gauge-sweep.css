@@ -1,7 +1,7 @@
-/* Gauge Sweep: 높이 2단위. 머리 아래 남은 자리에 반원 호(180°)를 두고, 호의 구멍 안에 값(34px)과 목표까지의 차이, 지난 기간 대비 배지를 적습니다.
+/* Gauge Sweep: 높이 2단위. 머리 아래에 반원 호(180°)를 가장 크게 두고, 호의 구멍 안에 값(34px)과 목표까지의 차이를, 호의 밑줄 아래 가운데에 지난 기간 대비 배지를 적습니다.
    호의 바탕(--vzb-track)은 범위 전체이고, 값까지 채운 호는 첫째 데이터 색(--vzb-primary)입니다. 구간(zones)을 적었을 때만 호 바깥에 4px 띠를 두르고
-   나쁨은 빨강, 보통은 회색 단계, 좋음은 초록으로 칠합니다(띠 사이는 카드 바탕색 2px 선). 목표 눈금은 카드 바탕색 굵은 선 위에 글자색 선을 겹쳐 그립니다.
-   호 양 끝 아래에 최소 · 최대(12px)를 적고, 목표 눈금 바깥에 목표 이름과 값(12px)을 적습니다. 호가 차오르는 움직임은 스크립트가 그립니다. */
+   나쁨은 빨강, 보통은 회색 단계, 좋음은 초록으로 칠합니다(띠 사이는 카드 바탕색 2px 선). 목표 눈금은 카드 바탕색 굵은 선 위에 글자색 선을 겹쳐 그리고,
+   지난 기간 눈금은 같은 방식의 회색 선입니다. 두 눈금의 이름(위)과 값(아래, 12px)은 눈금의 바깥 끝에 붙입니다. 호의 움직임은 스크립트가 그립니다. */
 .vzb-card[data-vzb="gauge-sweep"] { min-height: max(var(--vzb-unit) * 2, 100%); }   /* 2단위가 바닥이고, 놓인 자리가 더 높으면 그 높이를 채웁니다 */
 .vzb-card[data-vzb="gauge-sweep"] .vzb-hd { position: relative; padding-right: 40px; }   /* 오른쪽 위 다시 보기 단추 자리 */
 .vzb-gs-btn { position: absolute; top: -4px; right: 0; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--vzb-radius-control, 50%); background: var(--vzb-track); color: var(--vzb-ink); cursor: pointer; }
@@ -18,16 +18,20 @@
 .vzb-gs-zone.is-good { fill: var(--vzb-good); }
 .vzb-gs-svg.is-hover .vzb-gs-zone:not(.is-on) { opacity: 0.3; }
 .vzb-gs-halo { stroke: var(--vzb-card); stroke-width: 6; }
+.vzb-gs-halo.is-thin { stroke-width: 5; }
 .vzb-gs-tick { stroke: var(--vzb-ink); stroke-width: 2; }
-.vzb-gs-end, .vzb-gs-goal { font-size: 12px; fill: var(--vzb-muted); font-variant-numeric: tabular-nums; }
+.vzb-gs-was { stroke: var(--vzb-muted); stroke-width: 2; }
+.vzb-gs-lost { fill: var(--vzb-other); }
+.vzb-gs-end, .vzb-gs-goal.is-val { font-size: 12px; fill: var(--vzb-muted); font-variant-numeric: tabular-nums; }
+.vzb-gs-goal { font-size: 12px; fill: var(--vzb-ink-2); }
 .vzb-gs-mid { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; pointer-events: none; text-align: center; }
 .vzb-gs-num { font-size: 34px; line-height: 38px; letter-spacing: -0.02em; white-space: nowrap; font-variant-numeric: tabular-nums; transform-origin: 50% 70%; }
 .vzb-gs-gap { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 20px; color: var(--vzb-ink-2); font-variant-numeric: tabular-nums; }
 .vzb-gs-gap.is-good { color: var(--vzb-good-ink); }
 .vzb-gs-gap.is-bad { color: var(--vzb-bad-ink); }
-.vzb-gs-cmp { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px; white-space: nowrap; color: var(--vzb-muted); }
+.vzb-gs-row { position: absolute; transform: translateX(-50%); pointer-events: none; }
+.vzb-gs-cmp { display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; color: var(--vzb-muted); }
 .vzb-gs-sub { display: flex; flex-direction: column; align-items: center; max-width: 100%; }
 .vzb-gs-mid.is-small .vzb-gs-num { font-size: 18px; line-height: 24px; font-weight: 700; letter-spacing: 0; }
 .vzb-gs-mid.is-small .vzb-unit { margin-left: 1px; font-size: 12px; }
-.vzb-gs-mid.is-nocmp .vzb-gs-cmp { display: none; }
 .vzb-gs-none { margin: auto 0; color: var(--vzb-muted); text-align: center; }

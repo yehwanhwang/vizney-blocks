@@ -219,11 +219,12 @@
 .vzb-tip .is-bad { color: color-mix(in srgb, var(--vzb-bad) 68%, var(--vzb-tip-ink)); font-weight: 700; }
 .vzb-tip .is-alert { color: color-mix(in srgb, var(--vzb-alert) 68%, var(--vzb-tip-ink)); font-weight: 700; }
 .vzb-key.is-tick { width: 2px; height: 12px; border-radius: min(var(--vzb-radius-mark, 1px), 1px); }
-/* Treemap Drill: 높이 2단위. 머리(제목 · 부제, 큰 숫자와 그 설명) 아래 남은 자리를 칸이 모두 씁니다. 칸은 면적이 값입니다.
-   짚은 그룹(들어간 그룹이 있으면 그 그룹)의 칸만 첫째 데이터 색이고(글자는 카드 바탕색), 나머지 그룹은 글자색을 38 · 31 · 25 · 20 · 16 · 12 · 9 · 7% 깐 회색 단계입니다(큰 그룹부터).
-   칸 사이는 카드 바탕색 2px, 그룹 사이는 카드 바탕색 4px 선입니다. 칸의 이름은 14px(자리가 없으면 12px), 값과 그룹 이름은 12px이고 그룹 이름은 굵게 적습니다.
-   칸에 마우스를 올리거나 포커스하면 나머지 칸이 옅어집니다. 칸이 움직이는 동안 글은 숨었다가 자리를 잡으면 나타납니다.
-   칸이 자라고 옮겨 가는 움직임은 스크립트가 그립니다. 다시 보기 · 돌아가기 단추는 머리의 오른쪽 위입니다(32px, 머리 안 조작부와 같은 크기). */
+/* Treemap Drill: 높이 2단위. 머리(제목 · 부제, 큰 숫자와 경로) 아래 남은 자리를 칸이 모두 씁니다. 칸은 면적이 값입니다.
+   전체 그룹 화면은 짚은 그룹의 칸만 첫째 데이터 색이고(글자는 카드 바탕색), 나머지 그룹은 글자색을 38 · 31 · 25 · 20 · 16 · 12 · 9 · 7% 깐 회색 단계입니다(큰 그룹부터).
+   그룹에 들어가 다 넓어진 뒤에는 짚은 칸 하나만 첫째 색이고, 나머지 칸이 같은 회색 단계를 큰 순서로 씁니다.
+   칸 사이는 카드 바탕색 2px, 그룹 사이는 카드 바탕색 4px 선입니다. 이름은 14px(자리가 없으면 12px), 값은 12px이고 전체 그룹 화면의 그룹 이름은 굵게 적습니다.
+   칸에 마우스를 올리거나 포커스하면 그 칸에 글자색 테두리를 두릅니다. 칸이 움직이는 동안 글은 숨었다가 자리를 잡으면 나타납니다.
+   칸이 자라고 옮겨 가는 움직임은 스크립트가 그립니다. 다시 보기 단추는 머리의 오른쪽 위, 돌아가는 단추는 큰 숫자 뒤 경로의 '전체'입니다(둘 다 32px, 머리 안 조작부와 같은 크기). */
 .vzb-card[data-vzb="treemap-drill"] { min-height: max(var(--vzb-unit) * 2, 100%); }   /* 2단위가 바닥이고, 놓인 자리가 더 높으면 그 높이를 채웁니다 */
 .vzb-card[data-vzb="treemap-drill"] .vzb-hd { position: relative; padding-right: 40px; }   /* 오른쪽 위 다시 보기 단추의 자리 */
 .vzb-tm-num { font-variant-numeric: tabular-nums; }
@@ -255,7 +256,9 @@
 .vzb-tm-none { margin: auto 0; color: var(--vzb-muted); text-align: center; }
 .vzb-tm-btn { position: absolute; top: -4px; right: 0; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--vzb-radius-control, 50%); background: var(--vzb-track); color: var(--vzb-ink); cursor: pointer; }
 .vzb-tm-btn[hidden] { display: none; }
-.vzb-tm-path { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--vzb-ink); white-space: nowrap; }
+.vzb-card[data-vzb="treemap-drill"] .vzb-fig { flex-wrap: nowrap; }   /* 숫자 줄은 한 줄로 둡니다. 들어갈 때 줄이 넘어가 그래프 높이가 바뀌면, 칸이 옮겨 가지 못하고 바로 그려지기 때문입니다. 넘치는 설명은 말줄임합니다 */
+.vzb-card[data-vzb="treemap-drill"] .vzb-vs { flex: 0 1 auto; }   /* 자리가 모자라면 경로보다 설명이 먼저 줄어듭니다 */
+.vzb-tm-path { flex: 0 0 auto; max-width: 100%; display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--vzb-ink); white-space: nowrap; }
 .vzb-tm-crumb { height: 32px; padding: 0 12px; border: 0; border-radius: var(--vzb-radius-control, 16px); background: var(--vzb-track); color: var(--vzb-ink); font: inherit; cursor: pointer; }   /* 들어간 뒤의 '전체': 누르면 돌아가는 단추(32px, 머리 안 조작부와 같은 크기) */
 .vzb-tm-crumb:hover { background: var(--vzb-other); }
 .vzb-tm-crumb:disabled { padding: 0; background: none; font-weight: 700; cursor: default; }   /* 전체 그룹 화면: 지금 단계라 굵은 글자뿐입니다 */
@@ -831,13 +834,16 @@
   // Treemap Drill: 한 시점의 전체를 많은 항목(10~30개)으로 나눠 면적으로 그리고, 그룹을 눌러 그 안으로 들어가 보는 트리맵입니다
   // (예: 주제별 문의 건수의 주제 → 세부 주제). 항목(items)은 그룹이고 그룹마다 children(세부 항목)을 둡니다. children이 없으면 그 항목 하나가 칸 하나입니다.
   // 칸의 면적이 값입니다. 그룹은 큰 순서로 정사각형에 가깝게 나눠 놓고(squarified), 그룹 안의 칸도 같은 방식으로 나눕니다. 비중(전체 · 그룹 안)은 카드가 계산합니다.
-  // 색: 짚은 그룹(focus, 비우면 가장 큰 그룹)의 칸만 첫째 데이터 색이고, 나머지 그룹은 글자색을 옅게 깐 회색 단계입니다(큰 그룹부터 진하게). 색은 순서가 아니라 그룹을 따라갑니다.
-  // 칸 사이는 카드 바탕색 2px, 그룹 사이는 4px 선이라 그룹이 또렷이 갈립니다. 그룹 이름은 그 그룹에서 가장 큰 칸의 왼쪽 위에, 칸의 이름과 값은 칸 안에 적습니다.
+  // 색: 전체 그룹 화면에서는 짚은 그룹(focus, 비우면 가장 큰 그룹)의 칸만 첫째 데이터 색이고, 나머지 그룹은 글자색을 옅게 깐 회색 단계입니다(큰 그룹부터 진하게).
+  // 그룹에 들어가 다 넓어진 뒤에는 누르고 들어간 칸(없으면 가장 큰 칸) 하나만 첫째 색이고, 나머지 칸은 그 그룹 안의 큰 순서로 회색 단계입니다. 색은 서서히 바꾸지 않고 바로 바꿉니다.
+  // 칸 사이는 카드 바탕색 2px, 그룹 사이는 4px 선이라 그룹이 또렷이 갈립니다.
+  // 글: 전체 그룹 화면은 그룹마다 가장 큰 칸에 그룹 이름(굵게)과 그룹 합계만 적고, 칸마다의 이름과 값은 그룹에 들어간 뒤에 적습니다.
   // 자리가 모자라면 14px을 12px로 줄이고, 그래도 들어가지 않는 이름 · 값은 적지 않고 툴팁에 남깁니다(툴팁이 그 값도 적습니다).
   // 움직임: 화면에 보이면 칸이 제 그룹의 왼쪽 위 모서리에서 차례로 자라 자리를 잡고 멈춥니다(Seq, 값이라 넘치지 않는 Move). 큰 숫자는 보이는 면적을 따라 셉니다.
-  // 그룹이나 그 안의 칸을 누르면(키보드는 칸을 짚고 Enter) 그 그룹이 판 전체로 넓어지고(칸은 Settle로 새 자리를 잡고 나머지 그룹은 흐려집니다),
-  // 머리의 단추나 Esc로 전체 그룹으로 돌아옵니다. 칸에 마우스를 올리거나 포커스하면 나머지 칸이 옅어지고, 툴팁이 칸이 그룹 안에서 · 전체에서 몇 %인지 적습니다.
-  // 데이터가 바뀌어 다시 그릴 때(data-vzb-live)는 처음부터 자라지 않고, 칸이 화면에 있던 자리와 크기에서 새 자리로 옮겨 가며(Move) 보는 사람이 들어간 그룹을 이어 갑니다.
+  // 그룹이나 그 안의 칸을 누르면(키보드는 칸을 짚고 Enter) 그 그룹이 판 전체로 넓어지고(넓이가 값이라 Move, 나머지 그룹은 흐려집니다),
+  // 큰 숫자 뒤의 경로(전체 › 그룹)가 지금 단계를 알립니다. 들어간 뒤에는 '전체'가 단추라, 누르거나 Esc를 누르면 전체 그룹으로 돌아옵니다.
+  // 칸에 마우스를 올리거나 포커스하면 그 칸에 글자색 테두리를 두르고, 툴팁이 칸이 그룹 안에서 · 전체에서 몇 %인지 적습니다.
+  // 데이터가 바뀌어 다시 그릴 때(data-vzb-live)는 처음부터 자라지 않고, 칸이 화면에 있던 자리와 크기에서 새 자리로 옮겨 가며(Move) 보는 사람이 들어간 그룹과 짚은 칸을 이어 갑니다.
   // 같은 이름의 칸(그룹 이름 + 칸 이름)이 같은 칸이고, 새 칸은 제자리에서 자라며 빠진 칸은 흐려집니다. 카드 크기가 달라지면 바로 그립니다.
   // 카드를 감싼 요소에 data-vzb-loop가 있으면(갤러리) 손을 대기 전까지 그룹 하나씩 들어갔다 나오기를 되풀이합니다.
   mount('treemap-drill', (card, d, f) => {
@@ -883,7 +889,7 @@
     const leafAt = (gi, n) => (gi >= 0 ? gs[gi].on.find((k) => leaves[k].name === String(n)) : undefined);
     let tile = zoom >= 0 ? (leafAt(zoom, card.getAttribute('data-vzb-tile')) ?? gs[zoom].first) : -1, narrow = zoom >= 0;
 
-    // 머리: 제목 · 부제, 그 아래 보이는 범위의 큰 숫자(전체 또는 들어간 그룹의 값)와 그 설명. 다시 보기 · 돌아가기 단추는 머리의 오른쪽 위입니다.
+    // 머리: 제목 · 부제, 그 아래 보이는 범위의 큰 숫자(전체 또는 들어간 그룹의 값)와 경로 · 설명. 다시 보기 단추는 머리의 오른쪽 위입니다.
     head(card, d, f, null);
     const hd = card.querySelector('.vzb-hd');
     const iconBtn = (cls, label, paths) => {
@@ -962,7 +968,7 @@
       l.s = [0, 0, 0, 0].map(() => ({ x: 0, v: 0 }));
       l.t = [0, 0, 0, 0];
       l.go = true;
-      l.lab = { nm: 0, l2: '', val: false };
+      l.lab = { nm: 0, l2: '', val: false, ny: 0, vy: 0 };
     });
     gs.forEach((g) => { g.out = svgEl('rect', { class: 'vzb-tm-out' }); outsG.append(g.out); });
     const ring = svgEl('rect', { class: 'vzb-tm-ring' });   // 마우스를 올린 칸의 글자색 테두리: 그룹 사이 선에 가리지 않게 맨 위에, 칸 안쪽으로 그립니다
@@ -1072,7 +1078,7 @@
     const snap = () => leaves.forEach((l) => { l.s.forEach((s, i) => { s.x = l.t[i]; s.v = 0; }); l.go = true; l.rest = true; });
     const origin = () => leaves.forEach((l) => { const g = R0.G[l.gi]; l.s.forEach((s, i) => { s.x = i < 2 ? g[i] : 0; s.v = 0; }); l.go = false; l.rest = false; });
 
-    // 움직임: 칸이 자라 자리 잡는 것은 값이라 Move(넘치지 않음), 그룹에 들어가고 나오는 것은 Settle입니다. 차례의 간격(Seq)은 칸 수로 나눈 값이고 위아래 한계를 둡니다.
+    // 움직임: 칸의 넓이가 값이라 자랄 때도, 그룹에 들어가고 나올 때도 Move(넘치지 않음)입니다. 차례의 간격(Seq)은 칸 수로 나눈 값이고 위아래 한계를 둡니다.
     const STAG = Math.max(24, Math.min(80, M.ms('seq') / N)), LEAD = M.ms('lead'), FADE = M.ms('fade');
     const live = card.hasAttribute('data-vzb-live');   // 데이터가 바뀌어 다시 그린 카드: 처음부터 자라지 않습니다
     const loop = !!card.closest('[data-vzb-loop]');
@@ -1214,14 +1220,16 @@
     // 툴팁: 칸을 짚으면 그 칸만 진하게 남기고, 그 칸이 그룹 안에서 · 전체에서 몇 %인지(소수 한 자리) 적습니다. 값은 칸에 적혀 있으면 되풀이하지 않고, 칸에 못 적었으면 툴팁이 적습니다.
     const tips = interact(plot, () => vis().length, at,
       (i) => {
-        const l = leaves[vis()[i]], b = plot.getBoundingClientRect(), [px, py, pw] = l.s.map((s) => s.x);
+        const l = leaves[vis()[i]], b = plot.getBoundingClientRect(), [px, py, pw, ph] = l.s.map((s) => s.x);
         svg.classList.add('is-hover');
         hov = l.k; render();
         leaves.forEach((x) => x.cls('is-on', x === l));
         const parent = l.g.solo ? null : tx(d, '%1의 %2', l.g.name, pct1(l.sp)), whole1 = tx(d, '전체의 %s', pct1(l.sh));
         const note = [...(l.lab.val && zoom >= 0 ? [] : [show(f, l.v)]), ...(parent ? [whole1] : [])];
         const tb = tipBody({ value: parent || whole1, note }, l.name);
-        return { x: b.left + px + pw / 2, y: b.top + py, label: l.name, value: tb.node, text: tb.text };
+        // 툴팁은 머리의 큰 숫자 · 경로와, 그 칸에 적힌 이름 · 값(칸의 왼쪽 위)을 덮지 않는 자리에 둡니다.
+        const top = { left: b.left + px, right: b.left + px + pw, top: b.top + py, bottom: b.top + py + Math.min(ph, 48) };
+        return { x: b.left + px + pw / 2, y: b.top + py + ph / 2, label: l.name, value: tb.node, text: tb.text, avoid: () => [fig.getBoundingClientRect(), top] };
       },
       () => { svg.classList.remove('is-hover'); hov = -1; render(); leaves.forEach((x) => x.cls('is-on', false)); },
       false, true);

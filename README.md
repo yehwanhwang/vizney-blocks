@@ -45,7 +45,7 @@ Copy-paste HTML cards: charts you read through their motion, and the dashboard c
 | [Table Tint](https://blocks.vizney.com/ko/cards/table-tint.html) | 표 | 팀별 서비스 지표 점수표처럼 값을 하나하나 읽되 목표에서 벗어난 칸부터 눈이 가야 할 때. 칸의 색이 위 행부터 한 줄씩 번져 나오고, 미달 칸만 한 번 자리를 잡습니다 |
 | [Bullet Fill](https://blocks.vizney.com/ko/cards/bullet-fill.html) | 불릿 차트 | 분기 KPI처럼 단위가 다른 지표 몇 개를 목표와 견줄 때. 목표 눈금 하나와 차오르는 막대로 달성 여부와 모자란 양을 봅니다 |
 | [Area Trace](https://blocks.vizney.com/ko/cards/area-trace.html) | 면적 차트 | 월별 주문 수나 재고, 월간 활성 사용자처럼 KPI 타일에서 지금 값과 지난 13개월의 흐름을 함께 전할 때. 선이 그어지며 그 아래 면이 채워지고, 머리의 숫자와 배지가 선 끝을 따라 셉니다. 그래프를 짚으면 숫자가 그 기간의 값으로 바뀝니다. |
-| [Treemap Drill](https://blocks.vizney.com/ko/cards/treemap-drill.html) | 트리맵 | 카테고리별 매출이나 상품 · 채널별 매출처럼 항목이 10~30개로 많은 전체를 면적으로 보고, 그룹을 눌러 그 안의 세부 항목을 크게 볼 때. 칸이 자라며 차오르고, 그룹을 누르면 그 안으로 들어갑니다 |
+| [Treemap Drill](https://blocks.vizney.com/ko/cards/treemap-drill.html) | 트리맵 | 카테고리별 매출이나 상품 · 채널별 매출처럼 항목이 10~30개로 많은 전체를 면적으로 보고, 그룹을 눌러 그 안의 세부 항목을 크게 볼 때. 그룹을 누르면 그 안으로 들어가 누른 칸만 색으로 남고, 숫자 뒤의 경로(전체 › 그룹)로 돌아옵니다 |
 | [Scatter Spotlight](https://blocks.vizney.com/ko/cards/scatter-spotlight.html) | 산점도 | 매장 · 상품별 주문 금액과 배달 시간처럼 항목 25~60개의 두 값 관계와 추세에서 벗어난 항목을 볼 때. 점이 차례로 떠오른 뒤 추세선이 그어지고, 짚은 점에서 두 축으로 안내선이 뻗습니다 |
 | [Gauge Sweep](https://blocks.vizney.com/ko/cards/gauge-sweep.html) | 게이지 차트 | 월 매출처럼 지표 하나가 목표에 얼마나 다가왔는지 볼 때. 호가 차오르며 목표 눈금에 닿고, 가운데 숫자가 호와 함께 셉니다 |
 | [Box Plot Spread](https://blocks.vizney.com/ko/cards/box-plot-spread.html) | 박스 플롯 | 카테고리별 주문 금액이나 매장별 배송 일수처럼 그룹마다 값이 어디에 몰리고 얼마나 흩어졌는지를 견줄 때. 중앙값 선이 먼저 그어지고 상자 · 수염 · 이상치 점이 차례로 나타납니다 |

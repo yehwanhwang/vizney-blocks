@@ -1,8 +1,9 @@
-/* Treemap Drill: 높이 2단위. 머리(제목 · 부제, 큰 숫자와 그 설명) 아래 남은 자리를 칸이 모두 씁니다. 칸은 면적이 값입니다.
-   짚은 그룹(들어간 그룹이 있으면 그 그룹)의 칸만 첫째 데이터 색이고(글자는 카드 바탕색), 나머지 그룹은 글자색을 38 · 31 · 25 · 20 · 16 · 12 · 9 · 7% 깐 회색 단계입니다(큰 그룹부터).
-   칸 사이는 카드 바탕색 2px, 그룹 사이는 카드 바탕색 4px 선입니다. 칸의 이름은 14px(자리가 없으면 12px), 값과 그룹 이름은 12px이고 그룹 이름은 굵게 적습니다.
-   칸에 마우스를 올리거나 포커스하면 나머지 칸이 옅어집니다. 칸이 움직이는 동안 글은 숨었다가 자리를 잡으면 나타납니다.
-   칸이 자라고 옮겨 가는 움직임은 스크립트가 그립니다. 다시 보기 · 돌아가기 단추는 머리의 오른쪽 위입니다(32px, 머리 안 조작부와 같은 크기). */
+/* Treemap Drill: 높이 2단위. 머리(제목 · 부제, 큰 숫자와 경로) 아래 남은 자리를 칸이 모두 씁니다. 칸은 면적이 값입니다.
+   전체 그룹 화면은 짚은 그룹의 칸만 첫째 데이터 색이고(글자는 카드 바탕색), 나머지 그룹은 글자색을 38 · 31 · 25 · 20 · 16 · 12 · 9 · 7% 깐 회색 단계입니다(큰 그룹부터).
+   그룹에 들어가 다 넓어진 뒤에는 짚은 칸 하나만 첫째 색이고, 나머지 칸이 같은 회색 단계를 큰 순서로 씁니다.
+   칸 사이는 카드 바탕색 2px, 그룹 사이는 카드 바탕색 4px 선입니다. 이름은 14px(자리가 없으면 12px), 값은 12px이고 전체 그룹 화면의 그룹 이름은 굵게 적습니다.
+   칸에 마우스를 올리거나 포커스하면 그 칸에 글자색 테두리를 두릅니다. 칸이 움직이는 동안 글은 숨었다가 자리를 잡으면 나타납니다.
+   칸이 자라고 옮겨 가는 움직임은 스크립트가 그립니다. 다시 보기 단추는 머리의 오른쪽 위, 돌아가는 단추는 큰 숫자 뒤 경로의 '전체'입니다(둘 다 32px, 머리 안 조작부와 같은 크기). */
 .vzb-card[data-vzb="treemap-drill"] { min-height: max(var(--vzb-unit) * 2, 100%); }   /* 2단위가 바닥이고, 놓인 자리가 더 높으면 그 높이를 채웁니다 */
 .vzb-card[data-vzb="treemap-drill"] .vzb-hd { position: relative; padding-right: 40px; }   /* 오른쪽 위 다시 보기 단추의 자리 */
 .vzb-tm-num { font-variant-numeric: tabular-nums; }
@@ -34,7 +35,9 @@
 .vzb-tm-none { margin: auto 0; color: var(--vzb-muted); text-align: center; }
 .vzb-tm-btn { position: absolute; top: -4px; right: 0; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--vzb-radius-control, 50%); background: var(--vzb-track); color: var(--vzb-ink); cursor: pointer; }
 .vzb-tm-btn[hidden] { display: none; }
-.vzb-tm-path { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--vzb-ink); white-space: nowrap; }
+.vzb-card[data-vzb="treemap-drill"] .vzb-fig { flex-wrap: nowrap; }   /* 숫자 줄은 한 줄로 둡니다. 들어갈 때 줄이 넘어가 그래프 높이가 바뀌면, 칸이 옮겨 가지 못하고 바로 그려지기 때문입니다. 넘치는 설명은 말줄임합니다 */
+.vzb-card[data-vzb="treemap-drill"] .vzb-vs { flex: 0 1 auto; }   /* 자리가 모자라면 경로보다 설명이 먼저 줄어듭니다 */
+.vzb-tm-path { flex: 0 0 auto; max-width: 100%; display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--vzb-ink); white-space: nowrap; }
 .vzb-tm-crumb { height: 32px; padding: 0 12px; border: 0; border-radius: var(--vzb-radius-control, 16px); background: var(--vzb-track); color: var(--vzb-ink); font: inherit; cursor: pointer; }   /* 들어간 뒤의 '전체': 누르면 돌아가는 단추(32px, 머리 안 조작부와 같은 크기) */
 .vzb-tm-crumb:hover { background: var(--vzb-other); }
 .vzb-tm-crumb:disabled { padding: 0; background: none; font-weight: 700; cursor: default; }   /* 전체 그룹 화면: 지금 단계라 굵은 글자뿐입니다 */

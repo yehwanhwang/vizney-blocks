@@ -27,8 +27,10 @@
 .vzb-ar-none { margin: auto 0; color: var(--vzb-muted); text-align: center; }
 .vzb-card[data-vzb="area-trace"] .vzb-ar-plot { cursor: col-resize; user-select: none; -webkit-user-select: none; }
 .vzb-ar-band { fill: color-mix(in srgb, var(--vzb-primary) 34%, transparent); stroke: none; }   /* 고른 구간의 음영 */
-.vzb-dark .vzb-ar-band { fill: color-mix(in srgb, var(--vzb-ink) 30%, transparent); }   /* 어두운 바탕은 노랑이 탁해지지 않게 글자색을 깝니다 */
-.vzb-ar-edge { stroke: var(--vzb-ink); stroke-width: 1; }
+.vzb-dark .vzb-ar-band { fill: var(--vzb-primary); }   /* 어두운 바탕의 노랑은 옅게 칠하면 탁해지므로 진하게 칠합니다 */
+.vzb-ar-line.vzb-ar-dim { stroke: var(--vzb-other); }
+.vzb-ar-head.is-dim { fill: var(--vzb-other); }
+.vzb-dark .vzb-ar-sum:not(.is-out), .vzb-dark .vzb-ar-span:not(.is-out) { fill: var(--vzb-card); }   /* 노란 면 위의 글자는 카드 바탕색(검정)으로 */
 .vzb-ar-sum { font-size: 14px; font-weight: 700; fill: var(--vzb-ink); font-variant-numeric: tabular-nums; pointer-events: none; }
 .vzb-ar-sumu { font-size: 12px; font-weight: 400; }
 .vzb-ar-span { font-size: 12px; fill: var(--vzb-ink-2); pointer-events: none; }

@@ -92,6 +92,8 @@
     const bandEl = svgEl('path', { class: 'vzb-ar-band' }), edgeL = svgEl('line', { class: 'vzb-ar-edge' }), edgeR = svgEl('line', { class: 'vzb-ar-edge' });
     const sumLab = svgText(0, 0, '', 'vzb-ar-sum', 'middle'), sumNum = document.createTextNode(''), sumUnit = svgEl('tspan', { class: 'vzb-ar-sumu' }), spanLab = svgText(0, 0, '', 'vzb-ar-span', 'middle');
     sumLab.append(sumNum, sumUnit);
+    // 구간을 고르면 선도 그 구간만 데이터 색으로 남고, 나머지 선은 회색이 됩니다.
+    const lineDim = svgEl('path', { class: 'vzb-ar-line vzb-ar-dim' }), lineSel = svgEl('path', { class: 'vzb-ar-line' });
     const dot = svgEl('circle', { class: 'vzb-ar-dot', r: 4, opacity: 0 }), hd = svgEl('circle', { class: 'vzb-ar-head', r: 5 });
     const names = labels.map((name) => { const tn = svgText(0, 0, name, 'vzb-ar-name', 'middle'); namesG.append(tn); return tn; });
     markers.forEach((m) => {
@@ -99,7 +101,7 @@
       m.lab = svgText(0, 0, m.text, 'vzb-ar-mlab', 'middle');
       markG.append(m.ring, m.lab);
     });
-    svg.append(gridG, namesG, guide, area, bandEl, edgeL, edgeR, line, markG, dot, hd, sumLab, spanLab);
+    svg.append(gridG, namesG, guide, area, bandEl, lineDim, line, lineSel, markG, dot, hd, sumLab, spanLab);
 
     const fx = (v) => v.toFixed(1), clamp = (v) => Math.max(0, Math.min(1, v));
     // 시간표(밀리초): 처음의 뜸(Lead) 뒤에 한 기간을 STEP에 긋습니다. 한 기간의 빠르기는 이 카드의 이야기 속도입니다.
@@ -214,11 +216,16 @@
     };
     function renderBand(ys) {
       const show1 = bandA > 0 && (sel || bandA > 0);
-      [bandEl, edgeL, edgeR, sumLab, spanLab].forEach((n) => n.setAttribute('opacity', show1 ? fx(clamp(bandA)).replace('.0', '') : 0));
+      const A = show1 ? clamp(bandA) : 0;
+      [bandEl, lineSel, sumLab, spanLab].forEach((n) => n.setAttribute('opacity', A.toFixed(2)));
+      line.setAttribute('opacity', (1 - A).toFixed(2));
+      lineDim.setAttribute('d', A > 0 ? line.getAttribute('d') : '');
+      hd.classList.toggle('is-dim', A > 0.5 && bR.x < last - 0.01);
       if (!show1) return;
       const a = Math.max(0, Math.min(last, bL.x)), b = Math.max(a, Math.min(last, bR.x));
-      bandEl.setAttribute('d', b > a ? band(ys, a, b) : '');
-      [[edgeL, a], [edgeR, b]].forEach(([n, q]) => { n.setAttribute('x1', fx(X(q))); n.setAttribute('x2', fx(X(q))); n.setAttribute('y1', fx(atP(ys, q))); n.setAttribute('y2', fx(yb)); });
+      const bd0 = b > a ? band(ys, a, b) : '';
+      bandEl.setAttribute('d', bd0);
+      lineSel.setAttribute('d', bd0 ? bd0.slice(0, bd0.lastIndexOf('L', bd0.lastIndexOf('L') - 1)) : '');
       // 합계: 화면의 구간이 덮은 만큼(기간마다 덮인 몫)을 셉니다. 구간이 넓어지는 동안 숫자가 함께 늘어납니다.
       let sum = 0;
       for (let k = 0; k <= last; k++) sum += V(ys[k]) * Math.max(0, Math.min(k + 0.5, bR.x) - Math.max(k - 0.5, bL.x));

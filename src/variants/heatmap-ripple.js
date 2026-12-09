@@ -1,5 +1,5 @@
   // Heatmap Ripple: 두 갈래(카테고리 × 지역 같은 rows × cols)로 나눈 한 가지 값을 칸에 숫자로 적고 진하기로 칠한 뒤, 짚은 칸을 기준으로 표 전체를 다시 칠하는 히트맵입니다.
-  // 색으로 칠한 표는 비슷한 색의 두 칸 가운데 어느 쪽이 큰지 가리기 어렵습니다. 칸 하나를 짚으면 그 칸보다 높은 칸은 초록(좋은 쪽), 낮은 칸은 빨강(나쁜 쪽)의 증감 색으로 다시 칠해지고, 차이가 클수록 진합니다. 낮을수록 좋은 값은 "better": "low"로 색을 맞바꿉니다.
+  // 색으로 칠한 표는 비슷한 색의 두 칸 가운데 어느 쪽이 큰지 가리기 어렵습니다. 칸 하나를 짚으면 그 칸보다 높은 칸은 초록(좋은 쪽), 낮은 칸은 빨강(나쁜 쪽)의 증감 색 한 단계로 다시 칠해집니다. 차이의 크기는 칸의 숫자가 말합니다. 낮을수록 좋은 값은 "better": "low"로 색을 맞바꿉니다.
   // 칸의 숫자도 값에서 '짚은 칸과의 차이'로 바뀝니다(짚은 칸은 제 값을 굵게 적고 글자색 테두리를 두릅니다). 색은 방향을, 숫자는 크기를 말합니다.
   // 움직임: 다시 칠하는 색과 숫자는 짚은 칸에서 바깥으로 번져 나갑니다(칸마다 짚은 칸에서 떨어진 만큼 늦게 바뀝니다). 눈이 기준 칸에서 출발하게 하는 것이 뜻이라, 가장 먼 칸도 0.26초 안에 바뀌기 시작합니다.
   // 처음은 아무 칸도 짚지 않은 전체 장면입니다: 모든 칸을 값의 크기대로 첫째 데이터 색의 다섯 단계로 칠합니다(0에서 가장 큰 값까지를 같은 폭으로 끊습니다). focus(["행 이름", "열 이름"])를 적은 화면만 그 칸을 짚은 채로 시작합니다.
@@ -86,16 +86,15 @@
     card.append(say, sr);
 
     // 색: 칸마다 섞는 몫(--vzb-p)과 갈래를 적습니다. 색으로 바꾸는 식은 heatmap-ripple.css에 있습니다.
-    // 전체 장면은 is-up(첫째 데이터 색)의 다섯 단계입니다. 칸을 짚으면 증감 색으로 다시 칠합니다: 기준보다 좋은 쪽은 is-gd(--vzb-good 초록), 나쁜 쪽은 is-bd(--vzb-bad 빨강)의 네 단계입니다.
-    // 높을수록 좋은 값이 기본이고, "better": "low"(반품률 · 비용처럼 낮을수록 좋은 값)를 적으면 낮은 쪽이 초록입니다. 네 단계는 두 바탕 모두 칸의 숫자가 4.5:1 넘게 읽히는 몫입니다.
-    const SEQ = [0.09, 0.26, 0.44, 0.68, 0.88], STEP = [0.18, 0.34, 0.54, 0.78], LOWGOOD = d.better === 'low';
+    // 전체 장면은 is-up(첫째 데이터 색)의 다섯 단계입니다. 칸을 짚으면 증감 색으로 다시 칠합니다: 기준보다 좋은 쪽은 is-gd(--vzb-good 초록), 나쁜 쪽은 is-bd(--vzb-bad 빨강) 한 단계(30%)입니다. 색은 방향만 말하고 크기는 칸의 숫자(기준과의 차이)가 말하므로, 진하기로 크기를 나누지 않습니다. 기준과 같은 칸은 바탕 그대로입니다.
+    // 높을수록 좋은 값이 기본이고, "better": "low"(반품률 · 비용처럼 낮을수록 좋은 값)를 적으면 낮은 쪽이 초록입니다. 이 몫에서 칸의 숫자는 두 바탕 모두 4.5:1 넘게 읽힙니다.
+    const SEQ = [0.09, 0.26, 0.44, 0.68, 0.88], TONE = 0.3, LOWGOOD = d.better === 'low';
     const toneOf = (v, base, far) => {
       if (v == null) return { k: '', p: 0 };
       if (base == null) return { k: 'up', p: SEQ[Math.min(4, Math.floor((Math.max(0, v) / span) * 5))] };
       const g = v - base, a = Math.abs(g);
       if (a < far * 1e-6) return { k: '', p: 0 };
-      const s = Math.min(3, Math.max(0, Math.ceil((a / far) * 4) - 1));
-      return { k: (g > 0) !== LOWGOOD ? 'gd' : 'bd', p: STEP[s] };
+      return { k: (g > 0) !== LOWGOOD ? 'gd' : 'bd', p: TONE };
     };
     const M = motion(card), [MK, MC] = M.pair('move');
     items.forEach((it) => { it.sv = { x: it.v == null ? 0 : it.v, v: 0 }; });
@@ -132,7 +131,7 @@
       if (capKey !== ck) {
         capKey = ck;
         if (ref < 0) { legLo.textContent = show(f, 0); legHi.textContent = show(f, span); legSw.replaceChildren(...swatches(SEQ, 'is-up')); }
-        else { legLo.textContent = tx(d, '낮음'); legHi.textContent = tx(d, '높음'); legSw.replaceChildren(...swatches(STEP.slice().reverse(), LOWGOOD ? 'is-gd' : 'is-bd'), el('i', 'vzb-hr-sw is-on'), ...swatches(STEP, LOWGOOD ? 'is-bd' : 'is-gd')); }
+        else { legLo.textContent = tx(d, '낮음'); legHi.textContent = tx(d, '높음'); legSw.replaceChildren(...swatches([TONE], LOWGOOD ? 'is-gd' : 'is-bd'), el('i', 'vzb-hr-sw is-on'), ...swatches([TONE], LOWGOOD ? 'is-bd' : 'is-gd')); }
       }
     }
     // 번짐: 칸마다 기준 칸에서 떨어진 거리만큼 늦게 바뀝니다(가장 먼 칸이 260ms). 전체 장면으로 돌아갈 때도 마지막 기준 칸에서 번집니다.

@@ -87,7 +87,11 @@
 
     // 그림: 가로 눈금선과 눈금 값 · 기간 이름 · 짚은 기간의 세로선 · 면 · 선 · 최고 · 최저 표시 · 짚은 기간의 점 · 선 끝 점
     const gridG = svgEl('g', {}), namesG = svgEl('g', {}), guide = svgEl('line', { class: 'vzb-ar-guide', opacity: 0 }), markG = svgEl('g', {});
-    const area = svgEl('path', { class: 'vzb-ar-area' }), line = svgEl('path', { class: 'vzb-ar-line' }), slice = svgEl('path', { class: 'vzb-ar-slice' });
+    const area = svgEl('path', { class: 'vzb-ar-area' }), line = svgEl('path', { class: 'vzb-ar-line' });
+    // 고른 구간: 끌어서 고른 기간들의 선 아래 면을 음영으로 칠하고, 그 안에 구간의 합계와 기간을 적습니다.
+    const bandEl = svgEl('path', { class: 'vzb-ar-band' }), edgeL = svgEl('line', { class: 'vzb-ar-edge' }), edgeR = svgEl('line', { class: 'vzb-ar-edge' });
+    const sumLab = svgText(0, 0, '', 'vzb-ar-sum', 'middle'), sumNum = document.createTextNode(''), sumUnit = svgEl('tspan', { class: 'vzb-ar-sumu' }), spanLab = svgText(0, 0, '', 'vzb-ar-span', 'middle');
+    sumLab.append(sumNum, sumUnit);
     const dot = svgEl('circle', { class: 'vzb-ar-dot', r: 4, opacity: 0 }), hd = svgEl('circle', { class: 'vzb-ar-head', r: 5 });
     const names = labels.map((name) => { const tn = svgText(0, 0, name, 'vzb-ar-name', 'middle'); namesG.append(tn); return tn; });
     markers.forEach((m) => {
@@ -95,27 +99,34 @@
       m.lab = svgText(0, 0, m.text, 'vzb-ar-mlab', 'middle');
       markG.append(m.ring, m.lab);
     });
-    svg.append(gridG, namesG, area, slice, guide, line, markG, dot, hd);
+    svg.append(gridG, namesG, guide, area, bandEl, edgeL, edgeR, line, markG, dot, hd, sumLab, spanLab);
 
     const fx = (v) => v.toFixed(1), clamp = (v) => Math.max(0, Math.min(1, v));
     // 시간표(밀리초): 처음의 뜸(Lead) 뒤에 한 기간을 STEP에 긋습니다. 한 기간의 빠르기는 이 카드의 이야기 속도입니다.
     // 최고 · 최저의 점은 값이 아니므로 Pop으로 튀고, 선의 점은 값이라 Move로만 옮깁니다(넘치지 않음).
     const M = motion(card), [MK, MC] = M.pair('move'), POP = M.curve('pop'), FADE = M.ms('fade') || 1;
-    // 재생은 마지막 걸음 하나입니다: 앞 기간까지의 선은 그려 둔 채, 앞 기간에서 마지막 기간으로 선이 그어지고 머리의 숫자가 그 걸음을 셉니다.
-    // 머리의 숫자와 배지가 말하는 것이 이 걸음이기 때문입니다(전체를 처음부터 긋는 것은 Line Cross의 움직임입니다).
-    const [FK, FC] = M.pair('follow');
-    const T0 = M.ms('lead'), STEP = 1100, TAIL = 260, FLASH = 700, NAMEH = 22, TOPPAD = 22;
-    const FULL = T0 + STEP, TOTAL = FULL + TAIL;
-    const pAt = (tt) => last - 1 + Math.max(0, Math.min(1, (tt - T0) / STEP));
-    const timeAt = (p) => (p < last - 1 ? -1e9 : T0 + (p - last + 1) * STEP);
+    const T0 = M.ms('lead'), STEP = Math.max(70, Math.min(170, 1900 / last)), TAIL = 260, FLASH = 700, NAMEH = 22, TOPPAD = 22;
+    const FULL = T0 + last * STEP, TOTAL = FULL + TAIL;
+    const pAt = (tt) => Math.max(0, Math.min(last, (tt - T0) / STEP));
+    const timeAt = (p) => T0 + p * STEP;
     const popAt = (age) => (age <= 0 ? 0 : age >= POP.dur ? 1 : POP.at(age));
     let W = 0, H = 0, GL = 0, PW = 1, y0 = 0, yb = 0, s = 1, t = 0, nowK = -2, hoverK = -1, py = [];
     const X = (p) => GL + (PW * p) / last, Y = (v) => y0 - (v - lo) * s, V = (y) => lo + (y0 - y) / s;
     // 옮겨 가기(데이터가 바뀌어 다시 그릴 때): 점마다 화면의 높이(sy, px)를 같은 스프링(Move)으로 새 자리에 보냅니다. 머리의 숫자는 그 화면의 높이에서 읽습니다.
     let from = before(card), moving = false, flashT = FLASH, gridA = 1, sy = [];
-    // 짚은 자리(cq): 머리의 숫자가 말하는 기간. 짚으면 Follow로 그 기간까지 선을 따라 미끄러지고, 그동안 숫자는 지나가는 선의 값을 셉니다.
-    const cq = { x: last, v: 0 };
-    let cqFree = true;   // 짚은 곳이 없고 다 따라왔으면 선 끝에 붙어 있습니다
+    // 구간(sel: 첫 기간 · 끝 기간의 순번). 구간의 두 끝(기간 단위, 기간의 반 칸 바깥)은 Follow로 손을 따라가고, 합계는 화면의 구간이 덮은 만큼을 셉니다.
+    const [FK, FC] = M.pair('follow');
+    let sel = null, drag = null, demo = false, bandA = 0, selFam = '';
+    const bL = { x: last, v: 0 }, bR = { x: last, v: 0 };
+    const bandBusy = () => (sel ? Math.abs(bL.x - (sel.a - 0.5)) > 0.003 || Math.abs(bR.x - (sel.b + 0.5)) > 0.003 || Math.abs(bL.v) > 0.03 || Math.abs(bR.v) > 0.03 || bandA < 1 : bandA > 0);
+    function pick(a, b, how) {
+      const was = sel;
+      sel = a == null ? null : { a: Math.min(a, b), b: Math.max(a, b) };
+      if (sel && !was && bandA <= 0) { const c = how === 'grow' ? a : null; bL.x = c != null ? c - 0.5 : sel.a - 0.5; bR.x = c != null ? c + 0.5 : sel.b + 0.5; bL.v = bR.v = 0; }
+      if (how !== 'quiet') say.textContent = sel ? tx(d, '%1 – %2 합계 %3', labels[sel.a], labels[sel.b], show(f, vals.slice(sel.a, sel.b + 1).reduce((x, y) => x + y, 0))) : tx(d, '구간을 풀었습니다.');
+      render();
+      kick();
+    }
 
     function layout(w, h) {
       W = w; H = h;
@@ -123,6 +134,7 @@
       svg.setAttribute('height', h);
       svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
       const fam = getComputedStyle(card).fontFamily;
+      selFam = fam;
       y0 = h - NAMEH;
       const ph = Math.max(40, y0 - TOPPAD), span = (hi - lo) || 1;
       s = ph / span;
@@ -161,6 +173,7 @@
     // 기간이나 카드 크기가 달라졌으면 옮겨 가지 않고, 앞 카드가 재생하던 중이었으면 그 자리에서 마저 재생합니다.
     function begin(prev) {
       if (!prev || !prev.inView || prev.W !== W || prev.H !== H || !Array.isArray(prev.ys) || prev.labels !== labels.join('\n')) return;
+      if (prev.sel) { sel = prev.sel; bL.x = sel.a - 0.5; bR.x = sel.b + 0.5; bandA = 1; }   // 보는 사람이 고른 구간은 이어 갑니다
       if (prev.p != null) { t = timeAt(prev.p); playing = true; seen = true; return; }
       sy = py.map((y, k) => ({ x: prev.ys[k] != null ? prev.ys[k] : y, v: prev.vs[k] || 0 }));
       markers.forEach((m) => {
@@ -193,13 +206,42 @@
       const ln = `M${pts.map(([x, y]) => `${fx(x)},${fx(y)}`).join('L')}`;
       return pts.length > 1 ? [ln, `${ln}L${fx(pts[pts.length - 1][0])},${fx(yb)}L${fx(X(0))},${fx(yb)}Z`, pts[pts.length - 1]] : [`${ln}h0`, '', pts[0]];
     };
-    // 두 자리(a < b, 소수는 기간 사이) 사이의 선 아래 면
     const band = (ys, a, b) => {
       const pts = [[X(a), atP(ys, a)]];
       for (let k = Math.floor(a) + 1; k < b - 1e-9; k++) pts.push([X(k), ys[k]]);
       pts.push([X(b), atP(ys, b)]);
       return `M${pts.map(([x, y]) => `${fx(x)},${fx(y)}`).join('L')}L${fx(X(b))},${fx(yb)}L${fx(X(a))},${fx(yb)}Z`;
     };
+    function renderBand(ys) {
+      const show1 = bandA > 0 && (sel || bandA > 0);
+      [bandEl, edgeL, edgeR, sumLab, spanLab].forEach((n) => n.setAttribute('opacity', show1 ? fx(clamp(bandA)).replace('.0', '') : 0));
+      if (!show1) return;
+      const a = Math.max(0, Math.min(last, bL.x)), b = Math.max(a, Math.min(last, bR.x));
+      bandEl.setAttribute('d', b > a ? band(ys, a, b) : '');
+      [[edgeL, a], [edgeR, b]].forEach(([n, q]) => { n.setAttribute('x1', fx(X(q))); n.setAttribute('x2', fx(X(q))); n.setAttribute('y1', fx(atP(ys, q))); n.setAttribute('y2', fx(yb)); });
+      // 합계: 화면의 구간이 덮은 만큼(기간마다 덮인 몫)을 셉니다. 구간이 넓어지는 동안 숫자가 함께 늘어납니다.
+      let sum = 0;
+      for (let k = 0; k <= last; k++) sum += V(ys[k]) * Math.max(0, Math.min(k + 0.5, bR.x) - Math.max(k - 0.5, bL.x));
+      const [sa, su] = f.parts(whole ? Math.round(sum) : sum);
+      sumNum.nodeValue = sa;
+      sumUnit.textContent = su ? (/^[A-Za-z]{2}/.test(su) ? ` ${su}` : su) : '';
+      const ka = Math.max(0, Math.min(last, Math.round(bL.x + 0.5))), kb = Math.max(ka, Math.min(last, Math.round(bR.x - 0.5)));
+      spanLab.textContent = ka === kb ? labels[ka] : `${labels[ka]} – ${labels[kb]}`;
+      // 글자의 자리: 구간 안, 선 아래 면의 가운데. 구간이 글자보다 좁거나 면이 낮으면 구간 위(선 위)에 적습니다.
+      const tw = Math.max(textW(sa + (su ? ` ${su}` : ''), 700, selFam, 14), textW(spanLab.textContent, 400, selFam, 12)) + 12;
+      let top = yb;
+      for (let q = a; ; q = Math.min(b, Math.floor(q) + 1)) { top = Math.min(top, atP(ys, q)); if (q >= b) break; }
+      let low = 0;
+      for (let q = a; ; q = Math.min(b, Math.floor(q) + 1)) { low = Math.max(low, atP(ys, q)); if (q >= b) break; }
+      const inside = X(b) - X(a) >= tw && yb - low >= 44;
+      const cx = Math.max(GL + tw / 2, Math.min(GL + PW - tw / 2 + 6, (X(a) + X(b)) / 2));
+      // 구간 밖에 적을 때는 글자 폭이 덮는 기간들의 선보다 위에 둡니다(오르는 선이 글자를 지나가지 않게).
+      if (!inside) { const qa = Math.max(0, ((cx - tw / 2 - GL) / PW) * last), qb = Math.min(last, ((cx + tw / 2 - GL) / PW) * last); for (let q = qa; ; q = Math.min(qb, Math.floor(q) + 1)) { top = Math.min(top, atP(ys, q)); if (q >= qb) break; } }
+      const cy = inside ? (low + yb) / 2 : Math.max(14, top - 28);
+      sumLab.setAttribute('x', fx(cx)); sumLab.setAttribute('y', fx(cy));
+      spanLab.setAttribute('x', fx(cx)); spanLab.setAttribute('y', fx(cy + 16));
+      sumLab.classList.toggle('is-out', !inside); spanLab.classList.toggle('is-out', !inside);
+    }
     function render() {
       if (!W) return;
       const mv = moving, p = mv ? last : pAt(t), ys = mv ? sy.map((sp) => sp.x) : py;
@@ -209,14 +251,8 @@
       hd.setAttribute('cx', fx(tip[0]));
       hd.setAttribute('cy', fx(tip[1]));
       // 짚은 기간(이미 그어진 기간만)에 점을 세우고 머리의 숫자가 그 기간의 값이 됩니다. 벗어나면 선 끝으로 돌아갑니다.
-      if (cqFree) cq.x = p;
-      const q = Math.min(cq.x, p), off = !cqFree;
-      if (off) { dot.setAttribute('cx', fx(X(q))); dot.setAttribute('cy', fx(atP(ys, q))); dot.setAttribute('opacity', 1); } else dot.setAttribute('opacity', 0);
-      guide.setAttribute('x1', fx(X(q)));
-      guide.setAttribute('x2', fx(X(q)));
-      guide.setAttribute('opacity', hoverK >= 0 ? 1 : 0);
-      // 짚은 걸음: 앞 기간에서 짚은 기간까지의 면을 진하게 칠합니다. 배지가 말하는 증감이 이 걸음입니다.
-      slice.setAttribute('d', q >= 1 ? band(ys, q - 1, q) : '');
+      const hk = hoverK >= 0 && hoverK <= Math.floor(p + 1e-6) ? hoverK : -1;
+      if (hk >= 0) { dot.setAttribute('cx', fx(X(hk))); dot.setAttribute('cy', fx(ys[hk])); dot.setAttribute('opacity', 1); } else dot.setAttribute('opacity', 0);
       // 최고 · 최저: 최고는 점 위에, 최저는 점 아래(면 안)에 적고, 아래에 자리가 없으면 위에 적습니다. 글자는 그림 밖으로 나가지 않게 당깁니다.
       markers.forEach((m) => {
         const y = mv ? (m.kept ? ys[m.k] : null) : py[m.k], age = mv ? (m.kept ? 1e9 : -1) : m.fresh ? flashT : t - timeAt(m.k), k = y == null ? 0 : popAt(age);
@@ -224,7 +260,7 @@
           const above = m.role === 'max' || y + 24 > y0 + 1;
           m.ring.setAttribute('cx', fx(X(m.k)));
           m.ring.setAttribute('cy', fx(y));
-          m.lab.setAttribute('x', fx(Math.max(GL + m.w / 2, Math.min(W - m.w / 2, X(m.k)))));   // 눈금 값의 자리(GL 왼쪽)로는 넘어가지 않습니다
+          m.lab.setAttribute('x', fx(Math.max(GL + m.w / 2, Math.min(W - m.w / 2, X(m.k)))));
           m.lab.setAttribute('y', fx(above ? y - 11 : y + 20));
         }
         m.ring.setAttribute('r', fx(4 * k));
@@ -232,10 +268,13 @@
         m.lab.setAttribute('opacity', k > 0 ? fx(clamp(age / FADE)) : 0);
       });
       gridG.setAttribute('opacity', fx(gridA));
+      renderBand(ys);
+      // 구간이 덮은 최고 · 최저의 값은 구간의 글자와 겹치므로 그동안 숨깁니다.
+      if (sel && bandA > 0) markers.forEach((m) => { if (m.k >= sel.a - 1 && m.k <= sel.b + 1) m.lab.setAttribute('opacity', 0); });
       // 머리의 숫자와 배지: 선 끝(짚었으면 그 기간)의 값을 그대로 셉니다. 옮겨 가는 동안은 화면의 선 끝 높이에서 읽습니다.
       // 앞 기간의 값은 한 기간 앞의 선 위 값이라, 선이 그어지는 동안에도 배지가 선 끝과 같은 폭으로 따라옵니다.
-      const cur = (x) => (mv ? V(atP(ys, x)) : atP(vals, x));
-      const kk = Math.min(last, Math.round(q));
+      const cur = (q) => (mv ? V(atP(ys, q)) : atP(vals, q));
+      const q = hk >= 0 ? hk : p, kk = Math.min(last, Math.floor(q + 1e-6));
       setFig(cur(q), q >= 1 ? cur(q - 1) : null, kk >= 1 ? vsName(kk) : '');
       if (kk !== nowK) { nowK = kk; names.forEach((tn, i) => tn.classList.toggle('is-now', i === kk)); }
     }
@@ -244,7 +283,7 @@
       if (!W) return from;
       const mv = moving;
       return {
-        inView, W, H, labels: labels.join('\n'), lo, hi, p: !mv && playing && t < FULL ? pAt(t) : null,
+        inView, W, H, labels: labels.join('\n'), lo, hi, sel: demo ? null : sel, p: !mv && playing && t < FULL ? pAt(t) : null,
         ys: mv ? sy.map((sp) => sp.x) : py.slice(), vs: mv ? sy.map((sp) => sp.v) : [], mk: markers.map((m) => ({ role: m.role, k: m.k, text: m.text })),
       };
     });
@@ -255,24 +294,21 @@
     const holds = new Set();
     let playing = false, seen = false, inView = false, rest = 0, stamp0 = 0, raf = 0;
     // 옮겨 가기와 그 뒤의 한 번 튐은 데이터가 바뀐 데 대한 답이라, 마우스가 올라가 있어도 끝까지 갑니다.
-    const on = () => card.isConnected && inView && (moving || !cqFree || flashT < FLASH || gridA < 1 || (playing && !(holds.size && rest > 0)));
+    const on = () => card.isConnected && inView && (bandBusy() || moving || flashT < FLASH || gridA < 1 || (playing && !(holds.size && rest > 0)));
     function tick(stamp) {
       raf = 0;
       if (!on()) { stamp0 = 0; return; }
       const dt = stamp0 ? Math.min(100, stamp - stamp0) : 16;
       stamp0 = stamp;
-      if (!cqFree) {
-        const to = hoverK >= 0 ? hoverK : pAt(t);
-        springTo(cq, to, FK, FC, dt);
-        if (hoverK < 0 && Math.abs(cq.x - to) < 0.004 && Math.abs(cq.v) < 0.05) { cqFree = true; cq.v = 0; }
-      }
+      if (sel) { springTo(bL, sel.a - 0.5, FK, FC, dt); springTo(bR, sel.b + 0.5, FK, FC, dt); bandA = Math.min(1, bandA + dt / FADE); }
+      else if (bandA > 0) bandA = Math.max(0, bandA - dt / FADE);
       if (moving) step(dt);
       else {
         if (flashT < FLASH) { flashT += dt; if (flashT >= FLASH) markers.forEach((m) => { m.fresh = false; }); }
         if (gridA < 1) gridA = Math.min(1, gridA + dt / (FADE * 2));
         if (playing && !(holds.size && rest > 0)) {
-          if (rest > 0) { rest -= dt; if (rest <= 0) t = 0; }
-          else { t = Math.min(TOTAL, t + dt * (holds.size ? 8 : 1)); if (t >= TOTAL) { if (loop) rest = M.ms('rest'); else playing = false; if (holds.size) requestAnimationFrame(() => again(plot)); } }
+          if (rest > 0) { rest -= dt; if (demo && rest <= 500) { demo = false; pick(null, null, 'quiet'); } if (rest <= 0) t = 0; }
+          else { t = Math.min(TOTAL, t + dt * (holds.size ? 8 : 1)); if (t >= TOTAL) { if (loop) { rest = M.ms('rest') + 1400; if (!sel && !holds.size) { demo = true; pick(last - 4, last - 4, 'quiet'); setTimeout(() => { if (demo && sel) pick(last - 4, last, 'quiet'); }, 250); } } else playing = false; if (holds.size) requestAnimationFrame(() => again(plot)); } }
         }
       }
       render();
@@ -281,7 +317,6 @@
     function kick() { if (!raf && on()) raf = requestAnimationFrame(tick); }
     function play() {
       if (moving) settle();
-      hoverK = -1; cqFree = true;
       flashT = FLASH; gridA = 1;
       markers.forEach((m) => { m.fresh = false; });
       t = 0; rest = 0; stamp0 = 0; playing = true;
@@ -293,17 +328,51 @@
     plot.addEventListener('pointerleave', () => { holds.delete('hover'); kick(); });
     plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) { holds.add('focus'); render(); } });   // 키보드로 들어왔을 때만 셉니다
     plot.addEventListener('blur', () => { holds.delete('focus'); kick(); });
+    // 구간 고르기: 그래프를 누른 채 끌면 누른 기간에서 손이 있는 기간까지가 구간입니다. 끌지 않고 누르면 구간을 풉니다. Esc도 풉니다.
+    // 키보드는 Shift + 좌우 화살표로 짚은 기간에서 구간을 넓히고 줄입니다.
+    const say = el('span', 'vzb-sr');
+    say.setAttribute('aria-live', 'polite');
+    card.append(say);
+    const kAt = (cx) => Math.max(0, Math.min(last, Math.round(((cx - plot.getBoundingClientRect().left - GL) / PW) * last)));
+    plot.addEventListener('pointerdown', (e) => {
+      if (e.button) return;
+      demo = false;
+      drag = { k0: kAt(e.clientX), x0: e.clientX, moved: false, had: !!sel };
+      try { plot.setPointerCapture(e.pointerId); } catch (err) { /* 잡지 못해도 끌기는 됩니다 */ }
+    });
+    plot.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      if (!drag.moved && Math.abs(e.clientX - drag.x0) < 4) return;
+      if (!drag.moved) { drag.moved = true; if (sel) { sel = null; bandA = 0; } hoverK = -1; guide.setAttribute('opacity', 0); pick(drag.k0, drag.k0, 'grow'); }
+      const k = kAt(e.clientX);
+      if (!sel || Math.min(drag.k0, k) !== sel.a || Math.max(drag.k0, k) !== sel.b) pick(drag.k0, k);
+    });
+    const drop = () => { if (!drag) return; const dd = drag; drag = null; if (!dd.moved && dd.had) pick(null); };
+    plot.addEventListener('pointerup', drop);
+    plot.addEventListener('pointercancel', drop);
+    let keyK = -1;
+    plot.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && sel) { pick(null); keyK = -1; return; }
+      if (!e.shiftKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') keyK = -1; return; }
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      demo = false;
+      const at = api.at() >= 0 ? api.at() : last;
+      if (keyK < 0 || !sel) { keyK = at; pick(at, at, 'grow'); }
+      const other = sel.a === keyK ? sel.b : sel.a, nk = Math.max(0, Math.min(last, other + (e.key === 'ArrowRight' ? 1 : -1)));
+      pick(keyK, nk);
+    });
     // 툴팁: 기간을 짚으면 세로선과 점으로 그 기간을 알리고, 앞 기간에서 이 기간으로 온 값(화살표)과 증감, 최고 · 최저 여부를 적습니다.
     // 머리의 숫자가 이미 그 값을 말하므로 툴팁은 그 값이 어떻게 이루어졌는지를 적습니다. 증감의 색은 머리의 배지와 같은 뜻입니다.
     const api = interact(plot, n,
       (cx) => Math.max(0, Math.min(last, Math.round(((cx - plot.getBoundingClientRect().left - GL) / PW) * last))),
       (k) => {
         const r = plot.getBoundingClientRect(), v = vals[k], notes = [];
-        if (hoverK < 0 && cqFree) cq.v = 0;
-        hoverK = k;
-        cqFree = false;
+        hoverK = drag ? -1 : k;
+        guide.setAttribute('x1', fx(X(k)));
+        guide.setAttribute('x2', fx(X(k)));
+        guide.setAttribute('opacity', drag ? 0 : 1);
         render();
-        kick();
         let spec;
         if (k > 0) {
           const dv = delta(f, v, vals[k - 1], d.better);
@@ -319,7 +388,7 @@
         const tb = tipBody(spec, labels[k]);
         return { tip: false, x: r.left + X(k), y: r.top + Y(v), label: labels[k], value: tb.node, text: tb.text };
       },
-      () => { hoverK = -1; render(); kick(); });
+      () => { hoverK = -1; guide.setAttribute('opacity', 0); render(); });
 
     if (live) t = 1e9;   // 마지막 장면에서 시작합니다(앞 장면을 받았으면 layout이 거기서 옮겨 가기를 시작합니다)
     if (from) inView = !!from.inView;   // 앞 카드가 화면에 보이고 있었으면 바로 움직입니다

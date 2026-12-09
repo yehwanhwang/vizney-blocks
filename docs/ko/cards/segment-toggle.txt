@@ -1,4 +1,4 @@
-<!-- Vizney Blocks v0.97 · 컨트롤 · Segment Toggle (segment-toggle)
+<!-- Vizney Blocks v1.01 · 컨트롤 · Segment Toggle (segment-toggle)
      https://blocks.vizney.com/ko/cards/segment-toggle.html · © 2026 Vizney · MIT License
      <body> 안 원하는 자리에 붙여 넣으면 그려집니다. 데이터는 아래 JSON만 바꾸세요. -->
 <style>
@@ -236,14 +236,16 @@ button.vzb-sg-seg:hover { color: var(--vzb-ink); }
     '%1. 그룹 %2개, 항목 %3개. 가장 큰 그룹은 %4(%5)입니다. 좌우 화살표로 항목을 옮기고 Enter로 그 그룹에 들어가며 Esc로 돌아옵니다. 모든 값은 이어지는 표에 있습니다.': '%1. %2 groups, %3 items. The largest group is %4 (%5). Use the left and right arrows to move between items, Enter to go into its group and Escape to go back. Every value is in the table that follows.',
     '%1. %2: 항목 %3개, 전체의 %4입니다. 좌우 화살표로 항목을 옮기고 Esc로 전체 그룹으로 돌아갑니다. 모든 값은 이어지는 표에 있습니다.': '%1. %2: %3 items, %4 of all. Use the left and right arrows to move between items and Escape to go back to all groups. Every value is in the table that follows.',
     'points를 확인하세요.': 'Check points.', 'points에 항목을 3개 이상 적으세요.': 'List at least 3 points in points.', '가로축': 'X axis', '세로축': 'Y axis', '크기': 'Size', '추세선': 'Trend',
-    '상관계수 · %s개 항목': 'Correlation (r) · %s items', '%1 · %2 기준 %3개 중 %4위': '%1 · #%4 of %3 by %2', '%1 · 평균 %2 대비': '%1 vs average %2', '추세선 위': 'On the trend', '추세선보다 %s 높음': '%s above the trend', '추세선보다 %s 낮음': '%s below the trend',
-    '%1. 점 %2개, 상관계수 %3. 좌우 화살표로 점을 %4 순서대로 옮기고 Enter로 고르며 Esc로 풉니다. 모든 값은 이어지는 표에 있습니다.': '%1. %2 points, correlation %3. Use the left and right arrows to move between points in order of %4, Enter to pick one and Escape to let go. Every value is in the table that follows.',
+    '추세선 대비': 'Vs. the trend', 'band에 띠의 반폭을 0 이상의 숫자로 적으세요.': 'Set band to the half-width of the band as a number of 0 or more.', '모두 %1 %2 안': 'All within the %1 %2', '%1개 중 %2개 %3 %4 밖': '%2 of %1 outside the %3 %4', '%1 · %2 %3 대비': '%1 vs %2 %3', '%1 %2 밖': 'Outside the %1 %2', '%1 %2 안': 'Within the %1 %2',
+    '%1. 점 %2개 가운데 %3개가 %4 %5 밖입니다. 좌우 화살표로 점을 %6 순서대로 옮기고 Enter로 고르며 Esc로 풉니다. 모든 값은 이어지는 표에 있습니다.': '%1. %3 of %2 points are outside the %4 %5. Use the left and right arrows to move between points in order of %6, Enter to pick one and Escape to let go. Every value is in the table that follows.',
+    '%1 · 평균 %2 대비': '%1 vs average %2', 
+    
     'value · min · max를 확인하세요.': 'Check value, min and max.', 'zones의 to는 오름차순 숫자로, tone은 bad · near · good으로 적으세요.': 'Write the to of zones as ascending numbers and the tone as bad, near or good.',
     '나쁨': 'Poor', '보통': 'Fair', '좋음': 'Good', '범위의 %s': '%s of range', '%1~%2': '%1 to %2', '값의 범위': 'Range', '범위 안 위치': 'Position in range', '범위 %s': 'Range %s', '범위 %1의 %2': '%2 of the range %1',
     '%s 구간': 'In the %s band', '지금 값이 이 구간에 있음': 'The current value is in this band', '%s 더 가면 이 구간': '%s more to reach this band', '%s 내려가면 이 구간': '%s lower to reach this band',
     '%1. %2, %3. 좌우 화살표로 구간을 옮깁니다. 모든 값은 이어지는 표에 있습니다.': '%1. %2, %3. Use the left and right arrows to move between bands. Every value is in the table that follows.', '%1. %2, %3. 모든 값은 이어지는 표에 있습니다.': '%1. %2, %3. Every value is in the table that follows.',
     '중앙값': 'Median', '최소': 'Min', '최대': 'Max', '표본 수': 'n', '이상치': 'Outliers', '표본 %s개': 'n = %s', '이상치 %s개': '%s outliers', '이상치 %s개|1': '%s outlier',
-    '사분위 범위 %s': 'IQR %s', '범위 %1 – %2': 'Range %1 – %2', '%1 · 사분위 범위 %2 · 범위 %3': '%1 · IQR %2 · range %3',
+    '범위 %1 – %2': 'Range %1 – %2', '범위|수염': 'Range',
     'groups에 그룹을 2~8개 적으세요.': 'List 2 to 8 groups in groups.', 'groups의 values에 숫자를 두 개 이상 적거나 min · q1 · median · q3 · max를 적으세요.': 'Write two or more numbers in values of each group, or write min, q1, median, q3 and max.',
     'min ≤ q1 ≤ median ≤ q3 ≤ max 순서로 적으세요.': 'Write them in the order min ≤ q1 ≤ median ≤ q3 ≤ max.',
     '%1. 그룹 %2개의 분포입니다. 사분위 범위가 가장 넓은 그룹은 %3입니다. 좌우 화살표로 그룹을 옮깁니다. 모든 값은 이어지는 표에 있습니다.': '%1. The distribution of %2 groups. The group with the widest IQR is %3. Use the left and right arrows to move between groups. Every value is in the table that follows.',

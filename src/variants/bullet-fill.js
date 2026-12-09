@@ -12,7 +12,7 @@
     // 걸러서 남은 항목이 없을 때(items가 빈 배열)는 오류가 아니라 빈 화면입니다.
     if (Array.isArray(d.items) && !d.items.length) {
       head(card, d, f, null);
-      card.append(el('p', 'vzb-bf-none', tx(d, '표시할 항목이 없습니다.')));
+      card.append(el('p', 'vzb-bl-none', tx(d, '표시할 항목이 없습니다.')));
       keep(card, () => ({ inView: true, items: [] }));
       return;
     }
@@ -42,19 +42,19 @@
     const sumOf = (n) => tx(d, '%1개 중 %2개 목표 달성', N, n);
 
     head(card, d, f, null);
-    const foot = el('div', 'vzb-foot vzb-fill vzb-bf');
+    const foot = el('div', 'vzb-foot vzb-fill vzb-bl');
     if (big) foot.setAttribute('data-big', '');   // 항목이 하나면 달성률을 대표 수치(34px)로 적습니다
     const plot = el('div', 'vzb-plot');
     plot.tabIndex = 0;
     plot.style.minHeight = `${big ? 124 : N * 66}px`;
     plot.setAttribute('role', 'img');
     plot.setAttribute('aria-label', tx(d, '%1. 항목 %2개 가운데 %3개가 목표를 달성했습니다. 위아래 화살표로 항목을 옮깁니다. 모든 값은 이어지는 표에 있습니다.', d.title || '', N, shown));
-    const svg = svgEl('svg', { class: 'vzb-bf-svg', 'aria-hidden': 'true' });
+    const svg = svgEl('svg', { class: 'vzb-bl-svg', 'aria-hidden': 'true' });
     plot.append(svg);
-    const ctl = el('div', 'vzb-bf-ctl'), btn = el('button', 'vzb-bf-btn'), sumEl = el('p', 'vzb-bf-sum');
+    const ctl = el('div', 'vzb-bl-ctl'), btn = el('button', 'vzb-bl-btn'), sumEl = el('p', 'vzb-bl-sum');
     btn.type = 'button';
     btn.setAttribute('aria-label', tx(d, '처음부터 다시'));
-    const ic = svgEl('svg', { class: 'vzb-bf-ic', viewBox: '0 0 16 16', 'aria-hidden': 'true' });
+    const ic = svgEl('svg', { class: 'vzb-bl-ic', viewBox: '0 0 16 16', 'aria-hidden': 'true' });
     ic.append(svgEl('path', { d: 'M3.7 9a4.4 4.4 0 1 0 1.2-4.2' }), svgEl('path', { d: 'M4.6 2.6v2.6h2.6' }));
     btn.append(ic);
     let sumNow = null;
@@ -62,7 +62,7 @@
       const text = sumOf(n);
       if (text === sumNow) return;
       sumNow = text;
-      sumEl.replaceChildren(...(n ? [el('i', 'vzb-bf-key')] : []), text);
+      sumEl.replaceChildren(...(n ? [el('i', 'vzb-bl-key')] : []), text);
     };
     setSum(shown);
     ctl.append(sumEl);
@@ -86,15 +86,15 @@
     const rowsG = svgEl('g', {}), goneG = svgEl('g', {});
     svg.append(rowsG, goneG);
     const mkRow = (name) => {
-      const o = { grp: svgEl('g', { class: 'vzb-bf-row' }) };
-      o.nm = svgText(0, 0, name, 'vzb-bf-name', 'start');
-      o.attE = svgText(0, 0, '', 'vzb-bf-att', big ? 'start' : 'end');
-      o.track = svgEl('path', { class: 'vzb-bf-track' });
-      o.fill = svgEl('path', { class: 'vzb-bf-fill' });
-      o.halo = svgEl('line', { class: 'vzb-bf-halo' });
-      o.tick = svgEl('line', { class: 'vzb-bf-tick' });
-      o.actE = svgText(0, 0, '', 'vzb-bf-act', 'start');
-      o.glE = svgText(0, 0, '', 'vzb-bf-goal', 'end');
+      const o = { grp: svgEl('g', { class: 'vzb-bl-row' }) };
+      o.nm = svgText(0, 0, name, 'vzb-bl-name', 'start');
+      o.attE = svgText(0, 0, '', 'vzb-bl-att', big ? 'start' : 'end');
+      o.track = svgEl('path', { class: 'vzb-bl-track' });
+      o.fill = svgEl('path', { class: 'vzb-bl-fill' });
+      o.halo = svgEl('line', { class: 'vzb-bl-halo' });
+      o.tick = svgEl('line', { class: 'vzb-bl-tick' });
+      o.actE = svgText(0, 0, '', 'vzb-bl-act', 'start');
+      o.glE = svgText(0, 0, '', 'vzb-bl-goal', 'end');
       o.grp.append(o.nm, o.attE, o.track, o.fill, o.halo, o.tick, o.actE, o.glE);
       return o;
     };

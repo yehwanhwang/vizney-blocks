@@ -49,7 +49,6 @@
     const raw = (hiV - loV) / 4, mag = 10 ** Math.floor(Math.log10(raw)), tstep = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((x) => x >= raw * 0.999);
     const dmin = Math.floor(loV / tstep + 1e-9) * tstep, dmax = Math.ceil(hiV / tstep - 1e-9) * tstep, ticks = [];
     for (let v = dmin; v <= dmax + tstep * 1e-6 && ticks.length < 9; v += tstep) ticks.push(+v.toFixed(10));
-    const sumOf = (name, iq, rg) => tx(d, '%1 · 사분위 범위 %2 · 범위 %3', name, show(f, iq), show(f, rg));
 
     // 눈금 값: 원 단위 값의 눈금이 모두 만 원으로 나누어떨어지면 '5만'처럼 줄여 적습니다('200,000원'은 눈금 자리를 많이 차지합니다). 그 밖에는 값의 표기 그대로입니다.
     const man = !d.format && d.unit === '원' && tstep >= 1e4 && ticks.every((v) => v % 1e4 === 0);
@@ -63,10 +62,31 @@
     plot.setAttribute('aria-label', tx(d, '%1. 그룹 %2개의 분포입니다. 사분위 범위가 가장 넓은 그룹은 %3입니다. 좌우 화살표로 그룹을 옮깁니다. 모든 값은 이어지는 표에 있습니다.', d.title || '', N, widest.name));
     const svg = svgEl('svg', { class: 'vzb-bp-svg', 'aria-hidden': 'true' });
     plot.append(svg);
-    const ctl = el('div', 'vzb-bp-ctl'), sumEl = el('p', 'vzb-bp-sum');
-    let sumNow = null;
-    const setSum = (text) => { if (text !== sumNow) { sumNow = text; sumEl.replaceChildren(el('i', 'vzb-bp-key'), text); } };
-    ctl.append(sumEl);
+    // 그래프 아래 줄: 짚은 그룹의 중앙값 · 가운데 절반(Q1 – Q3) · 수염의 범위 · 표본 수를 이름표와 값으로 적습니다. 값을 여기 다 적으므로 툴팁은 띄우지 않습니다(툴팁이 나온 점을 덮습니다).
+    // 줄의 높이는 늘 같아, 그룹을 옮겨도 그래프가 밀리지 않습니다.
+    const ctl = el('div', 'vzb-bp-ctl'), cells = {};
+    [['med', tx(d, '중앙값')], ['box', 'Q1 – Q3'], ['rng', tx(d, '범위|수염')], ['n', tx(d, '표본 수')]].forEach(([k, label]) => {
+      const c = el('div', 'vzb-bp-stat'), v = el('b', 'vzb-bp-val');
+      c.append(el('span', 'vzb-bp-lab', label), v);
+      ctl.append(c);
+      cells[k] = { v, now: null };
+    });
+    // 값 하나: 숫자는 14px 굵게, 단위는 12px로 적습니다. 눈금을 '만'으로 줄인 화면은 값도 만 원 단위(소수 한 자리까지)로 적습니다.
+    const allInt = items.every((it) => [it.lo, it.q1, it.med, it.q3, it.hi].every(Number.isInteger));
+    const partsOf = (v) => (man ? [num(v / 1e4, Math.abs(v) % 1e4 ? 1 : 0), '만'] : f.parts(v));
+    const setCell = (k, vals) => {
+      const ps = vals.map((v) => (typeof v === 'string' ? [v, ''] : partsOf(v))), key = ps.map((q) => q.join('')).join('–');
+      if (cells[k].now === key) return;
+      cells[k].now = key;
+      const out = [];
+      ps.forEach(([n, u], i) => { if (i) out.push(' – '); out.push(n); if (u) out.push(el('small', 'vzb-bp-u', u)); });
+      cells[k].v.replaceChildren(...out);
+    };
+    const setStats = (name, st, n) => {
+      const r = (v) => (allInt ? Math.round(v) : v);
+      setCell('med', [r(st.med)]); setCell('box', [r(st.q1), r(st.q3)]); setCell('rng', [r(st.lo), r(st.hi)]); setCell('n', [n == null ? '-' : num(n, 0)]);
+      ctl.setAttribute('aria-label', name);
+    };
     foot.append(plot, ctl);
     card.append(foot);
     // 화면 낭독기용 표: 그룹 · 최소 · Q1 · 중앙값 · Q3 · 최대(수염 끝) · 표본 수 · 이상치
@@ -87,7 +107,7 @@
     tk.forEach((t) => gridG.append(t.line, t.tx));
     const mk = (name) => {
       const o = { g: svgEl('g', { class: 'vzb-bp-grp' }), wh: svgEl('path', { class: 'vzb-bp-wh' }), box: svgEl('rect', { class: 'vzb-bp-box' }), mh: svgEl('line', { class: 'vzb-bp-mh' }), ml: svgEl('line', { class: 'vzb-bp-ml' }), dots: svgEl('g', { class: 'vzb-bp-outs' }), sw: svgEl('g', { class: 'vzb-bp-sw' }), nm: svgText(0, 0, name, 'vzb-bp-name', 'middle') };
-      o.g.append(o.wh, o.sw, o.box, o.mh, o.ml, o.dots, o.nm);   // 원래 값의 점은 상자 밑에 두어, 속을 비운 상자의 테두리와 중앙값 선이 점 위에 보이게 합니다
+      o.g.append(o.wh, o.box, o.mh, o.sw, o.ml, o.dots, o.nm);   // 원래 값의 점은 상자와 수염 위, 중앙값 선 아래에 둡니다. 점이 나와도 중앙값은 늘 보입니다
       return o;
     };
     items.forEach((it) => { Object.assign(it, mk(it.name)); barsG.append(it.g); });
@@ -95,10 +115,11 @@
     const fam = getComputedStyle(card).fontFamily, fx = (v) => v.toFixed(1), clamp = (v) => Math.max(0, Math.min(1, v)), BIG = 1e9;
     const KS = ['lo', 'q1', 'med', 'q3', 'hi'], TOP = 8, NAMEH = 22, RD = 3.5, RS = 3;
     let RB = 4;
-    // 숨바꼭질: 원래 값(주문 하나하나)은 평소에 상자 안에 숨어 있습니다. 그룹을 짚으면 그 그룹의 점이 상자 가운데에서 튀어나와(Pop) 제 자리에 서고,
-    // 다른 그룹으로 옮기거나 그래프를 벗어나면 상자 가운데로 쏙 숨습니다(Fade의 시간). 점의 높이는 처음부터 끝까지 그 값의 자리이고, 움직이는 것은 가로 자리와 크기뿐입니다.
+    // 숨바꼭질: 원래 값(주문 하나하나)은 평소에 상자 안에 숨어 있습니다. 그룹을 짚으면 그 그룹의 점이 상자의 가운데 줄에서 좌우로 나와(Settle) 제 자리에 서고,
+    // 다른 그룹으로 옮기거나 그래프를 벗어나면 가운데 줄로 쏙 숨습니다(Fade의 시간, 넘치지 않음). 점의 높이는 처음부터 끝까지 그 값의 자리이고, 움직이는 것은 가로 자리와 크기뿐입니다.
+    // 점이 나오면 상자와 수염은 색을 점에게 넘기고 회색 밑그림으로 물러납니다(CSS의 is-peek). 색은 늘 한 곳에만 있습니다.
     // 점은 상자 안(중앙값에 가까운 값)부터 바깥(꼬리)으로 차례로 나옵니다. 상자가 요약한 가운데 절반이 먼저 보이고, 그다음 퍼짐이 보이게 하기 위해서입니다.
-    const M = motion(card), POP = M.curve('pop'), [MK, MC] = M.pair('move'), FADE = M.ms('fade') || 1;
+    const M = motion(card), OUT = M.curve('settle'), [MK, MC] = M.pair('move'), FADE = M.ms('fade') || 1;
     const HIDE = Math.max(FADE, 160), SPREAD = Math.max(240, (M.ms('seq') || 1200) / 3);   // 숨는 시간, 차례로 나오는 데 걸리는 시간(가장 먼 점이 나오기 시작할 때까지)
     let W = 0, H = 0, y0 = 0, s = 1, gutL = 0, bw = 20, cw = 1, span = 1, two = false;
     let from = before(card), moving = false, up = null, gone = [], oldDots = [];
@@ -135,7 +156,8 @@
         const near = placed.filter((p) => (p.y - y) ** 2 < d2);
         const cand = [0];
         near.forEach((p) => { const r = Math.sqrt(d2 - (p.y - y) ** 2); cand.push(p.x + r, p.x - r); });
-        cand.sort((a, b) => Math.abs(a) - Math.abs(b) || b - a);
+        const side = placed.length % 2 ? 1 : -1;   // 같은 거리면 좌우를 번갈아 골라, 한쪽으로 쏠리지 않게 합니다
+        cand.sort((a, b) => Math.abs(a) - Math.abs(b) || (b - a) * side);
         const x = cand.find((c) => near.every((p) => (p.x - c) ** 2 + (p.y - y) ** 2 >= d2 - 0.01));
         placed.push({ x, y });
       });
@@ -145,11 +167,11 @@
       const gap = rank.length > 1 ? SPREAD / (rank.length - 1) : 0;
       it.dl = [];
       rank.forEach(([, i], r) => { it.dl[i] = r * gap; });
-      it.dur = (rank.length > 1 ? SPREAD : 0) + POP.dur;
+      it.dur = (rank.length > 1 ? SPREAD : 0) + OUT.dur;
     }
-    // 점 하나의 크기(0~1): 나오는 중이면 제 차례부터 Pop으로 커지고, 숨는 중이면 숨기 시작할 때의 크기에서 HIDE 동안 줄어듭니다.
-    const grow = (it, i, t) => Math.max(0, POP.at(t - it.dl[i]));
-    const sizeOf = (it, i) => (it.on ? grow(it, i, it.pt) : Math.min(1, grow(it, i, it.was)) * clamp(1 - it.pt / HIDE));
+    // 점 하나가 나온 정도(0~1, 나올 때 살짝 넘침): 나오는 중이면 제 차례부터 Settle로 나오고, 숨는 중이면 숨기 시작할 때의 자리에서 HIDE 동안 넘치지 않고 들어갑니다.
+    const grow = (it, i, t) => Math.max(0, OUT.at(t - it.dl[i]));
+    const sizeOf = (it, i) => (it.on ? grow(it, i, it.pt) : Math.min(1, grow(it, i, it.was)) * clamp(1 - it.pt / HIDE) ** 2);
     const busyOf = (it) => (it.on ? it.pt < it.dur : it.pt < HIDE);
     function layout(w, h) {
       W = w; H = h;
@@ -179,6 +201,11 @@
         while (it.sw.childNodes.length > it.off.length) it.sw.lastChild.remove();
         it.nm.setAttribute('y', fx(y0 + 15 + (two && it.k % 2 ? 14 : 0)));
       });
+      // 아래 줄의 칸은 어느 그룹을 짚어도 같은 자리에 있게, 칸마다 가장 긴 값의 폭으로 잡습니다.
+      const wide = (vals) => textW(vals.map((v) => (typeof v === 'string' ? v : partsOf(v).join(''))).join(' – '), 700, fam, 14);
+      const rr = (v) => (allInt ? Math.round(v) : v);
+      [['med', (it) => [rr(it.med)]], ['box', (it) => [rr(it.q1), rr(it.q3)]], ['rng', (it) => [rr(it.lo), rr(it.hi)]], ['n', (it) => [it.n == null ? '-' : num(it.n, 0)]]]
+        .forEach(([k, of]) => { cells[k].v.style.minWidth = `${Math.ceil(Math.max(...items.map((it) => wide(of(it)))))}px`; });
       if (from) { begin(from); from = null; }
       render();
       kick();
@@ -263,18 +290,19 @@
         it.off.forEach((o, i) => {
           const c = it.sw.childNodes[i], k = sizeOf(it, i);
           most = Math.max(most, k);
-          c.setAttribute('cx', fx(cx + o * Math.min(1, k)));
+          c.setAttribute('cx', (cx + o * k).toFixed(2));
           c.setAttribute('cy', fx(y0 - it.hs[i]));
-          c.setAttribute('r', fx(RS * k));
-          c.setAttribute('opacity', k > 0.02 ? 1 : 0);
+          c.setAttribute('r', (RS * Math.min(1, 0.4 + 0.6 * k)).toFixed(2));
+          c.setAttribute('opacity', clamp(k * 4).toFixed(2));
         });
-        // 상자는 점이 나와 있는 동안 속이 비어 점이 비쳐 보입니다. 이상치 점(수염 밖의 값)은 원래 값의 점 속으로 물러납니다.
-        it.g.classList.toggle('is-peek', most > 0.05);
+        // 점이 나와 있는 동안 상자와 수염은 회색 밑그림으로 물러납니다. 이상치 점(수염 밖의 값)은 원래 값의 점 속으로 물러납니다.
+        it.g.classList.toggle('is-peek', it.on ? it.off.length > 0 : most > 0.5);
         const op = mv ? (it.fresh ? 0 : 1) : 1;
         dotsOf(it, cx, it.oh, op * (it.off.length ? 1 - clamp(most * 2) : 1));
       });
-      if (mv && up) setSum(sumOf(cur.name, (cur.hsp.q3.x - cur.hsp.q1.x) * up.x, (cur.hsp.hi.x - cur.hsp.lo.x) * up.x));
-      else setSum(sumOf(cur.name, cur.q3 - cur.q1, cur.hi - cur.lo));
+      // 옮겨 가는 동안의 값은 화면의 상자에서 읽습니다(up은 1px이 나타내는 값). 다 멈추면 데이터의 값 그대로입니다.
+      if (mv && up) setStats(cur.name, Object.fromEntries(KS.map((k) => [k, dmin + cur.hsp[k].x * up.x])), cur.n);
+      else setStats(cur.name, cur, cur.n);
     }
     // 지금 화면의 장면: 데이터가 바뀌어 카드를 갈아 끼울 때 새 카드에 넘깁니다. 아직 그리기 전이면 받은 장면을 그대로 넘깁니다.
     keep(card, () => {
@@ -329,11 +357,10 @@
         touch();
         peek(k);
         const tail = [it.n == null ? '' : tx(d, '표본 %s개', it.n), it.out.length ? tx(d, it.out.length === 1 ? '이상치 %s개|1' : '이상치 %s개', it.out.length) : ''].filter(Boolean).join(' · ');
-        const note = [tx(d, '사분위 범위 %s', show(f, it.q3 - it.q1)), tx(d, '범위 %1 – %2', show(f, it.lo), show(f, it.hi)), tail];
+        const note = [tx(d, '범위 %1 – %2', show(f, it.lo), show(f, it.hi)), tail];
         const tb = tipBody({ flow: [{ value: show(f, it.q1), name: 'Q1' }, { value: show(f, it.med), name: tx(d, '중앙값') }, { value: show(f, it.q3), name: 'Q3' }], note }, it.name);
-        // 툴팁은 짚은 칸(상자와 점)을 덮지 않는 자리에 둡니다.
-        const avoid = () => [{ left: r.left + gutL + cw * k, right: r.left + gutL + cw * (k + 1), top: r.top, bottom: r.bottom, weight: 4 }];
-        return { x: r.left + it.cx + (k >= N / 2 ? -cw / 2 : cw / 2), y: r.top + y0 - it.H.med, label: it.name, value: tb.node, text: tb.text, side: k >= N / 2 ? 'left' : 'right', avoid };
+        // 값은 아래 줄에 다 적으므로 툴팁은 띄우지 않고, 화면 낭독기에만 알립니다.
+        return { x: r.left + it.cx, y: r.top + y0 - it.H.med, label: it.name, value: tb.node, text: tb.text, tip: false };
       },
       () => { if (ready) peek(pin); },
       false, true);

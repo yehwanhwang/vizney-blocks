@@ -6,6 +6,7 @@
   "xFormat": "usd",
   "yLabel": "Delivery time",
   "yUnit": "min",
+  "band": 10,
   "points": [
     {"name": "Store 01", "x": 48, "y": 28},
     {"name": "Store 02", "x": 68, "y": 44},

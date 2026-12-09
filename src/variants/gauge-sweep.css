@@ -22,6 +22,7 @@
 .vzb-gs-tick { stroke: var(--vzb-ink); stroke-width: 2; }
 .vzb-gs-was { stroke: var(--vzb-muted); stroke-width: 2; }
 .vzb-gs-lost { fill: var(--vzb-other); }
+.vzb-gs-proj { fill: none; stroke: var(--vzb-primary); stroke-width: 2; stroke-linejoin: round; }
 .vzb-gs-end, .vzb-gs-goal.is-val { font-size: 12px; fill: var(--vzb-muted); font-variant-numeric: tabular-nums; }
 .vzb-gs-goal { font-size: 12px; fill: var(--vzb-ink-2); }
 .vzb-gs-mid { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; pointer-events: none; text-align: center; }
@@ -29,8 +30,10 @@
 .vzb-gs-gap { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 20px; color: var(--vzb-ink-2); font-variant-numeric: tabular-nums; }
 .vzb-gs-gap.is-good { color: var(--vzb-good-ink); }
 .vzb-gs-gap.is-bad { color: var(--vzb-bad-ink); }
-.vzb-gs-row { position: absolute; transform: translateX(-50%); pointer-events: none; }
-.vzb-gs-cmp { display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; color: var(--vzb-muted); }
+.vzb-gs-row { position: absolute; width: max-content; transform: translateX(-50%); pointer-events: none; }
+.vzb-gs-pv { font-weight: 700; color: var(--vzb-ink); font-variant-numeric: tabular-nums; }
+.vzb-gs-chip { padding-left: 8px; font-variant-numeric: tabular-nums; }
+.vzb-gs-cmp { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; white-space: nowrap; color: var(--vzb-muted); }
 .vzb-gs-sub { display: flex; flex-direction: column; align-items: center; max-width: 100%; }
 .vzb-gs-mid.is-small .vzb-gs-num { font-size: 18px; line-height: 24px; font-weight: 700; letter-spacing: 0; }
 .vzb-gs-mid.is-small .vzb-unit { margin-left: 1px; font-size: 12px; }

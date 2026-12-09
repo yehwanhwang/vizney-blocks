@@ -33,7 +33,10 @@
     if (spec.decimals == null && (!kind || kind === 'count' || kind === 'days')) spec.decimals = Math.max(dpOf(value), dpOf(lo), dpOf(hi), goalOn ? dpOf(goal) : 0);
     const fi = format(spec, d), dp = spec.decimals != null ? spec.decimals : Math.max(dpOf(value), dpOf(lo), dpOf(hi));
     const amt = (v) => (fi.rel ? show(fi, v) : `${pp(fi, v)}%p`), pct = (v) => `${num(((v - lo) / span) * 100, 0)}%`;
-    const cmp = d.compare && fin(d.compare.value) ? { label: d.compare.label, value: +d.compare.value } : null;
+    // 페이스(period): 기간의 total 가운데 done만큼 지났을 때, 지금 속도로 기간을 마치면 닿을 값(land)을 카드가 계산합니다.
+    const pace = d.period && fin(d.period.done) && fin(d.period.total) && +d.period.done > 0 && +d.period.total >= +d.period.done ? { done: +d.period.done, total: +d.period.total } : null;
+    const land = pace ? lo + ((+d.value - lo) * pace.total) / pace.done : null;
+    const cmp = !pace && d.compare && fin(d.compare.value) ? { label: d.compare.label, value: +d.compare.value } : null;
     const metOf = (v) => goalOn && (down ? v <= goal + 1e-9 : v >= goal - 1e-9);
     const zoneOf = (v) => zones.find((z) => v <= z.to + 1e-9) || zones[Z - 1];
     const gapOf = (v) => {
@@ -43,7 +46,9 @@
     // 지금 값의 상태: 구간이 있으면 구간의 색, 없으면 목표를 이뤘을 때만 좋음
     const toneOf = (v) => (Z ? (zoneOf(v).tone === 'near' ? null : zoneOf(v).tone) : metOf(v) ? 'good' : null);
     const statusOf = (v) => (goalOn ? gapOf(v) : tx(d, '범위의 %s', pct(v)));
-    const a0 = frac(value), g0 = goalOn ? frac(goal) : -1, met = metOf(value);
+    const a0 = frac(value), g0 = goalOn ? frac(goal) : -1, met = metOf(value), l0 = pace ? frac(land) : -1, hitGoal = pace ? metOf(land) : met;
+    // 닿을 값과 목표의 차이: 짧게 적습니다(배지).
+    const shortOf = (v) => { const diff = v - goal; return Math.abs(diff) < 1e-9 ? tx(d, '목표와 같음') : tx(d, diff > 0 ? '%s 넘김' : '%s 모자람', amt(Math.abs(diff))); };
     const rangeT = tx(d, '%1~%2', show(fi, lo), show(fi, hi));
 
     head(card, d, f, null);
@@ -69,18 +74,20 @@
     const lost = svgEl('path', { class: 'vzb-gs-lost' }), chalo = svgEl('line', { class: 'vzb-gs-halo is-thin' }), ctick = svgEl('line', { class: 'vzb-gs-was' });
     const cap = (v) => v.charAt(0).toUpperCase() + v.slice(1);
     const clN = svgText(0, 0, cmp ? cap(cmp.label || tx(d, '비교 기간')) : '', 'vzb-gs-goal', 'middle'), clV = svgText(0, 0, cmp ? show(fi, cmp.value) : '', 'vzb-gs-goal is-val', 'middle');
-    svg.append(track, ...zoneEls, lost, fill, chalo, ctick, halo, tickEl, loT, hiT, clN, clV, glN, glV);
+    const proj = svgEl('path', { class: 'vzb-gs-proj' });   // 지금 속도로 닿을 자리까지: 아직 없는 값이라 면이 아니라 윤곽선입니다
+    svg.append(track, ...zoneEls, lost, fill, proj, chalo, ctick, halo, tickEl, loT, hiT, clN, clV, glN, glV);
     // 가운데(호의 구멍 안): 큰 숫자와 목표까지의 차이(없으면 범위의 몇 %). 지난 기간 대비 배지는 호의 밑줄 아래 가운데입니다.
     const mid = el('div', 'vzb-gs-mid'), numEl = el('div', 'vzb-gs-num'), numT = document.createTextNode(''), unitEl = el('span', 'vzb-unit');
     const sub = el('div', 'vzb-gs-sub'), gapEl = el('div', 'vzb-gs-gap'), cmpEl = el('div', 'vzb-gs-cmp'), bd = el('span', 'vzb-badge'), vs = el('span', 'vzb-vs');
     mid.setAttribute('aria-hidden', 'true');
     numEl.append(numT, unitEl);
-    cmpEl.append(bd, vs);
+    const pvEl = el('b', 'vzb-gs-pv');
+    if (pace) cmpEl.append(vs, pvEl, ...(goalOn ? [bd] : [])); else cmpEl.append(bd, vs);
     sub.append(gapEl);
     mid.append(numEl, sub);
     cmpEl.classList.add('vzb-gs-row');
     cmpEl.setAttribute('aria-hidden', 'true');
-    plot.append(svg, mid, ...(cmp ? [cmpEl] : []));
+    plot.append(svg, mid, ...(cmp || pace ? [cmpEl] : []));
     foot.append(plot);
     card.append(foot);
     // 화면 낭독기용 표: 값 · 범위의 위치 · 목표 · 차이 · 구간
@@ -90,6 +97,7 @@
     const rowsT = [[d.title || tx(d, '값'), show(fi, value)], [tx(d, '값의 범위'), rangeT], [tx(d, '범위 안 위치'), pct(value)]];
     if (goalOn) rowsT.push([label, show(fi, goal)], [tx(d, '차이'), gapOf(value)]);
     if (cmp) rowsT.push([tx(d, '%s 대비', cmp.label || tx(d, '비교 기간')), show(fi, cmp.value)]);
+    if (pace) rowsT.push([tx(d, '기간'), tx(d, '%2일 중 %1일', num(pace.done, 0), num(pace.total, 0))], [tx(d, '지금 속도로 %s일', num(pace.total, 0)), show(fi, land)], ...(goalOn ? [[tx(d, '차이'), shortOf(land)]] : []));
     zones.forEach((z) => rowsT.push([z.name, tx(d, '%1~%2', show(fi, z.from), show(fi, z.to))]));
     rowsT.forEach(([k, v]) => { const tr = el('tr'); tr.append(el('th', null, k), el('td', null, v)); table.append(tr); });
     sr.append(table);
@@ -122,21 +130,26 @@
     // 지난 기간의 호를 보여 준 뒤 옮겨 가기 전까지 머무는 시간(HOLD)은 이 카드가 정합니다.
     const M = motion(card), MOVE = M.curve('move'), POP = M.curve('pop'), SETTLE = M.curve('settle');
     const T0 = M.ms('lead'), LEAD = SETTLE.dur * 0.5, DUR = MOVE.dur, POPMS = POP.dur, [MK, MC] = M.pair('move'), FADE = M.ms('fade') || 1;
-    const HOLD = cmp ? 480 : 0, s0 = cmp ? Math.max(lo, Math.min(hi, cmp.value)) : lo, c0 = cmp ? frac(cmp.value) : -1;
-    const bstart = T0 + (cmp ? Math.max(FADE, LEAD) : LEAD) + HOLD, FULL = bstart + DUR, TOTAL = FULL + POPMS + 160;
+    const HOLD = cmp || pace ? 480 : 0, s0 = pace ? value : cmp ? Math.max(lo, Math.min(hi, cmp.value)) : lo, c0 = cmp ? frac(cmp.value) : -1;
+    const bstart = T0 + (cmp || pace ? Math.max(FADE, LEAD) : LEAD) + HOLD, FULL = bstart + DUR, TOTAL = FULL + POPMS + 160;
     const valAt = (ms) => s0 + (value - s0) * clamp(MOVE.at(ms));
     // 튀는 순간: 이번에 새로 목표를 이룰 때 호가 눈금을 지나는 순간. compare 없이 줄어들수록 좋은 값은 다 찬 순간입니다.
+    const projAt = (ms) => value + (land - value) * clamp(MOVE.at(ms));   // 페이스: 호는 그대로 서 있고, 닿을 자리까지의 윤곽선이 뻗습니다
     let cross = -1;
-    if (met && !metOf(s0)) { let h = 0; while (h < DUR && !metOf(valAt(h))) h += 8; cross = bstart + h; } else if (met && !cmp) cross = FULL;
+    if (pace) { if (hitGoal && !met) { let h = 0; while (h < DUR && !metOf(projAt(h))) h += 8; cross = bstart + h; } }
+    else if (met && !metOf(s0)) { let h = 0; while (h < DUR && !metOf(valAt(h))) h += 8; cross = bstart + h; } else if (met && !cmp) cross = FULL;
     let t = 0, moving = false, flash = POPMS, from = before(card), inView = false;
-    const sf = { x: a0, v: 0 }, sg = { x: g0, v: 0 }, sc = { x: c0, v: 0 }, st = { fresh: false, ta: 1, u0: a0, g0, val0: value, goal0: goalOn ? goal : null };
+    const sf = { x: a0, v: 0 }, sg = { x: g0, v: 0 }, sc = { x: c0, v: 0 }, sl = { x: l0, v: 0 }, st = { fresh: false, ta: 1, u0: a0, g0, val0: value, goal0: goalOn ? goal : null, land0: land };
     function layout(w, h) {
       W = w; H = h;
       svg.setAttribute('width', w); svg.setAttribute('height', h); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
       ext = Z ? 13 : 8;   // 눈금이 호 바깥으로 나오는 길이
       const gw = goalOn ? Math.max(textW(label, 400, fam, 12), textW(show(fi, goal), 400, fam, 12)) : 0;
       const cw = cmp ? Math.max(textW(clN.textContent, 400, fam, 12), textW(clV.textContent, 400, fam, 12)) : 0;
-      const padBot = cmp ? 40 : 26;
+      // 밑줄 아래의 줄(지난 기간 대비, 또는 지금 속도로 닿을 값)이 폭을 넘으면 두 줄로 접습니다.
+      const rowW = pace ? textW(tx(d, '지금 속도로 %s일', num(pace.total, 0)), 400, fam, 14) + textW(show(fi, land), 700, fam, 14) + (goalOn ? textW(shortOf(land), 500, fam, 14) + 24 : 0) + 18 : 0;
+      const wrap = rowW > w - 8, padBot = wrap ? 68 : cmp || pace ? 40 : 26;
+      if (pace) cmpEl.style.maxWidth = `${fx(w)}px`;
       // 반지름: 큰 쪽에서 줄여 가며, 호 · 눈금 · 이름표가 폭(가운데 기준 좌우 대칭)과 높이 안에 들어가는 첫 값을 씁니다.
       let fit = null;
       for (let r = Math.max(60, Math.min(w / 2 - 6, h - padBot - ext - 4)); r >= 60; r -= 2) {
@@ -159,9 +172,9 @@
       const mr = R - th / 2, ly = cy + 17;
       loT.setAttribute('x', fx(cx - mr)); loT.setAttribute('y', fx(ly)); hiT.setAttribute('x', fx(cx + mr)); hiT.setAttribute('y', fx(ly));
       // 지난 기간 대비 배지는 밑줄 아래 가운데입니다. 최소 · 최대와 겹치면 최소 · 최대를 접습니다(범위는 툴팁과 표에 남습니다).
-      if (cmp) { cmpEl.style.left = `${fx(cx)}px`; cmpEl.style.top = `${fx(cy + 6)}px`; }
-      const bw = cmp ? cmpEl.offsetWidth : 0, lw = textW(loT.textContent, 400, fam, 12), hw = textW(hiT.textContent, 400, fam, 12);
-      const clash = cmp && (cx - mr + lw / 2 + 8 > cx - bw / 2 || cx + mr - hw / 2 - 8 < cx + bw / 2);
+      if (cmp || pace) { cmpEl.style.left = `${fx(cx)}px`; cmpEl.style.top = `${fx(cy + 6)}px`; }
+      const bw = cmp ? cmpEl.offsetWidth : pace ? Math.min(w, rowW) : 0, lw = textW(loT.textContent, 400, fam, 12), hw = textW(hiT.textContent, 400, fam, 12);
+      const clash = wrap || (cmp || pace) && (cx - mr + lw / 2 + 8 > cx - bw / 2 || cx + mr - hw / 2 - 8 < cx + bw / 2);
       loT.setAttribute('display', clash ? 'none' : 'block'); hiT.setAttribute('display', clash ? 'none' : 'block');
       const small = r0 < 70, wide = 2 * (r0 - 6);
       mid.classList.toggle('is-small', small);
@@ -176,16 +189,18 @@
       st.u0 = prev.u; st.val0 = prev.val; st.goal0 = prev.goal;
       if (prev.g >= 0) { sg.x = prev.g; sg.v = prev.gv || 0; st.g0 = prev.g; st.ta = prev.ta; } else if (goalOn) { st.ta = 0; st.g0 = g0; }
       if (cmp && prev.c >= 0) { sc.x = prev.c; sc.v = prev.cv || 0; }
-      st.fresh = met && (!prev.met || prev.fresh);
+      if (pace) { sl.x = prev.l >= 0 ? prev.l : prev.u; sl.v = prev.lv || 0; st.land0 = prev.l >= 0 ? prev.pv : prev.val; }
+      st.fresh = hitGoal && (!prev.met || prev.fresh);
       moving = true; flash = POPMS; t = 1e9;
     }
-    function settle() { moving = false; sf.x = a0; sf.v = 0; sg.x = g0; sg.v = 0; sc.x = c0; sc.v = 0; st.ta = goalOn ? 1 : 0; flash = st.fresh ? 0 : POPMS; }
+    function settle() { moving = false; sf.x = a0; sf.v = 0; sg.x = g0; sg.v = 0; sc.x = c0; sc.v = 0; sl.x = l0; sl.v = 0; st.ta = goalOn ? 1 : 0; flash = st.fresh ? 0 : POPMS; }
     function step(dt) {
       let busy = false;
       const go = (s, to) => { springTo(s, to, MK, MC, dt); if (Math.abs(s.x - to) > 0.0006 || Math.abs(s.v) > 0.01) busy = true; else { s.x = to; s.v = 0; } };
       go(sf, a0);
       if (goalOn) go(sg, g0);
       if (cmp) go(sc, c0);
+      if (pace) go(sl, l0);
       const ta = goalOn ? 1 : 0;
       if (st.ta !== ta) { st.ta = st.ta < ta ? Math.min(1, st.ta + dt / FADE) : Math.max(0, st.ta - dt / FADE); busy = true; }
       if (!busy) settle();
@@ -199,10 +214,12 @@
     const nowOf = () => {
       if (moving) {
         const q = qOf();
-        return { u: sf.x, g: sg.x, c: sc.x, drop: 0, ta: st.ta, fa: 1, val: lerp(st.val0, value, q), goal: goalOn ? lerp(st.goal0 == null ? goal : st.goal0, goal, q) : st.goal0, shown: 1 };
+        return { u: sf.x, g: sg.x, c: sc.x, l: sl.x, pv: pace ? lerp(st.land0, land, q) : null, day: pace ? pace.total : 0, drop: 0, ta: st.ta, fa: 1, val: lerp(st.val0, value, q), goal: goalOn ? lerp(st.goal0 == null ? goal : st.goal0, goal, q) : st.goal0, shown: 1 };
       }
-      const val = valAt(t - bstart), ta = clamp((t - T0) / FADE);
-      return { u: frac(val), g: g0, c: c0, drop: 1 - clamp(SETTLE.at(t - T0)), ta, fa: cmp ? ta : 1, val, goal, shown: cmp ? ta : clamp((t - FULL + 120) / 240) };
+      const val = valAt(t - bstart), ta = clamp((t - T0) / FADE), pv = pace ? projAt(t - bstart) : null;
+      // 날짜는 닿을 값과 같은 걸음으로 넘어갑니다(값이 날짜에 비례하므로 같은 비율입니다).
+      const day = pace ? pace.done + (pace.total - pace.done) * clamp(MOVE.at(t - bstart)) : 0;
+      return { u: frac(val), g: g0, c: c0, l: pace ? frac(pv) : -1, pv, day, drop: 1 - clamp(SETTLE.at(t - T0)), ta, fa: cmp || pace ? ta : 1, val, goal, shown: cmp || pace ? ta : clamp((t - FULL + 120) / 240) };
     };
     const line = (ln, a, b, o) => { ln.setAttribute('x1', fx(a[0])); ln.setAttribute('y1', fx(a[1])); ln.setAttribute('x2', fx(b[0])); ln.setAttribute('y2', fx(b[1])); ln.setAttribute('opacity', fx(o)); };
     let now = null, numKey = null, subKey = null;
@@ -212,7 +229,9 @@
       now = n;
       fill.setAttribute('d', ring(R, r0, 0, Math.min(0.9999, n.u)));
       fill.setAttribute('opacity', fx(n.fa));
-      const pop = mv ? 0 : st.fresh && flash < POPMS ? tent(POP.at(flash)) : met && !st.fresh && cross >= 0 && t >= cross ? tent(POP.at(t - cross)) : 0;
+      const pop = mv ? 0 : st.fresh && flash < POPMS ? tent(POP.at(flash)) : hitGoal && !st.fresh && cross >= 0 && t >= cross ? tent(POP.at(t - cross)) : 0;
+      // 페이스: 호 끝에서 지금 속도로 닿을 자리까지의 윤곽선(트랙 안쪽 1px)
+      if (pace) { proj.setAttribute('d', n.l > n.u ? ring(R - 1, r0 + 1, n.u, Math.min(0.9999, n.l)) : ''); proj.setAttribute('opacity', fx(n.ta)); }
       // 지난 기간: 회색 눈금과 이름표. 줄어든 경우 호 끝에서 눈금까지는 회색 단계로 남습니다.
       if (cmp) {
         line(chalo, pt(r0, n.c), pt(R + ext, n.c), n.ta); line(ctick, pt(r0, n.c), pt(R + ext, n.c), n.ta);
@@ -232,9 +251,20 @@
       } else [halo, tickEl, glN, glV].forEach((x) => x.setAttribute('opacity', 0));
       const val = rnd(n.val, dp), [a, u] = fi.parts(val), key = `${a}|${u}`;
       if (numKey !== key) { numKey = key; numT.nodeValue = a; unitEl.textContent = u; unitEl.style.display = u ? '' : 'none'; }
-      numEl.style.transform = pop ? `scale(${(1 + 0.12 * pop).toFixed(3)})` : '';
+      numEl.style.transform = pop && !pace ? `scale(${(1 + 0.12 * pop).toFixed(3)})` : '';
       // 목표까지의 차이와 배지: 호와 함께 바뀝니다. compare가 없으면 다 찬 뒤에 나타납니다.
       const tone = toneOf(val), dv = cmp ? delta(fi, val, cmp.value, d.better) : null;
+      if (pace) {
+        // 페이스: 구멍에는 지난 날짜를, 밑줄 아래에는 넘어가는 날짜와 그때 닿을 값 · 목표와의 차이를 적습니다.
+        const pv = rnd(n.pv, dp), dayT = num(Math.round(n.day), 0), sk = `${dayT}|${pv}`;
+        if (subKey !== sk) {
+          subKey = sk;
+          gapEl.textContent = tx(d, '%2일 중 %1일', num(pace.done, 0), num(pace.total, 0));
+          vs.textContent = tx(d, '지금 속도로 %s일', dayT);
+          pvEl.textContent = show(fi, pv);
+          if (goalOn) { bd.className = `vzb-badge vzb-${metOf(pv) ? 'good' : 'bad'} vzb-gs-chip`; bd.textContent = shortOf(pv); }
+        }
+      } else {
       const sk = `${statusOf(val)}|${tone}|${dv ? `${dv.dir}|${dv.tone}|${dv.text}` : ''}`;
       if (subKey !== sk) {
         subKey = sk;
@@ -246,6 +276,7 @@
           vs.textContent = tx(d, '%s 대비', cmp.label || tx(d, '비교 기간'));
         }
       }
+      }
       sub.style.opacity = fx(n.shown);
       cmpEl.style.opacity = fx(n.shown);
     }
@@ -253,7 +284,7 @@
     keep(card, () => {
       if (!W) return from;
       const n = now || nowOf();
-      return { inView, u: n.u, uv: moving ? sf.v : 0, g: goalOn || st.ta > 0 ? n.g : -1, gv: moving ? sg.v : 0, c: cmp ? n.c : -1, cv: moving ? sc.v : 0, ta: n.ta, val: n.val, goal: n.goal, met: metOf(n.val), fresh: st.fresh && (moving || flash < POPMS) };
+      return { inView, u: n.u, uv: moving ? sf.v : 0, g: goalOn || st.ta > 0 ? n.g : -1, gv: moving ? sg.v : 0, c: cmp ? n.c : -1, cv: moving ? sc.v : 0, l: pace ? n.l : -1, lv: moving ? sl.v : 0, pv: n.pv, ta: n.ta, val: n.val, goal: n.goal, met: metOf(pace ? n.pv : n.val), fresh: st.fresh && (moving || flash < POPMS) };
     });
 
     // 재생: 화면에 보일 때(inView)만 움직입니다. 재생 중에 마우스 · 포커스가 들어오면(holds) 멈추지 않고 곧바로 마지막 장면까지 가고, 갤러리의 되풀이만 그동안 쉽니다. 카드가 페이지에서 빠지면 멈춥니다.
@@ -299,7 +330,8 @@
           u = a0; name = d.title || '';
           const z = Z ? zoneOf(value) : null;
           // 큰 숫자는 되풀이하지 않고, 어디서 왔는지(지난 기간 → 지금)와 범위의 몇 %인지를 적습니다.
-          tb = tipBody({ value: goalOn ? gapOf(value) : tx(d, '범위의 %s', pct(value)), tone: toneOf(value), flow: cmp ? [{ value: show(fi, cmp.value), name: cmp.label || tx(d, '비교 기간') }, { value: show(fi, value), name: tx(d, '지금') }] : null, note: [goalOn ? tx(d, '범위 %1의 %2', rangeT, pct(value)) : tx(d, '범위 %s', rangeT), ...(z ? [{ text: tx(d, '%s 구간', z.name), tone: z.tone === 'near' ? null : z.tone }] : [])] }, name);
+          if (pace) tb = tipBody({ value: goalOn ? shortOf(land) : show(fi, land), tone: goalOn ? (hitGoal ? 'good' : 'bad') : null, flow: [{ value: show(fi, value), name: tx(d, '%s일', num(pace.done, 0)) }, { value: show(fi, land), name: tx(d, '%s일', num(pace.total, 0)) }], note: tx(d, '하루 %s씩', show(fi, (value - lo) / pace.done)) }, name);
+          else tb = tipBody({ value: goalOn ? gapOf(value) : tx(d, '범위의 %s', pct(value)), tone: toneOf(value), flow: cmp ? [{ value: show(fi, cmp.value), name: cmp.label || tx(d, '비교 기간') }, { value: show(fi, value), name: tx(d, '지금') }] : null, note: [goalOn ? tx(d, '범위 %1의 %2', rangeT, pct(value)) : tx(d, '범위 %s', rangeT), ...(z ? [{ text: tx(d, '%s 구간', z.name), tone: z.tone === 'near' ? null : z.tone }] : [])] }, name);
         } else {
           const z = zones[k - 1];
           u = (z.f0 + z.f1) / 2; name = z.name;

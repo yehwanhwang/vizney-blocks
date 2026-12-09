@@ -144,6 +144,21 @@ export function guard({ root, cats, parts, partCss, partJs, tokens, tier, snippe
     if (!m || ['meta.json', 'meta.en.json'].includes(f)) continue;
     if (!ids.has(m[1])) fail(`src/variants/${f}`, 'meta.json에 없는 카드의 파일이다');
   }
+  // 5. 충돌: a card's own class names (vzb-<prefix>, vzb-<prefix>-*) belong to that card alone. Two cards on one page share one
+  // stylesheet, so the same class in two cards lets the later card's rule restyle the earlier card (v0.98: Bullet Fill and
+  // Butterfly Fold both used vzb-bf-, and the gallery drew Butterfly Fold's legend with Bullet Fill's 8px swatch).
+  const common = readdirSync(join(root, 'src')).filter((f) => /\.(css|js)$/.test(f)).map((f) => src(`src/${f}`)).join('\n');
+  const shared = new Set([...common.matchAll(/vzb-[a-z0-9]+/g)].map((m) => m[0]));
+  const owner = {};
+  for (const v of all) {
+    if (!existsSync(join(vdir, `${v.id}.css`))) continue;
+    const sel = src(`src/variants/${v.id}.css`).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\{[^}]*\}/g, '\n');
+    for (const p of new Set([...sel.matchAll(/\.(vzb-[a-z0-9]+)/g)].map((m) => m[1]))) {
+      if (shared.has(p)) continue;
+      if (owner[p]) fail(v.id, `클래스 .${p}(-*)를 ${owner[p]}도 정의한다. 한 페이지에 두 카드를 두면 뒤 카드의 CSS가 앞 카드를 덮으므로, 카드마다 다른 접두어를 쓴다`);
+      else owner[p] = v.id;
+    }
+  }
 
   // Source-file checks (2, 3, 5, 6): tokens.css is the only place for raw colors.
   const declared = new Set([...tokens.matchAll(/(--vzb-[\w-]+)\s*:/g)].map((m) => m[1]));

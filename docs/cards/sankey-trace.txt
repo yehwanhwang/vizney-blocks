@@ -1,4 +1,4 @@
-<!-- Vizney Blocks v0.97 · Sankey Diagram · Sankey Trace (sankey-trace)
+<!-- Vizney Blocks v0.98 · Sankey Diagram · Sankey Trace (sankey-trace)
      https://blocks.vizney.com/cards/sankey-trace.html · © 2026 Vizney · MIT License
      Paste anywhere inside <body> and it draws itself. Change only the JSON below ("lang": "en" keeps the card's own words in English). -->
 <style>

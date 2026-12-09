@@ -1,4 +1,4 @@
-<!-- Vizney Blocks v1.02 · Table · Table Tint (table-tint)
+<!-- Vizney Blocks v1.03 · Table · Table Tint (table-tint)
      https://blocks.vizney.com/cards/table-tint.html · © 2026 Vizney · MIT License
      Paste anywhere inside <body> and it draws itself. Change only the JSON below ("lang": "en" keeps the card's own words in English). -->
 <style>

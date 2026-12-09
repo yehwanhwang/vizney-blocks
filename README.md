@@ -44,7 +44,7 @@ Copy-paste HTML cards: charts you read through their motion, and the dashboard c
 | [Sankey Trace](https://blocks.vizney.com/ko/cards/sankey-trace.html) | 생키 다이어그램 | 매출이 어느 채널에서 와서 어디에 쓰였는지처럼, 요소마다 들어오는 것과 나가는 것이 여럿인 흐름을 전할 때. 노드를 짚으면 그 노드로 들어온 띠와 나간 띠가 차례로 그어지고, 이어진 노드에 값과 몫이 적힙니다 |
 | [Table Tint](https://blocks.vizney.com/ko/cards/table-tint.html) | 표 | 팀별 서비스 지표 점수표처럼 값을 하나하나 읽되 목표에서 벗어난 칸부터 눈이 가야 할 때. 칸의 색이 위 행부터 한 줄씩 번져 나오고, 미달 칸만 한 번 자리를 잡습니다 |
 | [Area Brush](https://blocks.vizney.com/ko/cards/area-brush.html) | 면적 차트 | 월별 신규 가입자나 주문 수, 매출처럼 기간마다 쌓이는 값에서 '이 몇 달 동안 모두 얼마였나'를 물어볼 때. 그래프를 끌어 구간을 고르면 그 구간의 면과 선만 색으로 남고, 구간 안에 합계가 구간이 넓어지는 대로 세어집니다. 그래프를 짚으면 머리의 숫자가 그 기간의 값으로 바뀝니다. |
-| [Treemap Drill](https://blocks.vizney.com/ko/cards/treemap-drill.html) | 트리맵 | 카테고리별 매출이나 상품 · 채널별 매출처럼 항목이 10~30개로 많은 전체를 면적으로 보고, 그룹을 눌러 그 안의 세부 항목을 크게 볼 때. 칸이 자라며 차오르고, 그룹을 누르면 그 안으로 들어갑니다 |
+| [Treemap Drill](https://blocks.vizney.com/ko/cards/treemap-drill.html) | 트리맵 | 카테고리별 매출이나 상품 · 채널별 매출처럼 항목이 10~30개로 많은 전체를 면적으로 보고, 그룹을 눌러 그 안의 세부 항목을 크게 볼 때. 그룹을 누르면 그 안으로 들어가 누른 칸만 색으로 남고, 숫자 뒤의 경로(전체 › 그룹)로 돌아옵니다 |
 | [Scatter Spotlight](https://blocks.vizney.com/ko/cards/scatter-spotlight.html) | 산점도 | 매장 · 상품별 주문 금액과 배달 시간처럼 항목 25~60개의 두 값 관계에서 추세를 크게 벗어난 항목을 볼 때. 추세선 띠가 벌어진 뒤 띠를 넘친 점만 빨개지며 넘친 거리 선이 뻗고 깜빡입니다 |
 | [Gauge Sweep](https://blocks.vizney.com/ko/cards/gauge-sweep.html) | 게이지 차트 | 월 매출처럼 지표 하나가 목표에 얼마나 다가왔는지 볼 때. 호가 차오르며 목표 눈금에 닿고, 가운데 숫자가 호와 함께 셉니다 |
 | [Box Plot Peek](https://blocks.vizney.com/ko/cards/box-plot-peek.html) | 박스 플롯 | 카테고리별 주문 금액이나 매장별 배송 일수처럼 그룹마다 값이 어디에 몰리고 얼마나 흩어졌는지를 견줄 때. 상자 안에 숨어 있던 실제 값의 점이, 마우스를 올린 그룹에서만 좌우로 나왔다 숨습니다 |

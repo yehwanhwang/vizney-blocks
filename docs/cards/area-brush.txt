@@ -1,4 +1,4 @@
-<!-- Vizney Blocks v1.02 · Area Chart · Area Brush (area-brush)
+<!-- Vizney Blocks v1.03 · Area Chart · Area Brush (area-brush)
      https://blocks.vizney.com/cards/area-brush.html · © 2026 Vizney · MIT License
      Paste anywhere inside <body> and it draws itself. Change only the JSON below ("lang": "en" keeps the card's own words in English). -->
 <style>

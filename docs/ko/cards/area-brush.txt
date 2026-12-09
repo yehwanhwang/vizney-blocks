@@ -1,4 +1,4 @@
-<!-- Vizney Blocks v1.02 · 면적 차트 · Area Brush (area-brush)
+<!-- Vizney Blocks v1.03 · 면적 차트 · Area Brush (area-brush)
      https://blocks.vizney.com/ko/cards/area-brush.html · © 2026 Vizney · MIT License
      <body> 안 원하는 자리에 붙여 넣으면 그려집니다. 데이터는 아래 JSON만 바꾸세요. -->
 <style>

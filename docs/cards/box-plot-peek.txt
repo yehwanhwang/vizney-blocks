@@ -1,4 +1,4 @@
-<!-- Vizney Blocks v1.02 · Box Plot · Box Plot Peek (box-plot-peek)
+<!-- Vizney Blocks v1.03 · Box Plot · Box Plot Peek (box-plot-peek)
      https://blocks.vizney.com/cards/box-plot-peek.html · © 2026 Vizney · MIT License
      Paste anywhere inside <body> and it draws itself. Change only the JSON below ("lang": "en" keeps the card's own words in English). -->
 <style>

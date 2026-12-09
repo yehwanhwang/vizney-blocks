@@ -1,4 +1,4 @@
-<!-- Vizney Blocks v1.02 · Waffle Chart · Waffle Flip (waffle-flip)
+<!-- Vizney Blocks v1.03 · Waffle Chart · Waffle Flip (waffle-flip)
      https://blocks.vizney.com/cards/waffle-flip.html · © 2026 Vizney · MIT License
      Paste anywhere inside <body> and it draws itself. Change only the JSON below ("lang": "en" keeps the card's own words in English). -->
 <style>

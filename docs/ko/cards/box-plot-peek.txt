@@ -1,106 +1,79 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Box Plot Spread · Vizney Blocks</title>
-<meta name="description" content="Box Plot · Box Plot Spread. Draws the distribution of one measure for each group as a box plot, side by side on one scale, so the median and the spread of the groups can be compared. Use it for what a single average hides: order value by category, or delivery days by store (skew, outliers). It suits 2 to 8 groups and is not for a trend over time.">
-<link rel="canonical" href="https://blocks.vizney.com/cards/box-plot-spread.html">
-<link rel="alternate" hreflang="en" href="https://blocks.vizney.com/cards/box-plot-spread.html">
-<link rel="alternate" hreflang="ko" href="https://blocks.vizney.com/ko/cards/box-plot-spread.html">
-<link rel="alternate" hreflang="x-default" href="https://blocks.vizney.com/cards/box-plot-spread.html">
-<link rel="icon" href="/favicon.png?v=15ae76869d" type="image/png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=15ae76869d">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Vizney Blocks">
-<meta property="og:locale" content="en_US">
-<meta property="og:title" content="Box Plot Spread · Vizney Blocks">
-<meta property="og:description" content="Box Plot · Box Plot Spread. Draws the distribution of one measure for each group as a box plot, side by side on one scale, so the median and the spread of the groups can be compared. Use it for what a single average hides: order value by category, or delivery days by store (skew, outliers). It suits 2 to 8 groups and is not for a trend over time.">
-<meta property="og:url" content="https://blocks.vizney.com/cards/box-plot-spread.html">
-<meta property="og:image" content="https://blocks.vizney.com/og.png">
-<meta name="twitter:card" content="summary_large_image">
-<style>body{margin:0;background:#eef0f4;font:14px/1.6 'Spoqa Han Sans Neo','Noto Sans KR',sans-serif;color:#4a4a4a}main{box-sizing:border-box;max-width:var(--w,640px);margin:0 auto;padding:40px 16px 24px}p{margin:16px 2px 0;font-size:13px}a{color:#1b1b1b}</style>
-</head>
-<body>
-<main style="--w:640px">
-<!-- Vizney Blocks v0.97 · Box Plot · Box Plot Spread (box-plot-spread)
-     https://blocks.vizney.com/cards/box-plot-spread.html · © 2026 Vizney · MIT License
-     Paste anywhere inside <body> and it draws itself. Change only the JSON below ("lang": "en" keeps the card's own words in English). -->
+<!-- Vizney Blocks v1.00 · 박스 플롯 · Box Plot Peek (box-plot-peek)
+     https://blocks.vizney.com/ko/cards/box-plot-peek.html · © 2026 Vizney · MIT License
+     <body> 안 원하는 자리에 붙여 넣으면 그려집니다. 데이터는 아래 JSON만 바꾸세요. -->
 <style>
 @font-face { font-family: 'Vizney Blocks Sans'; font-weight: 400; src: local('Spoqa Han Sans Neo Regular'), url(https://cdn.jsdelivr.net/gh/spoqa/spoqa-han-sans@latest/Subset/SpoqaHanSansNeo/SpoqaHanSansNeo-Regular.woff2) format('woff2'), url(https://cdn.jsdelivr.net/gh/spoqa/spoqa-han-sans@latest/Subset/SpoqaHanSansNeo/SpoqaHanSansNeo-Regular.woff) format('woff'); }
 @font-face { font-family: 'Vizney Blocks Sans'; font-weight: 500; src: local('Spoqa Han Sans Neo Medium'), url(https://cdn.jsdelivr.net/gh/spoqa/spoqa-han-sans@latest/Subset/SpoqaHanSansNeo/SpoqaHanSansNeo-Medium.woff2) format('woff2'), url(https://cdn.jsdelivr.net/gh/spoqa/spoqa-han-sans@latest/Subset/SpoqaHanSansNeo/SpoqaHanSansNeo-Medium.woff) format('woff'); }
 @font-face { font-family: 'Vizney Blocks Sans'; font-weight: 700; src: local('Spoqa Han Sans Neo Bold'), url(https://cdn.jsdelivr.net/gh/spoqa/spoqa-han-sans@latest/Subset/SpoqaHanSansNeo/SpoqaHanSansNeo-Bold.woff2) format('woff2'), url(https://cdn.jsdelivr.net/gh/spoqa/spoqa-han-sans@latest/Subset/SpoqaHanSansNeo/SpoqaHanSansNeo-Bold.woff) format('woff'); }
-/* Vizney Blocks tokens: re-declare the same variables on your page's :root and they apply to every card. The card code stays as it is.
-   To match your screen, set the background (--vzb-card), the text (--vzb-ink), the accent (--vzb-primary), the type (--vzb-font, --vzb-title-*) and the corners (--vzb-radius*).
-   The gray steps (--vzb-ink-2 · muted · grid · track · other · base) and the badge and tooltip colors are mixed from the background, the text and the meaning colors, so they follow. Set one yourself and yours is used.
-   A variable set to initial is empty. Empty, the card uses the Vizney shape it gives each element; set, the whole group uses that value.
-   The colors come from Vizney's Figma palette: blue (#007aff), pink-red (#ff2d55) and orange (#ff9500) for data, green (#34c759) and red (#ff3b30) for good and bad.
-   With "theme": "dark" in the JSON, the .vzb-dark values below draw the card on Vizney black with yellow as the first color.
-   List: https://blocks.vizney.com/tokens.css */
+/* Vizney Blocks 토큰: 내 페이지의 :root에 같은 변수를 다시 적으면 모든 카드에 적용됩니다. 카드 코드는 고치지 않습니다.
+   내 화면에 맞출 때는 바탕(--vzb-card) · 글자(--vzb-ink) · 강조(--vzb-primary) · 서체(--vzb-font, --vzb-title-*) · 모서리(--vzb-radius*)를 적습니다.
+   회색 단계(--vzb-ink-2 · muted · grid · track · other · base)와 배지 · 툴팁 색은 바탕 · 글자 · 뜻 색을 섞어 만들어 함께 따라옵니다. 따로 적으면 적은 값을 씁니다.
+   initial로 둔 변수는 비어 있는 것입니다. 비어 있으면 카드가 요소마다 정한 Vizney 모양을 쓰고, 적으면 그 묶음 전체가 그 값을 씁니다.
+   색은 Vizney의 Figma 팔레트에서 고릅니다. 데이터는 파랑(#007aff) · 분홍빨강(#ff2d55) · 주황(#ff9500), 좋고 나쁨은 초록(#34c759) · 빨강(#ff3b30)입니다.
+   JSON에 "theme": "dark"를 적으면 아래 .vzb-dark 값으로 Vizney 검정 바탕에 노랑을 첫째 색으로 그립니다.
+   목록: https://blocks.vizney.com/ko/tokens.css */
 :where(:root) {
-  /* Type. Vizney Blocks Sans is the name of the @font-face inside the card (the Spoqa Han Sans Neo files). A browser fetches the files only when
-     some text is drawn in that name, so once --vzb-font is changed the card requests nothing from outside. */
-  --vzb-font: 'Vizney Blocks Sans', 'Spoqa Han Sans Neo', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;   /* every word on the card */
-  --vzb-title-font: initial;   /* the font of a chart card's title. Empty: --vzb-font */
-  --vzb-title-size: 17px;   /* title size. Anything under 12px is drawn at 12px */
-  --vzb-title-weight: 500;   /* title weight */
-  --vzb-title-case: none;   /* title case (text-transform): uppercase for capitals */
-  --vzb-title-tracking: normal;   /* title letter-spacing, such as 0.08em */
-  --vzb-sub-font: initial;   /* the font of the subtitle (period and basis). Empty: --vzb-font */
-  --vzb-sub-size: 14px;   /* subtitle size. Anything under 12px is drawn at 12px */
-  --vzb-sub-weight: 400;   /* subtitle weight */
-  --vzb-sub-case: none;   /* subtitle case */
-  --vzb-sub-tracking: normal;   /* subtitle letter-spacing */
-  /* Background and text. The gray steps are the text color mixed into the background (in brackets, the color the defaults give). */
-  --vzb-card: #ffffff;   /* card background; also the background of opened parts (calendar, list, distribution, download menu), the text on a picked chip or day, the outline of bar labels */
-  --vzb-edge: rgba(17, 24, 39, 0.05);   /* border of the card, opened parts and inputs */
-  --vzb-ink: #1b1b1b;   /* titles, values, headline figures. On controls, the fill of a picked chip or day, the thumbs and the download button */
-  --vzb-ink-2: color-mix(in srgb, var(--vzb-ink) 79.39%, var(--vzb-card));   /* (#4a4a4a) names, legends, text of unpicked chips */
-  --vzb-muted: color-mix(in srgb, var(--vzb-ink) 61.4%, var(--vzb-card));   /* (#737373) subtitle, units, axis ticks, light names, the connecting dots of Waterfall */
-  --vzb-grid: color-mix(in srgb, var(--vzb-ink) 8.77%, var(--vzb-card));   /* (#ebebeb) the baseline */
-  --vzb-track: color-mix(in srgb, var(--vzb-ink) 6.14%, var(--vzb-card));   /* (#f1f1f1) light fills: chips, buttons and the date button, the replay button, the bubble, the band of a picked row */
-  --vzb-other: color-mix(in srgb, var(--vzb-ink) 16.67%, var(--vzb-card));   /* (#d9d9d9) hovered fills, the slider rail and distribution bars, the scrubber */
-  --vzb-base: color-mix(in srgb, var(--vzb-ink) 25.88%, var(--vzb-card));   /* (#c4c4c4) reference bars: the totals of Waterfall, the bars under the limit in Bar Overflow */
-  /* Data colors */
-  --vzb-primary: #007aff;   /* first data color (blue): the picked item, the water of Funnel, the picked cells of Waffle, the picked line of Bump. Also the focus ring (when --vzb-focus is empty) */
-  --vzb-secondary: #ff2d55;   /* second data color (pink-red): the left group of Butterfly */
-  --vzb-tertiary: #ff9500;   /* third data color (orange) */
-  /* Meaning colors. good and bad paint only whether a change is good or bad; alert paints only warnings (over a limit, a wrong input, an error message).
-     Turn decreases gray and the part over a limit stays red. -tint (badge background) and -ink (text) mix the fill into the background and the text, so they follow. */
-  --vzb-good: #34c759;   /* fill of a good change: the increases of Waterfall. Palette green; 2.2:1 on white, so never for text */
-  --vzb-good-tint: color-mix(in srgb, var(--vzb-good) 10.04%, var(--vzb-card));   /* (#ebf9ee) background of a good-change badge */
-  --vzb-good-ink: color-mix(in srgb, var(--vzb-good) 58.97%, var(--vzb-ink));   /* (#2a8040) text of a good change (badges, the bubble), 4.9:1 on white */
-  --vzb-bad: #ff3b30;   /* fill of a bad change: the decreases of Waterfall. Palette red */
-  --vzb-bad-tint: color-mix(in srgb, var(--vzb-bad) 10.17%, var(--vzb-card));   /* (#ffebea) background of a bad-change badge */
-  --vzb-bad-ink: color-mix(in srgb, var(--vzb-bad) 77.3%, var(--vzb-ink));   /* (#cb342b) text of a bad change, 5.2:1 on white */
-  --vzb-alert: #ff3b30;   /* fill of a warning: the part over the limit in Bar Overflow and its key, the border of a wrong date. Palette red */
-  --vzb-alert-ink: color-mix(in srgb, var(--vzb-alert) 77.3%, var(--vzb-ink));   /* (#cb342b) text of a warning: the amount over, error messages */
-  /* Tooltip and focus */
-  --vzb-tip: var(--vzb-ink);   /* (#1b1b1b) tooltip background */
-  --vzb-tip-ink: var(--vzb-card);   /* (#ffffff) tooltip text; names and notes are 72% of it */
-  --vzb-focus: initial;   /* keyboard focus ring. Empty: --vzb-primary. Set it when the accent is close to the background (lime on white) */
-  /* Shape */
-  --vzb-radius: 18px;   /* card corners. Floating parts (tooltip 8, calendar and list 16, distribution 12) and the focus outline (4) take the smaller of this and their own */
-  --vzb-radius-mark: initial;   /* corners of data marks: bar ends (4), waffle cells (2), the bubble (7), share pills (12), change badges (7), the band of a picked row (4), legend keys (2 · 3). 0 squares them all */
-  --vzb-radius-control: initial;   /* corners of controls: chips and the date and list buttons (pills), icon buttons and thumbs (circles), inputs (10), period buttons, day cells, list rows. 0 squares them all */
-  --vzb-unit: 168px;   /* 1 height unit; a chart card is 1, 1.5 or 2 units tall */
-  --vzb-shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 18px 40px -22px rgba(17, 24, 39, 0.22);   /* card shadow; none for no shadow */
-  --vzb-shadow-float: initial;   /* shadow of floating parts (tooltip, calendar, list, distribution, download menu). Empty: the Vizney shadow of each; none for no shadow */
-  /* Motion. What moves decides the value. A spring is two numbers, 'stiffness damping' (stiffer is faster; less damping bounces more).
-     Things you touch: Follow · Settle · Pop · Fade · Press. Things that carry a value: Move (never overshoots: a height or a position
-     is the value, so a bounce shows a wrong value for a moment). Rhythm: Lead · Seq · Rest. Move what sits around the cards
-     (KPI tiles, tables, tabs) with the same values and the screen reads as made by one hand. */
-  --vzb-follow: 1000 63;   /* Follow: sticks to the pointer while held (the slider thumb). No overshoot */
-  --vzb-settle: 340 26;   /* Settle: lands when let go, opened or widened (calendar, list, menu, rolling digits). 4% overshoot */
-  --vzb-pop: 520 21;   /* Pop: a released button, a picked day or chip, a surfacing label. Not a value, so it bounces. 20% overshoot */
-  --vzb-move: 200 28.3;   /* Move: what carries a value, such as a bar height, goes to its place. No overshoot (damping = 2√stiffness) */
-  --vzb-fade: 0.14s;   /* Fade: the time opacity and color take, the same in and out */
-  --vzb-press: 0.08s;   /* Press: the time to sink when pressed. Released, it comes back with Pop */
-  --vzb-lead: 400ms;   /* Lead: the wait before a chart card starts once it is in view */
-  --vzb-seq: 1200ms;   /* Seq: the whole time items take to move in turn, shared out among them */
-  --vzb-rest: 2600ms;   /* Rest: the pause before a looping card (the gallery) starts again */
-  /* The six below are the CSS transition time (-t) and curve (-e) worked out from the springs above. Do not edit them: change the
-     springs and the cards work them out again. */
+  /* 글꼴. Vizney Blocks Sans는 카드에 든 @font-face의 이름입니다(Spoqa Han Sans Neo 파일). 브라우저는 이 이름으로 그리는 글자가 있을 때만 파일을 받으므로,
+     --vzb-font를 바꾸면 카드는 밖으로 아무것도 요청하지 않습니다. */
+  --vzb-font: 'Vizney Blocks Sans', 'Spoqa Han Sans Neo', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;   /* 카드의 모든 글자 */
+  --vzb-title-font: initial;   /* 차트 카드 제목의 글꼴. 비우면 --vzb-font */
+  --vzb-title-size: 17px;   /* 제목 크기. 12px보다 작게 적어도 12px로 그립니다 */
+  --vzb-title-weight: 500;   /* 제목 굵기 */
+  --vzb-title-case: none;   /* 제목 대소문자(text-transform). uppercase면 대문자 */
+  --vzb-title-tracking: normal;   /* 제목 자간(letter-spacing). 예: 0.08em */
+  --vzb-sub-font: initial;   /* 부제(기간 · 기준)의 글꼴. 비우면 --vzb-font */
+  --vzb-sub-size: 14px;   /* 부제 크기. 12px보다 작게 적어도 12px로 그립니다 */
+  --vzb-sub-weight: 400;   /* 부제 굵기 */
+  --vzb-sub-case: none;   /* 부제 대소문자 */
+  --vzb-sub-tracking: normal;   /* 부제 자간 */
+  /* 바탕과 글자. 회색 단계는 글자색을 바탕에 섞은 값입니다(괄호 안은 기본값에서 나오는 색). */
+  --vzb-card: #ffffff;   /* 카드 바탕. 펼친 창(달력 · 목록 · 분포 창 · 내려받기 메뉴)의 바탕, 고른 칩 · 날짜 위의 글자, 막대 글자의 테두리 */
+  --vzb-edge: rgba(17, 24, 39, 0.05);   /* 카드 · 펼친 창 · 입력칸의 테두리 */
+  --vzb-ink: #1b1b1b;   /* 제목 · 값 · 대표 수치. 컨트롤에서는 고른 칩 · 날짜, 손잡이, 내려받기 단추의 면 */
+  --vzb-ink-2: color-mix(in srgb, var(--vzb-ink) 79.39%, var(--vzb-card));   /* (#4a4a4a) 이름 · 범례 · 고르지 않은 칩의 글자 */
+  --vzb-muted: color-mix(in srgb, var(--vzb-ink) 61.4%, var(--vzb-card));   /* (#737373) 부제 · 단위 · 축 눈금 · 옅은 이름, Waterfall의 잇는 점 */
+  --vzb-grid: color-mix(in srgb, var(--vzb-ink) 8.77%, var(--vzb-card));   /* (#ebebeb) 바닥선 */
+  --vzb-track: color-mix(in srgb, var(--vzb-ink) 6.14%, var(--vzb-card));   /* (#f1f1f1) 옅은 면: 칩 · 단추 · 날짜 단추의 면, 다시 보기 단추, 말풍선 바탕, 짚은 줄의 띠 */
+  --vzb-other: color-mix(in srgb, var(--vzb-ink) 16.67%, var(--vzb-card));   /* (#d9d9d9) 마우스를 올린 면, 슬라이더 레일 · 분포 막대, 구간 막대 */
+  --vzb-base: color-mix(in srgb, var(--vzb-ink) 25.88%, var(--vzb-card));   /* (#c4c4c4) 기준 막대: Waterfall 합계 막대, Bar Overflow 한도 아래 막대 */
+  /* 데이터 색 */
+  --vzb-primary: #007aff;   /* 첫째 데이터 색(파랑): 짚을 항목, Funnel의 물, Waffle의 짚을 칸, Bump의 짚을 선. 포커스 링도 이 색(--vzb-focus를 비웠을 때) */
+  --vzb-secondary: #ff2d55;   /* 둘째 데이터 색(분홍빨강): Butterfly의 왼쪽 그룹 */
+  --vzb-tertiary: #ff9500;   /* 셋째 데이터 색(주황) */
+  /* 뜻 색. good · bad는 증감의 좋고 나쁨만, alert는 주의(한도 초과 · 입력 오류 · 오류 문구)만 칠합니다. 감소를 회색으로 바꿔도 한도 초과는 빨강으로 남습니다.
+     -tint(배지 바탕)와 -ink(글자)는 면 색을 바탕 · 글자색에 섞어 따라옵니다. */
+  --vzb-good: #34c759;   /* 좋아진 증감의 면: Waterfall의 늘린 막대. 팔레트 초록. 흰 바탕 대비 2.2:1로 옅어 글자에는 쓰지 않습니다 */
+  --vzb-good-tint: color-mix(in srgb, var(--vzb-good) 10.04%, var(--vzb-card));   /* (#ebf9ee) 좋은 증감 배지의 바탕 */
+  --vzb-good-ink: color-mix(in srgb, var(--vzb-good) 58.97%, var(--vzb-ink));   /* (#2a8040) 좋은 증감의 글자(배지, 말풍선). 흰 바탕 대비 4.9:1 */
+  --vzb-bad: #ff3b30;   /* 나빠진 증감의 면: Waterfall의 줄인 막대. 팔레트 빨강 */
+  --vzb-bad-tint: color-mix(in srgb, var(--vzb-bad) 10.17%, var(--vzb-card));   /* (#ffebea) 나쁜 증감 배지의 바탕 */
+  --vzb-bad-ink: color-mix(in srgb, var(--vzb-bad) 77.3%, var(--vzb-ink));   /* (#cb342b) 나쁜 증감의 글자. 흰 바탕 대비 5.2:1 */
+  --vzb-alert: #ff3b30;   /* 주의의 면: Bar Overflow의 넘친 구간과 견본, 잘못 친 날짜의 테두리. 팔레트 빨강 */
+  --vzb-alert-ink: color-mix(in srgb, var(--vzb-alert) 77.3%, var(--vzb-ink));   /* (#cb342b) 주의의 글자: 넘친 양, 오류 문구 */
+  /* 툴팁과 포커스 */
+  --vzb-tip: var(--vzb-ink);   /* (#1b1b1b) 툴팁 바탕 */
+  --vzb-tip-ink: var(--vzb-card);   /* (#ffffff) 툴팁 글자. 이름과 설명은 이 색의 72% */
+  --vzb-focus: initial;   /* 키보드 포커스 링. 비우면 --vzb-primary. 강조색이 바탕과 비슷하면(흰 바탕의 라임) 따로 적습니다 */
+  /* 모양 */
+  --vzb-radius: 18px;   /* 카드 모서리. 떠 있는 창(툴팁 8 · 달력 · 목록 16 · 분포 창 12)과 포커스 테두리(4)는 이 값과 제 값 중 작은 쪽 */
+  --vzb-radius-mark: initial;   /* 데이터 표시의 모서리: 막대 끝(4), 와플 칸(2), 말풍선(7), 비율 알약(12), 증감 배지(7), 짚은 줄의 띠(4), 범례 견본(2 · 3). 0이면 모두 각지게 */
+  --vzb-radius-control: initial;   /* 조작부의 모서리: 칩 · 날짜 · 목록 단추(알약), 아이콘 단추와 손잡이(원), 입력칸(10), 기간 단추, 날짜 칸, 목록 줄. 0이면 모두 각지게 */
+  --vzb-unit: 168px;   /* 높이 1단위. 차트 카드의 높이는 1 · 1.5 · 2단위 가운데 하나입니다 */
+  --vzb-shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 18px 40px -22px rgba(17, 24, 39, 0.22);   /* 카드 그림자. none이면 없음 */
+  --vzb-shadow-float: initial;   /* 떠 있는 창(툴팁 · 달력 · 목록 · 분포 창 · 내려받기 메뉴)의 그림자. 비우면 요소마다 Vizney 그림자, none이면 없음 */
+  /* 움직임. 무엇이 움직이느냐에 따라 값이 정해집니다. 스프링은 '세기 잦아듦' 두 숫자로 적습니다(세기가 클수록 빠르고, 잦아듦이 작을수록 더 튑니다).
+     손이 닿는 것: Follow · Settle · Pop · Fade · Press. 값을 나타내는 것: Move(넘치지 않습니다. 높이나 자리가 곧 값이라, 튀면 잠깐 틀린 값을 보입니다).
+     리듬: Lead · Seq · Rest. 카드 밖의 요소(KPI 타일, 표, 탭)도 같은 값으로 움직이면 화면이 한 손으로 만든 것처럼 보입니다. */
+  --vzb-follow: 1000 63;   /* Follow: 끄는 동안 손에 붙어 따라갑니다(슬라이더 손잡이). 넘침 없음 */
+  --vzb-settle: 340 26;   /* Settle: 놓이거나 열리거나 넓어질 때 자리를 잡습니다(달력 · 목록 · 메뉴 · 굴러가는 숫자). 넘침 4% */
+  --vzb-pop: 520 21;   /* Pop: 눌렸다 놓인 단추, 고른 날짜와 칩, 떠오르는 말풍선. 값이 아니므로 튑니다. 넘침 20% */
+  --vzb-move: 200 28.3;   /* Move: 막대 높이처럼 값을 나타내는 것이 제자리로 갑니다. 넘침 없음(잦아듦 = 2√세기) */
+  --vzb-fade: 0.14s;   /* Fade: 투명도와 색이 바뀌는 시간. 나타날 때와 사라질 때 같습니다 */
+  --vzb-press: 0.08s;   /* Press: 눌리는 순간 들어가는 시간. 놓으면 Pop으로 돌아옵니다 */
+  --vzb-lead: 400ms;   /* Lead: 차트 카드가 화면에 들어와 움직이기 전의 뜸 */
+  --vzb-seq: 1200ms;   /* Seq: 항목이 차례로 움직일 때의 전체 시간. 항목 수로 나눠 간격을 정합니다 */
+  --vzb-rest: 2600ms;   /* Rest: 되풀이하는 카드(갤러리)가 다시 시작하기 전의 쉼 */
+  /* 아래 여섯은 위 스프링에서 계산한 CSS 전환의 시간(-t)과 곡선(-e)입니다. 직접 고치지 않습니다. 위 값을 바꾸면 카드가 다시 계산해 씁니다. */
   --vzb-settle-t: 0.39s;
   --vzb-settle-e: linear(0, 0.023, 0.081, 0.164, 0.26, 0.362, 0.463, 0.56, 0.65, 0.731, 0.801, 0.861, 0.91, 0.95, 0.981, 1.005, 1.022, 1.033, 1.04, 1.043, 1.044, 1.042, 1.039, 1.036, 1.031, 1.027, 1.022, 1.018, 1.014, 1.011, 1.008, 1.005, 1);
   --vzb-pop-t: 0.52s;
@@ -109,34 +82,34 @@
   --vzb-move-e: linear(0, 0.024, 0.083, 0.161, 0.248, 0.335, 0.419, 0.498, 0.569, 0.633, 0.689, 0.737, 0.78, 0.816, 0.846, 0.872, 0.894, 0.913, 0.928, 0.941, 0.951, 0.96, 0.967, 0.973, 0.978, 0.982, 0.985, 0.988, 0.99, 0.992, 0.994, 0.995, 1);
 }
 
-/* Dark ("theme": "dark"): it picks the Vizney black background, so the card sets the same variables again inside itself, and colors on :root do not reach it.
-   To match your screen, leave theme empty even on a dark screen and set the background, text and accent on :root. To change this block, write .vzb-dark { … } on your page (it is :where, so yours wins).
-   Yellow, white and gray pass a color vision simulation (closest pair ΔE 14.9) and a contrast check against the card.
-   Good and bad are the same green (#34c759) and red (#ff3b30) as on white, and on black they serve as text too (7.8:1 and 4.9:1). */
+/* 어두운 바탕("theme": "dark"): Vizney 검정 바탕을 고르는 값이라, 같은 변수를 카드 안에서 다시 정합니다. 그래서 :root에 적은 색은 이 카드에 닿지 않습니다.
+   내 화면에 맞출 때는 어두운 화면이라도 theme을 비우고 :root에 바탕 · 글자 · 강조색을 적습니다. 이 블록을 고치려면 페이지에 .vzb-dark { … }를 적습니다(:where라 페이지 쪽이 이깁니다).
+   노랑 · 흰색 · 회색은 색각 시뮬레이션(가장 가까운 쌍 ΔE 14.9)과 바탕 대비 검사를 통과합니다.
+   좋고 나쁨은 밝은 바탕과 같은 초록(#34c759) · 빨강(#ff3b30)이고, 검정 바탕에서는 글자에도 그대로 씁니다(대비 7.8:1 · 4.9:1). */
 :where(.vzb-dark) {
-  --vzb-card: #1b1b1b;   /* card background (Vizney black) */
-  --vzb-edge: rgba(255, 255, 255, 0.08);   /* card border */
-  --vzb-ink: #f5f5f5;   /* title and headline figure */
-  --vzb-ink-2: color-mix(in srgb, var(--vzb-ink) 82.57%, var(--vzb-card));   /* (#cfcfcf) body text */
-  --vzb-muted: color-mix(in srgb, var(--vzb-ink) 58.72%, var(--vzb-card));   /* (#9b9b9b) subtitle, units, axis ticks */
-  --vzb-grid: color-mix(in srgb, var(--vzb-ink) 9.17%, var(--vzb-card));   /* (#2f2f2f) the baseline */
-  --vzb-track: color-mix(in srgb, var(--vzb-ink) 7.8%, var(--vzb-card));   /* (#2c2c2c) light fills */
-  --vzb-other: color-mix(in srgb, var(--vzb-ink) 22.94%, var(--vzb-card));   /* (#4d4d4d) hovered fills, rails */
-  --vzb-base: color-mix(in srgb, var(--vzb-ink) 36.7%, var(--vzb-card));   /* (#6b6b6b) reference bars */
-  --vzb-primary: #ffcc00;   /* first data color (Vizney yellow) */
-  --vzb-secondary: #f5f5f5;   /* second data color (white) */
-  --vzb-tertiary: #9b9b9b;   /* third data color (gray) */
-  --vzb-good: #34c759;   /* good change (palette green) */
-  --vzb-good-tint: color-mix(in srgb, var(--vzb-good) 16.24%, var(--vzb-card));   /* (#1f3725) good badge background */
-  --vzb-good-ink: var(--vzb-good);   /* text of a good change */
-  --vzb-bad: #ff3b30;   /* bad change (palette red) */
-  --vzb-bad-tint: color-mix(in srgb, var(--vzb-bad) 8.07%, var(--vzb-card));   /* (#2d1e1d) bad badge background (as much as keeps 4.5:1 for the text) */
-  --vzb-bad-ink: var(--vzb-bad);   /* text of a bad change */
-  --vzb-alert: #ff3b30;   /* warning (palette red) */
-  --vzb-alert-ink: var(--vzb-alert);   /* text of a warning */
-  --vzb-tip: color-mix(in srgb, var(--vzb-ink) 14.22%, var(--vzb-card));   /* (#3a3a3a) tooltip background */
-  --vzb-tip-ink: #ffffff;   /* tooltip text */
-  --vzb-shadow: none;   /* card shadow */
+  --vzb-card: #1b1b1b;   /* 카드 바탕(Vizney 검정) */
+  --vzb-edge: rgba(255, 255, 255, 0.08);   /* 카드 테두리 */
+  --vzb-ink: #f5f5f5;   /* 제목과 대표 수치 */
+  --vzb-ink-2: color-mix(in srgb, var(--vzb-ink) 82.57%, var(--vzb-card));   /* (#cfcfcf) 본문 글자 */
+  --vzb-muted: color-mix(in srgb, var(--vzb-ink) 58.72%, var(--vzb-card));   /* (#9b9b9b) 부제, 단위, 축 눈금 */
+  --vzb-grid: color-mix(in srgb, var(--vzb-ink) 9.17%, var(--vzb-card));   /* (#2f2f2f) 바닥선 */
+  --vzb-track: color-mix(in srgb, var(--vzb-ink) 7.8%, var(--vzb-card));   /* (#2c2c2c) 옅은 면 */
+  --vzb-other: color-mix(in srgb, var(--vzb-ink) 22.94%, var(--vzb-card));   /* (#4d4d4d) 마우스를 올린 면, 레일 */
+  --vzb-base: color-mix(in srgb, var(--vzb-ink) 36.7%, var(--vzb-card));   /* (#6b6b6b) 기준 막대 */
+  --vzb-primary: #ffcc00;   /* 첫째 데이터 색(Vizney 노랑) */
+  --vzb-secondary: #f5f5f5;   /* 둘째 데이터 색(흰색) */
+  --vzb-tertiary: #9b9b9b;   /* 셋째 데이터 색(회색) */
+  --vzb-good: #34c759;   /* 좋은 증감(팔레트 초록) */
+  --vzb-good-tint: color-mix(in srgb, var(--vzb-good) 16.24%, var(--vzb-card));   /* (#1f3725) 좋은 증감 배지의 바탕 */
+  --vzb-good-ink: var(--vzb-good);   /* 좋은 증감의 글자 */
+  --vzb-bad: #ff3b30;   /* 나쁜 증감(팔레트 빨강) */
+  --vzb-bad-tint: color-mix(in srgb, var(--vzb-bad) 8.07%, var(--vzb-card));   /* (#2d1e1d) 나쁜 증감 배지의 바탕(글자 대비 4.5:1을 지키는 만큼) */
+  --vzb-bad-ink: var(--vzb-bad);   /* 나쁜 증감의 글자 */
+  --vzb-alert: #ff3b30;   /* 주의(팔레트 빨강) */
+  --vzb-alert-ink: var(--vzb-alert);   /* 주의의 글자 */
+  --vzb-tip: color-mix(in srgb, var(--vzb-ink) 14.22%, var(--vzb-card));   /* (#3a3a3a) 툴팁 바탕 */
+  --vzb-tip-ink: #ffffff;   /* 툴팁 글자 */
+  --vzb-shadow: none;   /* 카드 그림자 */
 }
 /* 카드: 놓인 자리를 채웁니다. 폭은 자리의 폭이고, 높이는 1 · 1.5 · 2단위 가운데 하나를 바닥으로(단위 --vzb-unit, 카드마다 자기 CSS에서 정합니다)
    자리가 그보다 높으면 그 높이까지 늘어납니다. 높이가 정해진 요소 안에 두든(100%), 격자 · 플렉스 줄에서 옆 카드에 맞춰 늘어나든 같습니다.
@@ -246,11 +219,12 @@
 .vzb-tip .is-bad { color: color-mix(in srgb, var(--vzb-bad) 68%, var(--vzb-tip-ink)); font-weight: 700; }
 .vzb-tip .is-alert { color: color-mix(in srgb, var(--vzb-alert) 68%, var(--vzb-tip-ink)); font-weight: 700; }
 .vzb-key.is-tick { width: 2px; height: 12px; border-radius: min(var(--vzb-radius-mark, 1px), 1px); }
-/* Box Plot Spread: 높이 2단위. 세로 상자 수염 그림. 상자(Q1–Q3)는 굵기 56px까지, 모서리는 --vzb-radius-mark이고 짚은 그룹만 첫째 색(--vzb-primary), 나머지는 회색(--vzb-base)입니다.
+/* Box Plot Peek: 높이 2단위. 세로 상자 수염 그림. 상자(Q1–Q3)는 굵기 56px까지, 모서리는 --vzb-radius-mark이고 짚은 그룹만 첫째 색(--vzb-primary), 나머지는 회색(--vzb-base)입니다.
    중앙값 선은 글자색 2px이고 카드 바탕색 선을 아래에 깔아 상자 위에서도 또렷이 갈립니다. 수염과 이상치 점은 상자와 같은 색입니다.
-   눈금 값은 왼쪽에 12px 옅게, 그룹 이름은 바닥선 아래 12px로 적습니다. 그룹을 짚으면 나머지는 옅어집니다.
-   그래프 아래 줄에는 다시 보기 단추와 카드가 계산한 한 줄(짚은 그룹의 사분위 범위와 범위)을 둡니다. */
-.vzb-card[data-vzb="box-plot-spread"] { min-height: max(var(--vzb-unit) * 2, 100%); }   /* 2단위가 바닥이고, 놓인 자리가 더 높으면 그 높이를 채웁니다 */
+   눈금 값은 왼쪽에 12px 옅게, 그룹 이름은 바닥선 아래 12px로 적습니다.
+   원래 값의 점은 상자 안에 숨어 있다가, 그룹을 짚으면 상자의 가운데 줄에서 좌우로 나와 서고 상자와 수염은 회색 밑그림으로 물러납니다.
+   그래프 아래 줄에는 짚은 그룹의 중앙값 · Q1 – Q3 · 범위 · 표본 수를 이름표(12px)와 값(14px 굵게)으로 적습니다. */
+.vzb-card[data-vzb="box-plot-peek"] { min-height: max(var(--vzb-unit) * 2, 100%); }   /* 2단위가 바닥이고, 놓인 자리가 더 높으면 그 높이를 채웁니다 */
 .vzb-bp.vzb-foot { padding-top: 12px; }
 .vzb-bp-svg { display: block; overflow: visible; font-family: var(--vzb-font); }
 .vzb-bp-grid { stroke: var(--vzb-grid); stroke-width: 1; }
@@ -262,48 +236,47 @@
 .vzb-bp-wh { fill: none; stroke: var(--vzb-base); stroke-width: 1.5; transition: stroke var(--vzb-fade); }
 .vzb-bp-dot { fill: var(--vzb-base); transition: fill var(--vzb-fade); }
 .vzb-bp-grp.is-focus .vzb-bp-box, .vzb-bp-grp.is-focus .vzb-bp-dot { fill: var(--vzb-primary); }
+.vzb-bp-pt { fill: var(--vzb-primary); stroke: var(--vzb-card); stroke-width: 1; }   /* 숨었다 나오는 점(원래 값): 겹친 점도 하나씩 세어지게 카드 바탕색 테두리를 두릅니다 */
+.vzb-bp-grp.is-focus.is-peek .vzb-bp-box, .vzb-bp-grp.is-peek .vzb-bp-box { fill: var(--vzb-other); }   /* 점이 나와 있는 동안: 상자와 수염은 색을 점에게 넘기고 회색 밑그림으로 물러납니다 */
+.vzb-bp-grp.is-focus.is-peek .vzb-bp-wh, .vzb-bp-grp.is-peek .vzb-bp-wh { stroke: var(--vzb-base); }
+.vzb-bp-grp.is-peek .vzb-bp-mh { opacity: 0; }   /* 중앙값 선 밑의 바탕색 띠가 점을 지우지 않게 */
 .vzb-bp-grp.is-focus .vzb-bp-wh { stroke: var(--vzb-primary); }
-.vzb-bp-mh { stroke: var(--vzb-card); stroke-width: 5; }
+.vzb-bp-mh { stroke: var(--vzb-card); stroke-width: 5; transition: opacity var(--vzb-fade); }
 .vzb-bp-ml { stroke: var(--vzb-ink); stroke-width: 2; }
 .vzb-bp-grp { transition: opacity var(--vzb-fade); }
-.vzb-bp-svg.is-hover .vzb-bp-grp:not(.is-on) { opacity: 0.3; }
-.vzb-bp-ctl { display: flex; align-items: center; gap: 10px; min-height: 28px; margin-top: 8px; }
-.vzb-card[data-vzb="box-plot-spread"] .vzb-hd { position: relative; padding-right: 40px; }   /* 오른쪽 위 다시 보기 단추 자리 */
-.vzb-bp-btn { position: absolute; top: -4px; right: 0; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--vzb-radius-control, 50%); background: var(--vzb-track); color: var(--vzb-ink); cursor: pointer; }
-.vzb-bp-btn:hover { background: var(--vzb-other); }
-.vzb-bp-btn:focus-visible { outline: 2px solid var(--vzb-focus, var(--vzb-primary)); outline-offset: 2px; }
-.vzb-bp-ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.vzb-bp-sum { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; color: var(--vzb-ink); font-variant-numeric: tabular-nums; }
 .vzb-bp-none { margin: auto 0; color: var(--vzb-muted); text-align: center; }
-.vzb-bp-key { display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: min(var(--vzb-radius-mark, 2px), 2px); background: var(--vzb-primary); }
+.vzb-bp-ctl { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 10px; }
+.vzb-bp-stat { display: flex; flex-direction: column; min-width: 0; }
+.vzb-bp-lab { font-size: 12px; line-height: 16px; color: var(--vzb-muted); white-space: nowrap; }
+.vzb-bp-val { display: block; font-size: 14px; line-height: 20px; font-weight: 700; color: var(--vzb-ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vzb-bp-u { margin-left: 1px; font-size: 12px; font-weight: 400; color: var(--vzb-muted); }
 </style>
-<div class="vzb-card" data-vzb="box-plot-spread">
+<div class="vzb-card" data-vzb="box-plot-peek">
 <script type="application/json">
 {
-  "title": "Order Value by Category",
-  "subtitle": "Delivered orders, last 90 days",
-  "lang": "en",
-  "format": "usd",
+  "title": "카테고리별 주문 금액",
+  "subtitle": "최근 90일간 배송 완료된 주문",
+  "unit": "원",
   "groups": [
     {
-      "name": "Grocery",
-      "values": [10, 11, 11, 11, 12, 12, 12, 12, 13, 13, 13, 14, 15, 15, 15, 16, 16, 17, 18, 18, 18, 18, 19, 21, 21, 21, 22, 23, 39]
+      "name": "식료품",
+      "values": [10000, 11000, 11000, 11000, 12000, 12000, 12000, 12000, 13000, 13000, 13000, 14000, 15000, 15000, 15000, 16000, 16000, 17000, 18000, 18000, 18000, 18000, 19000, 21000, 21000, 21000, 22000, 23000, 39000]
     },
     {
-      "name": "Beauty",
-      "values": [10, 12, 12, 13, 16, 17, 19, 19, 20, 20, 20, 21, 21, 23, 23, 24, 24, 24, 26, 26, 27, 27, 29, 29, 30, 30, 36, 37, 41, 62, 66, 67]
+      "name": "뷰티",
+      "values": [10000, 12000, 12000, 13000, 16000, 17000, 19000, 19000, 20000, 20000, 20000, 21000, 21000, 23000, 23000, 24000, 24000, 24000, 26000, 26000, 27000, 27000, 29000, 29000, 30000, 30000, 36000, 37000, 41000, 62000, 66000, 67000]
     },
     {
-      "name": "Apparel",
-      "values": [15, 19, 21, 21, 22, 23, 23, 24, 28, 29, 30, 30, 31, 31, 32, 33, 34, 35, 35, 36, 37, 40, 45, 46, 48, 48, 50, 54, 54, 65, 76, 77, 82, 89, 108]
+      "name": "의류",
+      "values": [15000, 19000, 21000, 21000, 22000, 23000, 23000, 24000, 28000, 29000, 30000, 30000, 31000, 31000, 32000, 33000, 34000, 35000, 35000, 36000, 37000, 40000, 45000, 46000, 48000, 48000, 50000, 54000, 54000, 65000, 76000, 77000, 82000, 89000, 108000]
     },
     {
-      "name": "Home",
-      "values": [23, 30, 30, 32, 33, 33, 34, 34, 34, 34, 37, 44, 44, 49, 51, 54, 56, 58, 60, 66, 66, 67, 68, 71, 78, 80, 80, 84, 89, 90, 92, 92, 97, 107, 108, 151, 168]
+      "name": "생활용품",
+      "values": [23000, 30000, 30000, 32000, 33000, 33000, 34000, 34000, 34000, 34000, 37000, 44000, 44000, 49000, 51000, 54000, 56000, 58000, 60000, 66000, 66000, 67000, 68000, 71000, 78000, 80000, 80000, 84000, 89000, 90000, 92000, 92000, 97000, 107000, 108000, 151000, 168000]
     },
     {
-      "name": "Electronics",
-      "values": [23, 36, 36, 38, 41, 44, 45, 47, 50, 52, 63, 69, 73, 74, 77, 80, 80, 97, 99, 101, 107, 108, 116, 129, 131, 132, 132, 133, 164, 173, 178, 184, 196]
+      "name": "전자기기",
+      "values": [23000, 36000, 36000, 38000, 41000, 44000, 45000, 47000, 50000, 52000, 63000, 69000, 73000, 74000, 77000, 80000, 80000, 97000, 99000, 101000, 107000, 108000, 116000, 129000, 131000, 132000, 132000, 133000, 164000, 173000, 178000, 184000, 196000]
     }
   ]
 }
@@ -366,14 +339,16 @@
     '%1. 그룹 %2개, 항목 %3개. 가장 큰 그룹은 %4(%5)입니다. 좌우 화살표로 항목을 옮기고 Enter로 그 그룹에 들어가며 Esc로 돌아옵니다. 모든 값은 이어지는 표에 있습니다.': '%1. %2 groups, %3 items. The largest group is %4 (%5). Use the left and right arrows to move between items, Enter to go into its group and Escape to go back. Every value is in the table that follows.',
     '%1. %2: 항목 %3개, 전체의 %4입니다. 좌우 화살표로 항목을 옮기고 Esc로 전체 그룹으로 돌아갑니다. 모든 값은 이어지는 표에 있습니다.': '%1. %2: %3 items, %4 of all. Use the left and right arrows to move between items and Escape to go back to all groups. Every value is in the table that follows.',
     'points를 확인하세요.': 'Check points.', 'points에 항목을 3개 이상 적으세요.': 'List at least 3 points in points.', '가로축': 'X axis', '세로축': 'Y axis', '크기': 'Size', '추세선': 'Trend',
-    '상관계수 · %s개 항목': 'Correlation (r) · %s items', '%1 · %2 기준 %3개 중 %4위': '%1 · #%4 of %3 by %2', '%1 · 평균 %2 대비': '%1 vs average %2', '추세선 위': 'On the trend', '추세선보다 %s 높음': '%s above the trend', '추세선보다 %s 낮음': '%s below the trend',
-    '%1. 점 %2개, 상관계수 %3. 좌우 화살표로 점을 %4 순서대로 옮기고 Enter로 고르며 Esc로 풉니다. 모든 값은 이어지는 표에 있습니다.': '%1. %2 points, correlation %3. Use the left and right arrows to move between points in order of %4, Enter to pick one and Escape to let go. Every value is in the table that follows.',
+    '추세선 대비': 'Vs. the trend', 'band에 띠의 반폭을 0 이상의 숫자로 적으세요.': 'Set band to the half-width of the band as a number of 0 or more.', '모두 %1 %2 안': 'All within the %1 %2', '%1개 중 %2개 %3 %4 밖': '%2 of %1 outside the %3 %4', '%1 · %2 %3 대비': '%1 vs %2 %3', '%1 %2 밖': 'Outside the %1 %2', '%1 %2 안': 'Within the %1 %2',
+    '%1. 점 %2개 가운데 %3개가 %4 %5 밖입니다. 좌우 화살표로 점을 %6 순서대로 옮기고 Enter로 고르며 Esc로 풉니다. 모든 값은 이어지는 표에 있습니다.': '%1. %3 of %2 points are outside the %4 %5. Use the left and right arrows to move between points in order of %6, Enter to pick one and Escape to let go. Every value is in the table that follows.',
+    '%1 · 평균 %2 대비': '%1 vs average %2', 
+    
     'value · min · max를 확인하세요.': 'Check value, min and max.', 'zones의 to는 오름차순 숫자로, tone은 bad · near · good으로 적으세요.': 'Write the to of zones as ascending numbers and the tone as bad, near or good.',
     '나쁨': 'Poor', '보통': 'Fair', '좋음': 'Good', '범위의 %s': '%s of range', '%1~%2': '%1 to %2', '값의 범위': 'Range', '범위 안 위치': 'Position in range', '범위 %s': 'Range %s', '범위 %1의 %2': '%2 of the range %1',
     '%s 구간': 'In the %s band', '지금 값이 이 구간에 있음': 'The current value is in this band', '%s 더 가면 이 구간': '%s more to reach this band', '%s 내려가면 이 구간': '%s lower to reach this band',
     '%1. %2, %3. 좌우 화살표로 구간을 옮깁니다. 모든 값은 이어지는 표에 있습니다.': '%1. %2, %3. Use the left and right arrows to move between bands. Every value is in the table that follows.', '%1. %2, %3. 모든 값은 이어지는 표에 있습니다.': '%1. %2, %3. Every value is in the table that follows.',
     '중앙값': 'Median', '최소': 'Min', '최대': 'Max', '표본 수': 'n', '이상치': 'Outliers', '표본 %s개': 'n = %s', '이상치 %s개': '%s outliers', '이상치 %s개|1': '%s outlier',
-    '사분위 범위 %s': 'IQR %s', '범위 %1 – %2': 'Range %1 – %2', '%1 · 사분위 범위 %2 · 범위 %3': '%1 · IQR %2 · range %3',
+    '범위 %1 – %2': 'Range %1 – %2', '범위|수염': 'Range',
     'groups에 그룹을 2~8개 적으세요.': 'List 2 to 8 groups in groups.', 'groups의 values에 숫자를 두 개 이상 적거나 min · q1 · median · q3 · max를 적으세요.': 'Write two or more numbers in values of each group, or write min, q1, median, q3 and max.',
     'min ≤ q1 ≤ median ≤ q3 ≤ max 순서로 적으세요.': 'Write them in the order min ≤ q1 ≤ median ≤ q3 ≤ max.',
     '%1. 그룹 %2개의 분포입니다. 사분위 범위가 가장 넓은 그룹은 %3입니다. 좌우 화살표로 그룹을 옮깁니다. 모든 값은 이어지는 표에 있습니다.': '%1. The distribution of %2 groups. The group with the widest IQR is %3. Use the left and right arrows to move between groups. Every value is in the table that follows.',
@@ -814,19 +789,19 @@
     return { show: go, at: () => idx, end };
   }
 
-  // Box Plot Spread: 그룹마다 한 측정값의 분포(퍼짐)를 상자 수염 그림으로 그립니다. 상자는 사분위(Q1–Q3), 상자 안의 선은 중앙값, 수염은 상자 밖 1.5 × 사분위 범위(IQR) 안에서
+  // Box Plot Peek: 그룹마다 한 측정값의 분포(퍼짐)를 상자 수염 그림으로 그립니다. 상자는 사분위(Q1–Q3), 상자 안의 선은 중앙값, 수염은 상자 밖 1.5 × 사분위 범위(IQR) 안에서
   // 가장 먼 값까지이고, 그 밖의 값은 이상치 점입니다. 같은 눈금에 그룹을 나란히 세워 어느 그룹이 한쪽으로 치우치고 얼마나 흩어졌는지 견줍니다.
   // 데이터는 두 가지입니다. groups[].values에 원래 값을 적으면 카드가 사분위(선형 보간: 정렬한 값에서 (n-1)×p 번째, 엑셀 QUARTILE.INC · R 7번과 같은 방법)와 수염 · 이상치를 계산합니다.
   // 이미 계산한 값이면 groups[]에 min · q1 · median · q3 · max(수염 끝)와 outliers(선택) · n(선택)을 적습니다. values가 있으면 values가 먼저입니다.
   // 짚을 그룹(focus)은 첫째 색, 나머지는 회색입니다. focus를 비우면 사분위 범위가 가장 넓은 그룹(가장 흩어진 그룹)을 짚습니다.
-  // 움직임: 그룹마다 중앙값 선이 먼저 그어지고, 상자가 그 선에서 Q1과 Q3로 벌어지고, 수염이 상자 끝에서 뻗고, 이상치 점이 튑니다. 그룹은 왼쪽부터 차례로 움직입니다.
-  // 값을 나타내는 상자와 수염은 넘치지 않고(Move), 이상치 점의 크기만 튑니다(Pop). 멈춘 장면만으로 모든 값이 읽힙니다. 카드가 화면에 보이면 한 번 움직이고,
-  // 다시 보기 단추로 되풀이합니다. data-vzb-loop 안(갤러리)에서는 끝에서 잠시 쉬고 되풀이합니다. 재생 중에 마우스를 올리거나 포커스하면 멈추지 않고 곧바로 마지막 장면까지 갑니다.
-  // 그룹을 짚으면 나머지가 옅어지고 툴팁이 Q1 → 중앙값 → Q3, 사분위 범위, 수염의 범위, 표본 수와 이상치 수를 적습니다(차트에는 눈금과 그룹 이름뿐이라 값을 툴팁이 모두 말합니다).
-  // 데이터가 바뀌어 다시 그릴 때(data-vzb-live)는 처음부터 재생하지 않고, 화면에 있던 상자와 수염이 그 자리(px)에서 새 값으로 옮겨 갑니다(Move: 넘치지 않음).
-  // 같은 이름의 그룹이 같은 상자입니다. 새 그룹은 0의 자리에서 자라고, 빠진 그룹은 흐려집니다. 자리가 바뀐 이상치만 옮겨 간 뒤 한 번 튑니다.
+  // 움직임(숨바꼭질): 원래 값의 점은 평소에 상자 안에 숨어 있다가, 그룹에 마우스를 올리면 상자의 가운데 줄에서 좌우로 나와 제 값의 높이에 서고(Settle),
+  // 다른 그룹으로 옮기거나 그래프를 벗어나면 가운데 줄로 숨습니다. 점이 나와 있는 동안 상자와 수염은 회색 밑그림으로 물러납니다. 점의 높이는 늘 값의 자리입니다.
+  // 화면에 보이면 뜸(Lead) 뒤에 짚을 그룹의 점이 나온 장면에서 멈춥니다. 누른 그룹은 머물고, Esc는 처음 그룹으로 돌아갑니다. data-vzb-loop 안(갤러리)에서는 그룹마다 차례로 점을 꺼냈다 숨깁니다.
+  // 그래프 아래 줄에 짚은 그룹의 중앙값 · Q1 – Q3 · 범위 · 표본 수를 적으므로 툴팁은 띄우지 않고 화면 낭독기에만 알립니다.
+  // 데이터가 바뀌어 다시 그릴 때(data-vzb-live)는 처음부터 재생하지 않고, 나와 있던 점이 숨은 뒤 화면에 있던 상자와 수염이 그 자리(px)에서 새 값으로 옮겨 가고(Move: 넘치지 않음),
+  // 다 옮겨 간 뒤 새 값의 점이 다시 나옵니다. 같은 이름의 그룹이 같은 상자입니다. 새 그룹은 0의 자리에서 자라고, 빠진 그룹은 흐려집니다.
   // 눈금이 함께 바뀌어도 상자는 화면에서 있던 자리에서 새 자리로 곧장 한 번에 갑니다. 아래 줄의 숫자는 화면의 상자를 그대로 세어 함께 바뀝니다.
-  mount('box-plot-spread', (card, d, f) => {
+  mount('box-plot-peek', (card, d, f) => {
     // 걸러서 남은 그룹이 없을 때(groups가 빈 배열)는 오류가 아니라 빈 화면입니다.
     if (Array.isArray(d.groups) && !d.groups.length) {
       head(card, d, f, null);
@@ -845,13 +820,13 @@
         const a = o.values.filter(fin).map(Number).sort((x, y) => x - y);
         if (a.length < 2) throw new Error(tx(d, 'groups의 values에 숫자를 두 개 이상 적거나 min · q1 · median · q3 · max를 적으세요.'));
         const q1 = quant(a, 0.25), q3 = quant(a, 0.75), iq = q3 - q1, inn = a.filter((v) => v >= q1 - 1.5 * iq && v <= q3 + 1.5 * iq);
-        st = { n: a.length, lo: inn.length ? inn[0] : q1, q1, med: quant(a, 0.5), q3, hi: inn.length ? inn[inn.length - 1] : q3, out: a.filter((v) => v < q1 - 1.5 * iq || v > q3 + 1.5 * iq) };
+        st = { n: a.length, lo: inn.length ? inn[0] : q1, q1, med: quant(a, 0.5), q3, hi: inn.length ? inn[inn.length - 1] : q3, out: a.filter((v) => v < q1 - 1.5 * iq || v > q3 + 1.5 * iq), vals: a };
       } else {
         const need = [o.min, o.q1, o.median, o.q3, o.max];
         if (!need.every(fin)) throw new Error(tx(d, 'groups의 values에 숫자를 두 개 이상 적거나 min · q1 · median · q3 · max를 적으세요.'));
         const [lo, q1, med, q3, hi] = need.map(Number);
         if (!(lo <= q1 && q1 <= med && med <= q3 && q3 <= hi)) throw new Error(tx(d, 'min ≤ q1 ≤ median ≤ q3 ≤ max 순서로 적으세요.'));
-        st = { n: fin(o.n) ? +o.n : null, lo, q1, med, q3, hi, out: (Array.isArray(o.outliers) ? o.outliers : []).filter(fin).map(Number).sort((x, y) => x - y) };
+        st = { n: fin(o.n) ? +o.n : null, lo, q1, med, q3, hi, out: (Array.isArray(o.outliers) ? o.outliers : []).filter(fin).map(Number).sort((x, y) => x - y), vals: null };
       }
       return Object.assign(st, { k, name, key: `${name}\n${(seenName[name] = (seenName[name] || 0) + 1)}` });
     });
@@ -865,7 +840,10 @@
     const raw = (hiV - loV) / 4, mag = 10 ** Math.floor(Math.log10(raw)), tstep = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((x) => x >= raw * 0.999);
     const dmin = Math.floor(loV / tstep + 1e-9) * tstep, dmax = Math.ceil(hiV / tstep - 1e-9) * tstep, ticks = [];
     for (let v = dmin; v <= dmax + tstep * 1e-6 && ticks.length < 9; v += tstep) ticks.push(+v.toFixed(10));
-    const sumOf = (name, iq, rg) => tx(d, '%1 · 사분위 범위 %2 · 범위 %3', name, show(f, iq), show(f, rg));
+
+    // 눈금 값: 원 단위 값의 눈금이 모두 만 원으로 나누어떨어지면 '5만'처럼 줄여 적습니다('200,000원'은 눈금 자리를 많이 차지합니다). 그 밖에는 값의 표기 그대로입니다.
+    const man = !d.format && d.unit === '원' && tstep >= 1e4 && ticks.every((v) => v % 1e4 === 0);
+    const tickOf = (v) => (man ? (v ? `${num(v / 1e4, 0)}만` : '0') : show(f, v));
 
     head(card, d, f, null);
     const foot = el('div', 'vzb-foot vzb-fill vzb-bp');
@@ -875,18 +853,32 @@
     plot.setAttribute('aria-label', tx(d, '%1. 그룹 %2개의 분포입니다. 사분위 범위가 가장 넓은 그룹은 %3입니다. 좌우 화살표로 그룹을 옮깁니다. 모든 값은 이어지는 표에 있습니다.', d.title || '', N, widest.name));
     const svg = svgEl('svg', { class: 'vzb-bp-svg', 'aria-hidden': 'true' });
     plot.append(svg);
-    const ctl = el('div', 'vzb-bp-ctl'), btn = el('button', 'vzb-bp-btn'), sumEl = el('p', 'vzb-bp-sum');
-    btn.type = 'button';
-    btn.setAttribute('aria-label', tx(d, '처음부터 다시'));
-    const ic = svgEl('svg', { class: 'vzb-bp-ic', viewBox: '0 0 16 16', 'aria-hidden': 'true' });
-    ic.append(svgEl('path', { d: 'M3.7 9a4.4 4.4 0 1 0 1.2-4.2' }), svgEl('path', { d: 'M4.6 2.6v2.6h2.6' }));
-    btn.append(ic);
-    let sumNow = null;
-    const setSum = (text) => { if (text !== sumNow) { sumNow = text; sumEl.replaceChildren(el('i', 'vzb-bp-key'), text); } };
-    setSum(sumOf(pointed.name, pointed.q3 - pointed.q1, pointed.hi - pointed.lo));
-    ctl.append(sumEl);
+    // 그래프 아래 줄: 짚은 그룹의 중앙값 · 가운데 절반(Q1 – Q3) · 수염의 범위 · 표본 수를 이름표와 값으로 적습니다. 값을 여기 다 적으므로 툴팁은 띄우지 않습니다(툴팁이 나온 점을 덮습니다).
+    // 줄의 높이는 늘 같아, 그룹을 옮겨도 그래프가 밀리지 않습니다.
+    const ctl = el('div', 'vzb-bp-ctl'), cells = {};
+    [['med', tx(d, '중앙값')], ['box', 'Q1 – Q3'], ['rng', tx(d, '범위|수염')], ['n', tx(d, '표본 수')]].forEach(([k, label]) => {
+      const c = el('div', 'vzb-bp-stat'), v = el('b', 'vzb-bp-val');
+      c.append(el('span', 'vzb-bp-lab', label), v);
+      ctl.append(c);
+      cells[k] = { v, now: null };
+    });
+    // 값 하나: 숫자는 14px 굵게, 단위는 12px로 적습니다. 눈금을 '만'으로 줄인 화면은 값도 만 원 단위(소수 한 자리까지)로 적습니다.
+    const allInt = items.every((it) => [it.lo, it.q1, it.med, it.q3, it.hi].every(Number.isInteger));
+    const partsOf = (v) => (man ? [num(v / 1e4, Math.abs(v) % 1e4 ? 1 : 0), '만'] : f.parts(v));
+    const setCell = (k, vals) => {
+      const ps = vals.map((v) => (typeof v === 'string' ? [v, ''] : partsOf(v))), key = ps.map((q) => q.join('')).join('–');
+      if (cells[k].now === key) return;
+      cells[k].now = key;
+      const out = [];
+      ps.forEach(([n, u], i) => { if (i) out.push(' – '); out.push(n); if (u) out.push(el('small', 'vzb-bp-u', u)); });
+      cells[k].v.replaceChildren(...out);
+    };
+    const setStats = (name, st, n) => {
+      const r = (v) => (allInt ? Math.round(v) : v);
+      setCell('med', [r(st.med)]); setCell('box', [r(st.q1), r(st.q3)]); setCell('rng', [r(st.lo), r(st.hi)]); setCell('n', [n == null ? '-' : num(n, 0)]);
+      ctl.setAttribute('aria-label', name);
+    };
     foot.append(plot, ctl);
-    card.querySelector('.vzb-hd').append(btn);   // 다시 보기 단추는 머리의 오른쪽 위
     card.append(foot);
     // 화면 낭독기용 표: 그룹 · 최소 · Q1 · 중앙값 · Q3 · 최대(수염 끝) · 표본 수 · 이상치
     const sr = el('div', 'vzb-sr'), table = el('table'), hr = el('tr');
@@ -900,68 +892,90 @@
     sr.append(table);
     card.append(sr);
 
-    // 그림: 눈금선과 눈금 값(왼쪽) · 그룹마다 수염 → 상자 → 중앙값 선(카드 바탕색 테두리로 상자 위에서도 또렷이) → 이상치 점 · 그룹 이름
+    // 그림: 눈금선과 눈금 값(왼쪽) · 그룹마다 수염 → 상자 → 중앙값 선(카드 바탕색 테두리로 상자 위에서도 또렷이) → 이상치 점 · 펼친 점(원래 값) · 그룹 이름
     const gridG = svgEl('g', {}), goneG = svgEl('g', {}), barsG = svgEl('g', {});
-    const tk = ticks.map((v) => ({ v, line: svgEl('line', { class: v === 0 ? 'vzb-bp-base' : 'vzb-bp-grid' }), tx: svgText(0, 0, show(f, v), 'vzb-bp-tick', 'end') }));
+    const tk = ticks.map((v) => ({ v, line: svgEl('line', { class: v === 0 ? 'vzb-bp-base' : 'vzb-bp-grid' }), tx: svgText(0, 0, tickOf(v), 'vzb-bp-tick', 'end') }));
     tk.forEach((t) => gridG.append(t.line, t.tx));
     const mk = (name) => {
-      const o = { g: svgEl('g', { class: 'vzb-bp-grp' }), wh: svgEl('path', { class: 'vzb-bp-wh' }), box: svgEl('rect', { class: 'vzb-bp-box' }), mh: svgEl('line', { class: 'vzb-bp-mh' }), ml: svgEl('line', { class: 'vzb-bp-ml' }), dots: svgEl('g', { class: 'vzb-bp-outs' }), nm: svgText(0, 0, name, 'vzb-bp-name', 'middle') };
-      o.g.append(o.wh, o.box, o.mh, o.ml, o.dots, o.nm);
+      const o = { g: svgEl('g', { class: 'vzb-bp-grp' }), wh: svgEl('path', { class: 'vzb-bp-wh' }), box: svgEl('rect', { class: 'vzb-bp-box' }), mh: svgEl('line', { class: 'vzb-bp-mh' }), ml: svgEl('line', { class: 'vzb-bp-ml' }), dots: svgEl('g', { class: 'vzb-bp-outs' }), sw: svgEl('g', { class: 'vzb-bp-sw' }), nm: svgText(0, 0, name, 'vzb-bp-name', 'middle') };
+      o.g.append(o.wh, o.box, o.mh, o.sw, o.ml, o.dots, o.nm);   // 원래 값의 점은 상자와 수염 위, 중앙값 선 아래에 둡니다. 점이 나와도 중앙값은 늘 보입니다
       return o;
     };
-    items.forEach((it) => { Object.assign(it, mk(it.name)); it.g.classList.toggle('is-focus', it.focus); barsG.append(it.g); });
+    items.forEach((it) => { Object.assign(it, mk(it.name)); barsG.append(it.g); });
     svg.append(gridG, goneG, barsG);
-    const fam = getComputedStyle(card).fontFamily, fx = (v) => v.toFixed(1), clamp = (v) => Math.max(0, Math.min(1, v));
-    const KS = ['lo', 'q1', 'med', 'q3', 'hi'], TOP = 8, NAMEH = 22, RD = 3.5;
+    const fam = getComputedStyle(card).fontFamily, fx = (v) => v.toFixed(1), clamp = (v) => Math.max(0, Math.min(1, v)), BIG = 1e9;
+    const KS = ['lo', 'q1', 'med', 'q3', 'hi'], TOP = 8, NAMEH = 22, RD = 3.5, RS = 3;
     let RB = 4;
-    // 시간표(밀리초): 처음의 뜸(Lead) · 그룹 사이 간격(Seq를 그룹 수로 나눔) · 한 단계(중앙값 선)가 가는 시간은 Move, 이상치의 튐은 Pop에서 읽습니다.
-    // 한 그룹은 중앙값 선(0) → 상자(0.6) → 수염(1.2) → 이상치(1.9) 단계 순서로 DUR의 배수만큼 늦게 시작합니다.
-    const M = motion(card), MOVE = M.curve('move'), POP = M.curve('pop');
-    const T0 = M.ms('lead'), STAG = Math.max(80, Math.min(220, M.ms('seq') / N)), DUR = MOVE.dur, POPDUR = POP.dur, GDUR = DUR * 1.9 + POPDUR, BIG = 1e9;
-    let W = 0, H = 0, y0 = 0, s = 1, slot = 1, gutL = 0, bw = 20, t = 0, FULL = 0, TOTAL = 0, popT = BIG;
-    // 옮겨 가기: 그룹마다 Q1 · 중앙값 · Q3 · 수염 끝의 높이(px)와 자리(sx, 그림 폭에 대한 비율)를 스프링(Move)으로 새 자리에 보냅니다. 눈금이 함께 바뀌어도 있던 자리와 새 자리 사이를 한 방향으로만 갑니다.
-    // 옮겨 가는 동안의 값은 그림에서 읽습니다: up은 1px이 나타내는 값이고, 높이의 차에 곱해 사분위 범위와 범위를 셉니다.
-    const [MK, MC] = M.pair('move'), FADE = M.ms('fade') || 1;
+    // 숨바꼭질: 원래 값(주문 하나하나)은 평소에 상자 안에 숨어 있습니다. 그룹을 짚으면 그 그룹의 점이 상자의 가운데 줄에서 좌우로 나와(Settle) 제 자리에 서고,
+    // 다른 그룹으로 옮기거나 그래프를 벗어나면 가운데 줄로 쏙 숨습니다(Fade의 시간, 넘치지 않음). 점의 높이는 처음부터 끝까지 그 값의 자리이고, 움직이는 것은 가로 자리와 크기뿐입니다.
+    // 점이 나오면 상자와 수염은 색을 점에게 넘기고 회색 밑그림으로 물러납니다(CSS의 is-peek). 색은 늘 한 곳에만 있습니다.
+    // 점은 상자 안(중앙값에 가까운 값)부터 바깥(꼬리)으로 차례로 나옵니다. 상자가 요약한 가운데 절반이 먼저 보이고, 그다음 퍼짐이 보이게 하기 위해서입니다.
+    const M = motion(card), OUT = M.curve('settle'), [MK, MC] = M.pair('move'), FADE = M.ms('fade') || 1;
+    const HIDE = Math.max(FADE, 160), SPREAD = Math.max(240, (M.ms('seq') || 1200) / 3);   // 숨는 시간, 차례로 나오는 데 걸리는 시간(가장 먼 점이 나오기 시작할 때까지)
+    let W = 0, H = 0, y0 = 0, s = 1, gutL = 0, bw = 20, cw = 1, span = 1, two = false;
     let from = before(card), moving = false, up = null, gone = [], oldDots = [];
-    const dotsOf = (o, cx, list, p, a) => {
+    let at = -1, pin = pointed.k, ready = false;   // at: 점이 나와 있는 그룹(-1이면 모두 숨음), pin: 마우스가 그래프를 벗어나면 돌아갈 그룹
+    const shown = () => items[at >= 0 ? at : pin];
+    items.forEach((it) => { it.on = false; it.pt = BIG; it.was = 0; it.off = []; it.dl = []; });
+    const dotsOf = (o, cx, list, a) => {
       while (o.dots.childNodes.length < list.length) o.dots.append(svgEl('circle', { class: 'vzb-bp-dot' }));
       while (o.dots.childNodes.length > list.length) o.dots.lastChild.remove();
       list.forEach((hh, i) => {
         const c = o.dots.childNodes[i];
-        c.setAttribute('cx', fx(cx));
-        c.setAttribute('cy', fx(y0 - hh));
-        c.setAttribute('r', fx(RD * Math.max(0, p)));
-        c.setAttribute('opacity', fx(clamp(p * 2) * a));
+        c.setAttribute('cx', fx(cx)); c.setAttribute('cy', fx(y0 - hh)); c.setAttribute('r', RD);
+        c.setAttribute('opacity', fx(a));
       });
     };
-    // 한 그룹을 그립니다. E는 지금 그려야 할 높이(px: 바닥에서 위로), ph는 중앙값 · 상자 · 수염의 진행(0~1)입니다.
-    const draw = (o, cx, E, ph) => {
-      const hw = (bw / 2) * clamp(ph.m), ym = y0 - E.med, eq = clamp(ph.b), eh = clamp(ph.w);
-      const q3 = E.med + (E.q3 - E.med) * eq, q1 = E.med + (E.q1 - E.med) * eq, hi = q3 + (E.hi - q3) * eh, lo = q1 - (q1 - E.lo) * eh, cw = bw * 0.3;
-      for (const l of [o.mh, o.ml]) {
-        l.setAttribute('x1', fx(cx - hw)); l.setAttribute('x2', fx(cx + hw));
-        l.setAttribute('y1', fx(ym)); l.setAttribute('y2', fx(ym));
-        l.setAttribute('opacity', ph.m > 0.01 ? 1 : 0);
-      }
-      const bh = q3 - q1;
-      o.box.setAttribute('x', fx(cx - bw / 2)); o.box.setAttribute('y', fx(y0 - q3));
+    const draw = (o, cx, E) => {
+      const hw = bw / 2, ym = y0 - E.med, ww = bw * 0.3;
+      for (const l of [o.mh, o.ml]) { l.setAttribute('x1', fx(cx - hw)); l.setAttribute('x2', fx(cx + hw)); l.setAttribute('y1', fx(ym)); l.setAttribute('y2', fx(ym)); }
+      const bh = E.q3 - E.q1;
+      o.box.setAttribute('x', fx(cx - hw)); o.box.setAttribute('y', fx(y0 - E.q3));
       o.box.setAttribute('width', fx(bw)); o.box.setAttribute('height', fx(Math.max(0, bh)));
-      o.box.setAttribute('rx', fx(Math.min(RB, bw / 2, Math.max(0, bh) / 2)));
+      o.box.setAttribute('rx', fx(Math.min(RB, hw, Math.max(0, bh) / 2)));
       o.box.setAttribute('opacity', bh >= 0.5 ? 1 : 0);
-      o.wh.setAttribute('d', eh > 0.01 ? `M${fx(cx)},${fx(y0 - q3)}V${fx(y0 - hi)}M${fx(cx - cw)},${fx(y0 - hi)}H${fx(cx + cw)}M${fx(cx)},${fx(y0 - q1)}V${fx(y0 - lo)}M${fx(cx - cw)},${fx(y0 - lo)}H${fx(cx + cw)}` : '');
-      return { lo, q1, med: E.med, q3, hi };
+      o.wh.setAttribute('d', `M${fx(cx)},${fx(y0 - E.q3)}V${fx(y0 - E.hi)}M${fx(cx - ww)},${fx(y0 - E.hi)}H${fx(cx + ww)}M${fx(cx)},${fx(y0 - E.q1)}V${fx(y0 - E.lo)}M${fx(cx - ww)},${fx(y0 - E.lo)}H${fx(cx + ww)}`);
+      return { lo: E.lo, q1: E.q1, med: E.med, q3: E.q3, hi: E.hi };
     };
+    // 점을 상자의 가운데 세로줄을 중심으로 좌우로 쌓습니다(beeswarm). 낮은 값부터, 이미 놓인 점과 겹치지 않는 가장 가운데에 가까운 자리에 둡니다.
+    // 칸보다 넓어지면 가로로만 줄여 겹치게 둡니다. 나오는 차례(dl)는 중앙값에서 가까운 값부터입니다.
+    function swarm(it) {
+      if (!it.vals) { it.off = []; it.dl = []; return; }
+      const d2 = (RS * 2 + 1) ** 2, placed = [], room = Math.max(RS, cw / 2 - RS - 6);
+      it.hs = it.vals.map((v) => (v - dmin) * s);
+      it.hs.forEach((y) => {
+        const near = placed.filter((p) => (p.y - y) ** 2 < d2);
+        const cand = [0];
+        near.forEach((p) => { const r = Math.sqrt(d2 - (p.y - y) ** 2); cand.push(p.x + r, p.x - r); });
+        const side = placed.length % 2 ? 1 : -1;   // 같은 거리면 좌우를 번갈아 골라, 한쪽으로 쏠리지 않게 합니다
+        cand.sort((a, b) => Math.abs(a) - Math.abs(b) || (b - a) * side);
+        const x = cand.find((c) => near.every((p) => (p.x - c) ** 2 + (p.y - y) ** 2 >= d2 - 0.01));
+        placed.push({ x, y });
+      });
+      const most = Math.max(...placed.map((p) => Math.abs(p.x)), 0), k = most > room ? room / most : 1;
+      it.off = placed.map((p) => p.x * k);
+      const rank = it.vals.map((v, i) => [Math.abs(v - it.med), i]).sort((a, b) => a[0] - b[0]);
+      const gap = rank.length > 1 ? SPREAD / (rank.length - 1) : 0;
+      it.dl = [];
+      rank.forEach(([, i], r) => { it.dl[i] = r * gap; });
+      it.dur = (rank.length > 1 ? SPREAD : 0) + OUT.dur;
+    }
+    // 점 하나가 나온 정도(0~1, 나올 때 살짝 넘침): 나오는 중이면 제 차례부터 Settle로 나오고, 숨는 중이면 숨기 시작할 때의 자리에서 HIDE 동안 넘치지 않고 들어갑니다.
+    const grow = (it, i, t) => Math.max(0, OUT.at(t - it.dl[i]));
+    const sizeOf = (it, i) => (it.on ? grow(it, i, it.pt) : Math.min(1, grow(it, i, it.was)) * clamp(1 - it.pt / HIDE) ** 2);
+    const busyOf = (it) => (it.on ? it.pt < it.dur : it.pt < HIDE);
     function layout(w, h) {
       W = w; H = h;
       RB = len(card, 'radius-mark', 4);
-      svg.setAttribute('width', w);
-      svg.setAttribute('height', h);
-      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-      y0 = h - NAMEH;
-      s = Math.max(1, y0 - TOP) / (dmax - dmin);
+      svg.setAttribute('width', w); svg.setAttribute('height', h); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
       gutL = Math.ceil(Math.max(...tk.map((x) => textW(x.tx.textContent, 400, fam, 12)))) + 10;
-      slot = Math.max(1, (w - gutL) / N);
-      bw = Math.max(10, Math.min(56, slot * 0.5));
+      span = Math.max(1, w - gutL);
+      cw = span / N;
+      bw = Math.max(12, Math.min(48, cw * 0.36));
+      // 칸에 이름이 다 들어가지 않으면 이름을 두 줄로 엇갈려 적어, 이름마다 이웃 칸까지 두 칸의 폭을 씁니다(좁은 폭에서 이름이 잘리지 않게).
+      two = N > 2 && items.some((it) => textW(it.name, 700, fam, 12) > cw - 4);
+      y0 = h - NAMEH - (two ? 14 : 0);
+      s = Math.max(1, y0 - TOP) / (dmax - dmin);
       tk.forEach((x) => {
         const y = y0 - (x.v - dmin) * s;
         x.line.setAttribute('x1', gutL); x.line.setAttribute('x2', w);
@@ -969,34 +983,42 @@
         x.tx.setAttribute('x', gutL - 8); x.tx.setAttribute('y', fx(y + 4));
       });
       items.forEach((it) => {
-        it.fx = (it.k + 0.5) / N;
-        it.cx = gutL + slot * (it.k + 0.5);
         it.H = { lo: (it.lo - dmin) * s, q1: (it.q1 - dmin) * s, med: (it.med - dmin) * s, q3: (it.q3 - dmin) * s, hi: (it.hi - dmin) * s };
         it.oh = it.out.map((v) => (v - dmin) * s);
-        it.start = T0 + it.k * STAG;
-        // 이름이 칸보다 길면 끝을 줄임표로 줄입니다(이름 전체는 툴팁과 표에 있습니다).
-        let nm = it.name;
-        while (nm.length > 1 && textW(nm, 400, fam, 12) > slot - 6) nm = nm.slice(0, -1);
-        it.nm.textContent = nm === it.name ? nm : `${nm.trimEnd()}…`;
-        it.nm.setAttribute('y', fx(y0 + 15));
+        it.cx = gutL + cw * (it.k + 0.5);
+        it.fx = (it.k + 0.5) / N;
+        swarm(it);
+        while (it.sw.childNodes.length < it.off.length) it.sw.append(svgEl('circle', { class: 'vzb-bp-pt' }));
+        while (it.sw.childNodes.length > it.off.length) it.sw.lastChild.remove();
+        it.nm.setAttribute('y', fx(y0 + 15 + (two && it.k % 2 ? 14 : 0)));
       });
-      FULL = T0 + (N - 1) * STAG + GDUR;
-      TOTAL = FULL + 240;
-      if (from) { begin(from); from = null; kick(); }
+      // 아래 줄의 칸은 어느 그룹을 짚어도 같은 자리에 있게, 칸마다 가장 긴 값의 폭으로 잡습니다.
+      const wide = (vals) => vals.reduce((a, v, i) => { const [n, u] = typeof v === 'string' ? [v, ''] : partsOf(v); return a + textW((i ? ' – ' : '') + n, 700, fam, 14) + (u ? textW(u, 400, fam, 12) + 1 : 0); }, 0);
+      const rr = (v) => (allInt ? Math.round(v) : v);
+      [['med', (it) => [rr(it.med)]], ['box', (it) => [rr(it.q1), rr(it.q3)]], ['rng', (it) => [rr(it.lo), rr(it.hi)]], ['n', (it) => [it.n == null ? '-' : num(it.n, 0)]]]
+        .forEach(([k, of]) => { cells[k].v.style.minWidth = `${Math.ceil(Math.max(...items.map((it) => wide(of(it)))))}px`; });
+      if (from) { begin(from); from = null; }
       render();
+      kick();
     }
     // 앞 장면에서 시작합니다. 같은 이름의 그룹은 그 자리와 높이에서, 새 그룹은 0의 자리에서 출발하고, 빠진 그룹은 그 자리에 남겨 흐려지게 합니다.
+    // 점이 나와 있던 그룹과 머물던 그룹은 이름으로 이어 갑니다. 나와 있던 점은 상자로 숨었다가, 상자와 수염이 다 옮겨 간 뒤 새 값으로 다시 나옵니다.
     function begin(prev) {
-      if (!prev || !prev.inView || !Array.isArray(prev.groups)) return;
+      if (!prev || !Array.isArray(prev.groups)) return;
+      const byName = (nm) => items.findIndex((it) => it.name === nm);
+      if (prev.pin != null && byName(prev.pin) >= 0) pin = byName(prev.pin);
+      if (prev.at != null) at = byName(prev.at);
+      ready = ready || !!prev.ready;
+      if (!prev.inView) { if (at >= 0) Object.assign(items[at], { on: true, pt: BIG }); return; }
       const old = new Map(prev.groups.map((p) => [p.key, p])), base0 = Math.max(0, -dmin * s);
       up = { x: prev.upp > 0 ? prev.upp : 1 / s, v: prev.uv || 0 };
       items.forEach((it) => {
         const p = old.get(it.key);
         if (p) old.delete(it.key);
-        it.sp = {};
-        KS.forEach((k) => { it.sp[k] = { x: p ? p.h[k] : base0, v: p && p.hv ? p.hv[k] || 0 : 0 }; });
+        it.hsp = {};
+        KS.forEach((k) => { it.hsp[k] = { x: p ? p.h[k] : base0, v: p && p.hv ? p.hv[k] || 0 : 0 }; });
         it.sx = { x: p ? p.x : it.fx, v: p ? p.xv || 0 : 0 };
-        // 이상치 점이 그대로면 그대로 두고, 달라졌으면 이전 점은 흐려지고 새 점은 다 옮겨 간 뒤 한 번 튑니다.
+        // 이상치 점이 그대로면 그대로 두고, 달라졌으면 이전 점은 흐려지고 새 점은 다 옮겨 간 뒤 나타납니다.
         const same = p && p.out.length === it.oh.length && it.oh.every((v, i) => Math.abs(v - p.out[i]) < 0.5);
         it.fresh = !same && it.oh.length > 0;
         if (p && !same && p.out.length) {
@@ -1005,6 +1027,8 @@
           goneG.append(g.g);
           oldDots.push(g);
         }
+        // 나와 있던 점(값이 바뀌기 전의 점)은 숨은 채로 둡니다. 새 값의 점은 다 옮겨 간 뒤에 나옵니다.
+        it.on = false; it.pt = BIG; it.was = 0;
       });
       gone = [...old.values()].map((p) => {
         const g = Object.assign(mk(p.name), { H: p.h, x: p.x, out: p.out, a: p.a == null ? 1 : p.a });
@@ -1012,136 +1036,154 @@
         return g;
       });
       moving = true;
-      popT = BIG;
-      t = BIG;
     }
     function settle() {
       moving = false;
       gone.forEach((g) => g.g.remove());
       oldDots.forEach((g) => g.g.remove());
       gone = []; oldDots = [];
-      popT = items.some((it) => it.fresh) ? 0 : BIG;
+      if (at >= 0) peek(at, true);
     }
+    // 옮겨 가기: 상자 · 수염의 높이와 자리를 Move로 새 값에 보냅니다. 눈금이 함께 바뀌어도 있던 자리와 새 자리 사이를 한 방향으로만 갑니다.
     function step(dt) {
-      let busy = false;
-      const go = (sp, to, span) => {
-        springTo(sp, to, MK, MC, dt);
-        if (Math.abs(sp.x - to) > span * 0.0006 || Math.abs(sp.v) > span * 0.01) busy = true; else { sp.x = to; sp.v = 0; }
-      };
+      let mv = false;
       const hh = Math.max(1, y0);
+      const go = (sp, to, sp0) => { springTo(sp, to, MK, MC, dt); if (Math.abs(sp.x - to) > sp0 * 0.0006 || Math.abs(sp.v) > sp0 * 0.01) mv = true; else { sp.x = to; sp.v = 0; } };
       go(up, 1 / s, 1 / s);
-      items.forEach((it) => { KS.forEach((k) => go(it.sp[k], it.H[k], hh)); go(it.sx, it.fx, 1); });
-      [...gone, ...oldDots].forEach((g) => { g.a = Math.max(0, g.a - dt / FADE); if (g.a > 0) busy = true; });
-      if (!busy) settle();
+      items.forEach((it) => { KS.forEach((k) => go(it.hsp[k], it.H[k], hh)); go(it.sx, it.fx, 1); });
+      [...gone, ...oldDots].forEach((g) => { g.a = Math.max(0, g.a - dt / FADE); if (g.a > 0) mv = true; });
+      if (!mv) settle();
     }
-    const ALL = { m: 1, b: 1, w: 1 };
     function render() {
       if (!W) return;
-      const mv = moving, span = slot * N;
+      const mv = moving, cur = shown();
       [...gone, ...oldDots].forEach((g) => {
         const cx = gutL + g.x * span;
-        if (g.H) draw(g, cx, g.H, ALL);
-        dotsOf(g, cx, g.out, 1, 1);
+        if (g.H) draw(g, cx, g.H);
+        dotsOf(g, cx, g.out, 1);
         g.g.setAttribute('opacity', fx(g.a));
         g.nm.setAttribute('x', fx(cx)); g.nm.setAttribute('y', fx(y0 + 15));
       });
-      let best = null;
       items.forEach((it) => {
-        const cx = mv ? gutL + it.sx.x * span : it.cx, u = t - it.start;
-        const ph = mv ? ALL : { m: MOVE.at(u), b: MOVE.at(u - DUR * 0.6), w: MOVE.at(u - DUR * 1.2) };
-        const E = mv ? { lo: it.sp.lo.x, q1: it.sp.q1.x, med: it.sp.med.x, q3: it.sp.q3.x, hi: it.sp.hi.x } : it.H;
-        it.cur = draw(it, cx, E, ph);
-        it.curX = mv ? it.sx.x : it.fx;
+        const cx = mv ? gutL + it.sx.x * span : it.cx;
+        const E = mv ? { lo: it.hsp.lo.x, q1: it.hsp.q1.x, med: it.hsp.med.x, q3: it.hsp.q3.x, hi: it.hsp.hi.x } : it.H;
+        it.cur = draw(it, cx, E);
+        it.curX = (cx - gutL) / span;
+        it.g.classList.toggle('is-focus', it === cur);
+        // 이름은 칸의 가운데에 두고, 자리보다 길면 끝을 줄임표로 줄입니다(이름 전체는 툴팁과 표에 있습니다).
+        let nm = it.name;
+        while (nm.length > 1 && textW(nm, it === cur ? 700 : 400, fam, 12) > (two ? 2 * cw : cw) - 4) nm = nm.slice(0, -1);
+        const label = nm === it.name ? nm : `${nm.trimEnd()}…`;
+        if (it.nm.textContent !== label) it.nm.textContent = label;
         it.nm.setAttribute('x', fx(cx));
-        // 이상치: 옮겨 가는 동안 바뀐 점은 숨기고(그대로인 점은 그대로), 다 옮겨 간 뒤(popT) 바뀐 점만 튑니다. 처음 재생에서는 수염 다음에 튑니다.
-        const p = mv ? (it.fresh ? 0 : 1) : popT < POPDUR ? (it.fresh ? POP.at(popT) : 1) : POP.at(u - DUR * 1.9);
-        dotsOf(it, cx, it.oh, p, 1);
-        if (it.focus) best = it;
+        // 점: 높이는 늘 값의 자리이고, 크기와 함께 가로 자리가 상자 가운데에서 제자리로 나옵니다(숨을 때는 거꾸로 가운데로 들어갑니다).
+        let most = 0;
+        it.off.forEach((o, i) => {
+          const c = it.sw.childNodes[i], k = sizeOf(it, i);
+          most = Math.max(most, k);
+          c.setAttribute('cx', (cx + o * k).toFixed(2));
+          c.setAttribute('cy', fx(y0 - it.hs[i]));
+          c.setAttribute('r', (RS * Math.min(1, 0.4 + 0.6 * k)).toFixed(2));
+          c.setAttribute('opacity', clamp(k * 4).toFixed(2));
+        });
+        // 점이 나와 있는 동안 상자와 수염은 회색 밑그림으로 물러납니다. 이상치 점(수염 밖의 값)은 원래 값의 점 속으로 물러납니다.
+        it.g.classList.toggle('is-peek', it.on ? it.off.length > 0 : most > 0.5);
+        const op = mv ? (it.fresh ? 0 : 1) : 1;
+        dotsOf(it, cx, it.oh, op * (it.off.length ? 1 - clamp(most * 2) : 1));
       });
-      if (mv && best) setSum(sumOf(best.name, (best.sp.q3.x - best.sp.q1.x) * up.x, (best.sp.hi.x - best.sp.lo.x) * up.x));
-      else setSum(sumOf(pointed.name, pointed.q3 - pointed.q1, pointed.hi - pointed.lo));
-      sumEl.style.opacity = mv ? 1 : fx(clamp((t - FULL) / 240));
+      // 옮겨 가는 동안의 값은 화면의 상자에서 읽습니다(up은 1px이 나타내는 값). 다 멈추면 데이터의 값 그대로입니다.
+      if (mv && up) setStats(cur.name, Object.fromEntries(KS.map((k) => [k, dmin + cur.hsp[k].x * up.x])), cur.n);
+      else setStats(cur.name, cur, cur.n);
     }
     // 지금 화면의 장면: 데이터가 바뀌어 카드를 갈아 끼울 때 새 카드에 넘깁니다. 아직 그리기 전이면 받은 장면을 그대로 넘깁니다.
     keep(card, () => {
       if (!W) return from;
       const mv = moving;
       return {
-        inView, upp: mv ? up.x : 1 / s, uv: mv ? up.v : 0,
+        inView, ready, at: at >= 0 ? items[at].name : null, pin: items[pin].name, upp: mv ? up.x : 1 / s, uv: mv ? up.v : 0,
         groups: items.map((it) => ({
-          key: it.key, name: it.name, x: it.curX, xv: mv ? it.sx.v : 0, h: it.cur, hv: mv ? Object.fromEntries(KS.map((k) => [k, it.sp[k].v])) : null,
-          out: it.oh.length && !mv && t >= it.start + DUR * 1.9 ? it.oh : [],
+          key: it.key, name: it.name, x: it.curX, xv: mv ? it.sx.v : 0, h: it.cur, hv: mv ? Object.fromEntries(KS.map((k) => [k, it.hsp[k].v])) : null,
+          out: mv && it.fresh ? [] : it.oh,
         })).concat(gone.map((g) => ({ key: `\n${g.x}`, name: g.nm.textContent, x: g.x, xv: 0, h: g.H, hv: null, out: g.out, a: g.a }))),
       };
     });
 
-    // 재생: 화면에 보일 때(inView)만 움직입니다. 재생 중에 마우스 · 포커스가 들어오면(holds) 멈추지 않고 곧바로 마지막 장면까지 가고, 갤러리의 되풀이만 그동안 쉽니다. 카드가 페이지에서 빠지면 멈춥니다.
+    // 움직임: 화면에 보이는 동안(inView)만 프레임을 돌립니다. 카드가 페이지에서 빠지면 멈춥니다.
     const live = card.hasAttribute('data-vzb-live');   // 데이터가 바뀌어 다시 그린 카드: 처음부터 재생하지 않습니다
-    const loop = !!card.closest('[data-vzb-loop]');
-    const holds = new Set();
-    let playing = false, seen = false, inView = false, rest = 0, last = 0, raf = 0;
-    // 옮겨 가기와 그 뒤의 이상치 튐은 데이터가 바뀐 데 대한 답이라, 마우스가 올라가 있어도 끝까지 갑니다.
-    const on = () => card.isConnected && inView && (moving || popT < POPDUR || (playing && !(holds.size && rest > 0)));
+    let inView = false, seen = false, last = 0, raf = 0, wait = 0, idle = 0;
     function tick(stamp) {
       raf = 0;
-      if (!on()) { last = 0; return; }
+      if (!card.isConnected || !inView) { last = 0; return; }
       const dt = last ? Math.min(100, stamp - last) : 16;
       last = stamp;
-      if (moving) step(dt);
-      else if (popT < POPDUR) { popT += dt; if (popT >= POPDUR) popT = BIG; }
-      else if (rest > 0) { rest -= dt; if (rest <= 0) t = 0; }
-      else {
-        t = Math.min(TOTAL, t + dt * (holds.size ? 8 : 1));   // 재생 중에 마우스 · 포커스가 들어오면 멈추지 않고 여덟 배 빠르기로 마지막 장면까지 갑니다
-        if (t >= TOTAL) { if (loop) rest = M.ms('rest'); else playing = false; if (holds.size) requestAnimationFrame(() => again(plot)); }   // 마우스 · 포커스 아래에서 끝났으면 다 그린 장면에서 다시 짚습니다
-      }
+      let busy = false;
+      if (wait > 0) { wait -= dt; busy = true; if (wait <= 0) { wait = 0; peek(pin); } }
+      if (moving) { step(dt); busy = true; }
+      items.forEach((it) => { if (busyOf(it)) { it.pt += dt; busy = true; } });
       render();
-      if (on()) raf = requestAnimationFrame(tick);
+      if (busy) raf = requestAnimationFrame(tick); else last = 0;
     }
-    function kick() { if (!raf && on()) raf = requestAnimationFrame(tick); }
-    function play() { if (moving) settle(); popT = BIG; t = 0; rest = 0; last = 0; playing = true; render(); kick(); }
-    btn.addEventListener('click', play);
-    plot.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { holds.add('hover'); render(); } });
-    plot.addEventListener('pointerleave', () => { holds.delete('hover'); kick(); });
-    plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) { holds.add('focus'); render(); } });   // 키보드로 들어왔을 때만 셉니다
-    plot.addEventListener('blur', () => { holds.delete('focus'); kick(); });
-    // 툴팁: 그룹을 짚으면 그 그룹만 진하게 남기고, Q1 → 중앙값 → Q3, 사분위 범위, 수염의 범위, 표본 수와 이상치 수를 적습니다.
-    interact(plot, N,
-      (cx) => { const x = cx - plot.getBoundingClientRect().left - gutL; return x < 0 || x > slot * N ? -1 : Math.min(N - 1, Math.floor(x / slot)); },
+    function kick() { if (!raf && W && inView) raf = requestAnimationFrame(tick); }
+    // 점 꺼내기: 한 번에 한 그룹만 점이 나와 있습니다. 앞 그룹의 점은 상자로 숨고, 새 그룹의 점이 상자에서 나옵니다.
+    function peek(i, again) {
+      ready = true;
+      if (i === at && !again) return;
+      items.forEach((it) => {
+        const on = it.k === i && !moving;
+        if (on === it.on && !(again && on)) return;
+        if (on) { it.on = true; it.pt = 0; } else { it.was = it.pt >= BIG ? it.dur : it.pt; it.on = false; it.pt = 0; }
+      });
+      at = i;
+      render();
+      kick();
+    }
+    // 화면에 처음 보이면 상자만 그린 채 뜸(Lead)을 두고, 짚을 그룹(focus, 비우면 가장 흩어진 그룹)의 점을 꺼냅니다. 마지막 장면은 그 그룹의 점이 나와 있는 장면입니다.
+    const start = () => { if (seen) return; seen = true; if (ready) peek(pin); else wait = M.ms('lead') || 1; kick(); };
+    const touch = () => { idle = performance.now() + 6000; if (wait > 0) { wait = 0; ready = true; } };
+    // 짚기: 마우스를 올린 그룹의 점이 잠시 나오고, 그래프를 벗어나면 숨어 머물던 그룹(pin)의 점이 다시 나옵니다. 누르거나 키보드로 옮긴 그룹이 머무는 그룹이 됩니다.
+    const pickAt = (cx) => { const x = cx - plot.getBoundingClientRect().left - gutL; return x < 0 || x > span ? -1 : Math.min(N - 1, Math.floor(x / cw)); };
+    const ui = interact(plot, N, (cx) => pickAt(cx),
       (k) => {
         const it = items[k], r = plot.getBoundingClientRect();
-        svg.classList.add('is-hover');
-        items.forEach((x) => x.g.classList.toggle('is-on', x === it));
+        touch();
+        peek(k);
         const tail = [it.n == null ? '' : tx(d, '표본 %s개', it.n), it.out.length ? tx(d, it.out.length === 1 ? '이상치 %s개|1' : '이상치 %s개', it.out.length) : ''].filter(Boolean).join(' · ');
-        const note = [tx(d, '사분위 범위 %s', show(f, it.q3 - it.q1)), tx(d, '범위 %1 – %2', show(f, it.lo), show(f, it.hi)), tail];
+        const note = [tx(d, '범위 %1 – %2', show(f, it.lo), show(f, it.hi)), tail];
         const tb = tipBody({ flow: [{ value: show(f, it.q1), name: 'Q1' }, { value: show(f, it.med), name: tx(d, '중앙값') }, { value: show(f, it.q3), name: 'Q3' }], note }, it.name);
-        // 툴팁은 짚은 상자 옆(왼쪽 절반의 그룹은 오른쪽, 오른쪽 절반은 왼쪽)에 두어 상자와 수염을 덮지 않습니다.
-        const left = k >= N / 2;
-        return { x: r.left + it.cx + (left ? -bw / 2 : bw / 2), y: r.top + y0 - it.H.med, label: it.name, value: tb.node, text: tb.text, side: left ? 'left' : 'right' };
+        // 값은 아래 줄에 다 적으므로 툴팁은 띄우지 않고, 화면 낭독기에만 알립니다.
+        return { x: r.left + it.cx, y: r.top + y0 - it.H.med, label: it.name, value: tb.node, text: tb.text, tip: false };
       },
-      () => { svg.classList.remove('is-hover'); items.forEach((x) => x.g.classList.remove('is-on')); },
+      () => { if (ready) peek(pin); },
       false, true);
+    plot.addEventListener('pointerdown', () => { const k = ui.at(); if (k >= 0) { pin = k; touch(); } });
+    plot.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); pin = pointed.k; ui.end(); peek(pin); touch(); return; }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') requestAnimationFrame(() => { const k = ui.at(); if (k >= 0) pin = k; });
+    });
 
-    if (live) t = BIG;   // 마지막 장면에서 시작합니다(앞 장면을 받았으면 layout이 거기서 옮겨 가기를 시작합니다)
-    if (from) inView = !!from.inView;   // 앞 카드가 화면에 보이고 있었으면 바로 움직입니다
+    if (from) inView = !!from.inView;
+    if (live) { ready = true; if (!from) { at = pin; Object.assign(items[pin], { on: true, pt: BIG }); } }
     onSize(plot, layout);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (W) layout(W, H); });
-    // 화면에 처음 보일 때 움직입니다. 화면 밖에 있는 동안은 멈춰 둡니다.
-    const start = () => { if (!seen) { seen = true; if (!live) play(); } };
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver((es) => {
         if (!card.isConnected) { io.disconnect(); return; }
         inView = es[es.length - 1].isIntersecting;
-        if (!inView && (moving || popT < POPDUR)) { if (moving) settle(); popT = BIG; render(); }   // 화면 밖에서는 옮겨 가기를 끝낸 장면으로 둡니다
+        if (!inView && moving) { settle(); items.forEach((it) => { it.pt = BIG; }); render(); }   // 화면 밖에서는 옮겨 가기를 끝낸 장면으로 둡니다
         if (inView) start();
         kick();
       }, { threshold: 0.3 });
       io.observe(card);
     } else { inView = true; start(); }
+    // 갤러리(data-vzb-loop): 화면에 보이는 동안, 손을 대기 전과 손을 뗀 지 6초 뒤부터 그룹마다 차례로 점을 꺼냈다 숨깁니다.
+    if (card.closest('[data-vzb-loop]')) {
+      const timer = setInterval(() => {
+        if (!card.isConnected) { clearInterval(timer); return; }
+        if (!inView || !ready || moving || performance.now() < idle || ui.at() >= 0 || plot.matches(':focus-visible')) return;
+        pin = (Math.max(at, 0) + 1) % N;   // 갤러리의 둘러보기는 카드 요소에 적지 않습니다
+        peek(pin);
+      }, M.ms('rest') || 2600);
+    }
   });
 })();
 </script>
-
-<p><a href="/#box-plot-spread">Vizney Blocks</a> · <a href="box-plot-spread.txt">Code (text)</a> · © 2026 Vizney · MIT License</p>
-</main>
-</body>
-</html>

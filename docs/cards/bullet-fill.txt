@@ -1,4 +1,4 @@
-<!-- Vizney Blocks v0.97 · Bullet Chart · Bullet Fill (bullet-fill)
+<!-- Vizney Blocks v1.00 · Bullet Chart · Bullet Fill (bullet-fill)
      https://blocks.vizney.com/cards/bullet-fill.html · © 2026 Vizney · MIT License
      Paste anywhere inside <body> and it draws itself. Change only the JSON below ("lang": "en" keeps the card's own words in English). -->
 <style>
@@ -225,30 +225,30 @@
    막대 칸(옅은 면)은 줄 폭 전체이고, 실적 막대는 목표를 이루면 첫째 색(--vzb-primary), 못 미치면 회색(--vzb-base)입니다. 목표 눈금은 글자색 2px 선이고
    카드 바탕색 선 위에 겹쳐 그려 막대 위에서도 또렷이 갈립니다. 항목이 하나면 달성률을 34px 대표 수치로 크게 적습니다. 튀는 크기와 색은 스크립트가 그립니다. */
 .vzb-card[data-vzb="bullet-fill"] { min-height: max(var(--vzb-unit) * 2, 100%); }   /* 2단위가 바닥이고, 놓인 자리가 더 높으면 그 높이를 채웁니다 */
-.vzb-bf.vzb-foot { padding-top: 12px; }
-.vzb-bf-svg { display: block; overflow: visible; font-family: var(--vzb-font); }
-.vzb-bf-name { font-size: 14px; fill: var(--vzb-ink-2); }
-.vzb-bf-att { font-size: 14px; font-weight: 700; fill: var(--vzb-ink-2); font-variant-numeric: tabular-nums; }
-.vzb-bf-att.is-met { fill: var(--vzb-ink); }
-.vzb-bf.vzb-foot[data-big] .vzb-bf-att { font-size: 34px; }
-.vzb-bf-track { fill: var(--vzb-track); }
-.vzb-bf-fill { fill: var(--vzb-base); transition: fill var(--vzb-fade); }
-.vzb-bf-fill.is-met { fill: var(--vzb-primary); }
-.vzb-bf-halo { stroke: var(--vzb-card); stroke-width: 6; }
-.vzb-bf-tick { stroke: var(--vzb-ink); stroke-width: 2; }
-.vzb-bf-act { font-size: 14px; font-weight: 700; fill: var(--vzb-ink); font-variant-numeric: tabular-nums; }
-.vzb-bf-goal { font-size: 12px; fill: var(--vzb-muted); font-variant-numeric: tabular-nums; }
-.vzb-bf-row { transition: opacity var(--vzb-fade); }
-.vzb-bf-svg.is-hover .vzb-bf-row:not(.is-on) { opacity: 0.3; }
-.vzb-bf-ctl { display: flex; align-items: center; gap: 10px; min-height: 28px; margin-top: 8px; }
+.vzb-bl.vzb-foot { padding-top: 12px; }
+.vzb-bl-svg { display: block; overflow: visible; font-family: var(--vzb-font); }
+.vzb-bl-name { font-size: 14px; fill: var(--vzb-ink-2); }
+.vzb-bl-att { font-size: 14px; font-weight: 700; fill: var(--vzb-ink-2); font-variant-numeric: tabular-nums; }
+.vzb-bl-att.is-met { fill: var(--vzb-ink); }
+.vzb-bl.vzb-foot[data-big] .vzb-bl-att { font-size: 34px; }
+.vzb-bl-track { fill: var(--vzb-track); }
+.vzb-bl-fill { fill: var(--vzb-base); transition: fill var(--vzb-fade); }
+.vzb-bl-fill.is-met { fill: var(--vzb-primary); }
+.vzb-bl-halo { stroke: var(--vzb-card); stroke-width: 6; }
+.vzb-bl-tick { stroke: var(--vzb-ink); stroke-width: 2; }
+.vzb-bl-act { font-size: 14px; font-weight: 700; fill: var(--vzb-ink); font-variant-numeric: tabular-nums; }
+.vzb-bl-goal { font-size: 12px; fill: var(--vzb-muted); font-variant-numeric: tabular-nums; }
+.vzb-bl-row { transition: opacity var(--vzb-fade); }
+.vzb-bl-svg.is-hover .vzb-bl-row:not(.is-on) { opacity: 0.3; }
+.vzb-bl-ctl { display: flex; align-items: center; gap: 10px; min-height: 28px; margin-top: 8px; }
 .vzb-card[data-vzb="bullet-fill"] .vzb-hd { position: relative; padding-right: 40px; }   /* 오른쪽 위 다시 보기 단추 자리 */
-.vzb-bf-btn { position: absolute; top: -4px; right: 0; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--vzb-radius-control, 50%); background: var(--vzb-track); color: var(--vzb-ink); cursor: pointer; }
-.vzb-bf-btn:hover { background: var(--vzb-other); }
-.vzb-bf-btn:focus-visible { outline: 2px solid var(--vzb-focus, var(--vzb-primary)); outline-offset: 2px; }
-.vzb-bf-ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.vzb-bf-sum { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; color: var(--vzb-ink); font-variant-numeric: tabular-nums; }
-.vzb-bf-none { margin: auto 0; color: var(--vzb-muted); text-align: center; }
-.vzb-bf-key { display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: min(var(--vzb-radius-mark, 2px), 2px); background: var(--vzb-primary); }
+.vzb-bl-btn { position: absolute; top: -4px; right: 0; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--vzb-radius-control, 50%); background: var(--vzb-track); color: var(--vzb-ink); cursor: pointer; }
+.vzb-bl-btn:hover { background: var(--vzb-other); }
+.vzb-bl-btn:focus-visible { outline: 2px solid var(--vzb-focus, var(--vzb-primary)); outline-offset: 2px; }
+.vzb-bl-ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.vzb-bl-sum { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; color: var(--vzb-ink); font-variant-numeric: tabular-nums; }
+.vzb-bl-none { margin: auto 0; color: var(--vzb-muted); text-align: center; }
+.vzb-bl-key { display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: min(var(--vzb-radius-mark, 2px), 2px); background: var(--vzb-primary); }
 </style>
 <div class="vzb-card" data-vzb="bullet-fill">
 <script type="application/json">
@@ -322,14 +322,16 @@
     '%1. 그룹 %2개, 항목 %3개. 가장 큰 그룹은 %4(%5)입니다. 좌우 화살표로 항목을 옮기고 Enter로 그 그룹에 들어가며 Esc로 돌아옵니다. 모든 값은 이어지는 표에 있습니다.': '%1. %2 groups, %3 items. The largest group is %4 (%5). Use the left and right arrows to move between items, Enter to go into its group and Escape to go back. Every value is in the table that follows.',
     '%1. %2: 항목 %3개, 전체의 %4입니다. 좌우 화살표로 항목을 옮기고 Esc로 전체 그룹으로 돌아갑니다. 모든 값은 이어지는 표에 있습니다.': '%1. %2: %3 items, %4 of all. Use the left and right arrows to move between items and Escape to go back to all groups. Every value is in the table that follows.',
     'points를 확인하세요.': 'Check points.', 'points에 항목을 3개 이상 적으세요.': 'List at least 3 points in points.', '가로축': 'X axis', '세로축': 'Y axis', '크기': 'Size', '추세선': 'Trend',
-    '상관계수 · %s개 항목': 'Correlation (r) · %s items', '%1 · %2 기준 %3개 중 %4위': '%1 · #%4 of %3 by %2', '%1 · 평균 %2 대비': '%1 vs average %2', '추세선 위': 'On the trend', '추세선보다 %s 높음': '%s above the trend', '추세선보다 %s 낮음': '%s below the trend',
-    '%1. 점 %2개, 상관계수 %3. 좌우 화살표로 점을 %4 순서대로 옮기고 Enter로 고르며 Esc로 풉니다. 모든 값은 이어지는 표에 있습니다.': '%1. %2 points, correlation %3. Use the left and right arrows to move between points in order of %4, Enter to pick one and Escape to let go. Every value is in the table that follows.',
+    '추세선 대비': 'Vs. the trend', 'band에 띠의 반폭을 0 이상의 숫자로 적으세요.': 'Set band to the half-width of the band as a number of 0 or more.', '모두 %1 %2 안': 'All within the %1 %2', '%1개 중 %2개 %3 %4 밖': '%2 of %1 outside the %3 %4', '%1 · %2 %3 대비': '%1 vs %2 %3', '%1 %2 밖': 'Outside the %1 %2', '%1 %2 안': 'Within the %1 %2',
+    '%1. 점 %2개 가운데 %3개가 %4 %5 밖입니다. 좌우 화살표로 점을 %6 순서대로 옮기고 Enter로 고르며 Esc로 풉니다. 모든 값은 이어지는 표에 있습니다.': '%1. %3 of %2 points are outside the %4 %5. Use the left and right arrows to move between points in order of %6, Enter to pick one and Escape to let go. Every value is in the table that follows.',
+    '%1 · 평균 %2 대비': '%1 vs average %2', 
+    
     'value · min · max를 확인하세요.': 'Check value, min and max.', 'zones의 to는 오름차순 숫자로, tone은 bad · near · good으로 적으세요.': 'Write the to of zones as ascending numbers and the tone as bad, near or good.',
     '나쁨': 'Poor', '보통': 'Fair', '좋음': 'Good', '범위의 %s': '%s of range', '%1~%2': '%1 to %2', '값의 범위': 'Range', '범위 안 위치': 'Position in range', '범위 %s': 'Range %s', '범위 %1의 %2': '%2 of the range %1',
     '%s 구간': 'In the %s band', '지금 값이 이 구간에 있음': 'The current value is in this band', '%s 더 가면 이 구간': '%s more to reach this band', '%s 내려가면 이 구간': '%s lower to reach this band',
     '%1. %2, %3. 좌우 화살표로 구간을 옮깁니다. 모든 값은 이어지는 표에 있습니다.': '%1. %2, %3. Use the left and right arrows to move between bands. Every value is in the table that follows.', '%1. %2, %3. 모든 값은 이어지는 표에 있습니다.': '%1. %2, %3. Every value is in the table that follows.',
     '중앙값': 'Median', '최소': 'Min', '최대': 'Max', '표본 수': 'n', '이상치': 'Outliers', '표본 %s개': 'n = %s', '이상치 %s개': '%s outliers', '이상치 %s개|1': '%s outlier',
-    '사분위 범위 %s': 'IQR %s', '범위 %1 – %2': 'Range %1 – %2', '%1 · 사분위 범위 %2 · 범위 %3': '%1 · IQR %2 · range %3',
+    '범위 %1 – %2': 'Range %1 – %2', '범위|수염': 'Range',
     'groups에 그룹을 2~8개 적으세요.': 'List 2 to 8 groups in groups.', 'groups의 values에 숫자를 두 개 이상 적거나 min · q1 · median · q3 · max를 적으세요.': 'Write two or more numbers in values of each group, or write min, q1, median, q3 and max.',
     'min ≤ q1 ≤ median ≤ q3 ≤ max 순서로 적으세요.': 'Write them in the order min ≤ q1 ≤ median ≤ q3 ≤ max.',
     '%1. 그룹 %2개의 분포입니다. 사분위 범위가 가장 넓은 그룹은 %3입니다. 좌우 화살표로 그룹을 옮깁니다. 모든 값은 이어지는 표에 있습니다.': '%1. The distribution of %2 groups. The group with the widest IQR is %3. Use the left and right arrows to move between groups. Every value is in the table that follows.',
@@ -784,7 +786,7 @@
     // 걸러서 남은 항목이 없을 때(items가 빈 배열)는 오류가 아니라 빈 화면입니다.
     if (Array.isArray(d.items) && !d.items.length) {
       head(card, d, f, null);
-      card.append(el('p', 'vzb-bf-none', tx(d, '표시할 항목이 없습니다.')));
+      card.append(el('p', 'vzb-bl-none', tx(d, '표시할 항목이 없습니다.')));
       keep(card, () => ({ inView: true, items: [] }));
       return;
     }
@@ -814,19 +816,19 @@
     const sumOf = (n) => tx(d, '%1개 중 %2개 목표 달성', N, n);
 
     head(card, d, f, null);
-    const foot = el('div', 'vzb-foot vzb-fill vzb-bf');
+    const foot = el('div', 'vzb-foot vzb-fill vzb-bl');
     if (big) foot.setAttribute('data-big', '');   // 항목이 하나면 달성률을 대표 수치(34px)로 적습니다
     const plot = el('div', 'vzb-plot');
     plot.tabIndex = 0;
     plot.style.minHeight = `${big ? 124 : N * 66}px`;
     plot.setAttribute('role', 'img');
     plot.setAttribute('aria-label', tx(d, '%1. 항목 %2개 가운데 %3개가 목표를 달성했습니다. 위아래 화살표로 항목을 옮깁니다. 모든 값은 이어지는 표에 있습니다.', d.title || '', N, shown));
-    const svg = svgEl('svg', { class: 'vzb-bf-svg', 'aria-hidden': 'true' });
+    const svg = svgEl('svg', { class: 'vzb-bl-svg', 'aria-hidden': 'true' });
     plot.append(svg);
-    const ctl = el('div', 'vzb-bf-ctl'), btn = el('button', 'vzb-bf-btn'), sumEl = el('p', 'vzb-bf-sum');
+    const ctl = el('div', 'vzb-bl-ctl'), btn = el('button', 'vzb-bl-btn'), sumEl = el('p', 'vzb-bl-sum');
     btn.type = 'button';
     btn.setAttribute('aria-label', tx(d, '처음부터 다시'));
-    const ic = svgEl('svg', { class: 'vzb-bf-ic', viewBox: '0 0 16 16', 'aria-hidden': 'true' });
+    const ic = svgEl('svg', { class: 'vzb-bl-ic', viewBox: '0 0 16 16', 'aria-hidden': 'true' });
     ic.append(svgEl('path', { d: 'M3.7 9a4.4 4.4 0 1 0 1.2-4.2' }), svgEl('path', { d: 'M4.6 2.6v2.6h2.6' }));
     btn.append(ic);
     let sumNow = null;
@@ -834,7 +836,7 @@
       const text = sumOf(n);
       if (text === sumNow) return;
       sumNow = text;
-      sumEl.replaceChildren(...(n ? [el('i', 'vzb-bf-key')] : []), text);
+      sumEl.replaceChildren(...(n ? [el('i', 'vzb-bl-key')] : []), text);
     };
     setSum(shown);
     ctl.append(sumEl);
@@ -858,15 +860,15 @@
     const rowsG = svgEl('g', {}), goneG = svgEl('g', {});
     svg.append(rowsG, goneG);
     const mkRow = (name) => {
-      const o = { grp: svgEl('g', { class: 'vzb-bf-row' }) };
-      o.nm = svgText(0, 0, name, 'vzb-bf-name', 'start');
-      o.attE = svgText(0, 0, '', 'vzb-bf-att', big ? 'start' : 'end');
-      o.track = svgEl('path', { class: 'vzb-bf-track' });
-      o.fill = svgEl('path', { class: 'vzb-bf-fill' });
-      o.halo = svgEl('line', { class: 'vzb-bf-halo' });
-      o.tick = svgEl('line', { class: 'vzb-bf-tick' });
-      o.actE = svgText(0, 0, '', 'vzb-bf-act', 'start');
-      o.glE = svgText(0, 0, '', 'vzb-bf-goal', 'end');
+      const o = { grp: svgEl('g', { class: 'vzb-bl-row' }) };
+      o.nm = svgText(0, 0, name, 'vzb-bl-name', 'start');
+      o.attE = svgText(0, 0, '', 'vzb-bl-att', big ? 'start' : 'end');
+      o.track = svgEl('path', { class: 'vzb-bl-track' });
+      o.fill = svgEl('path', { class: 'vzb-bl-fill' });
+      o.halo = svgEl('line', { class: 'vzb-bl-halo' });
+      o.tick = svgEl('line', { class: 'vzb-bl-tick' });
+      o.actE = svgText(0, 0, '', 'vzb-bl-act', 'start');
+      o.glE = svgText(0, 0, '', 'vzb-bl-goal', 'end');
       o.grp.append(o.nm, o.attE, o.track, o.fill, o.halo, o.tick, o.actE, o.glE);
       return o;
     };

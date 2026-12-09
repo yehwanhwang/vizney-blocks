@@ -5,22 +5,17 @@
 .vzb-card[data-vzb="bullet-fill"] { min-height: max(var(--vzb-unit) * 2, 100%); }   /* 2단위가 바닥이고, 놓인 자리가 더 높으면 그 높이를 채웁니다 */
 .vzb-bf.vzb-foot { padding-top: 12px; }
 .vzb-bf-svg { display: block; overflow: visible; font-family: var(--vzb-font); }
+.vzb-bf-rank { font-size: 14px; font-weight: 700; fill: var(--vzb-ink); font-variant-numeric: tabular-nums; }
 .vzb-bf-name { font-size: 14px; fill: var(--vzb-ink-2); }
-.vzb-bf-att { font-size: 14px; font-weight: 700; fill: var(--vzb-ink-2); font-variant-numeric: tabular-nums; }
+.vzb-bf-att { font-size: 14px; font-weight: 700; fill: var(--vzb-ink-2); font-variant-numeric: tabular-nums; transition: fill var(--vzb-fade); }
 .vzb-bf-att.is-met { fill: var(--vzb-ink); }
-.vzb-bf.vzb-foot[data-big] .vzb-bf-att { font-size: 34px; }
 .vzb-bf-track { fill: var(--vzb-track); }
 .vzb-bf-fill { fill: var(--vzb-base); transition: fill var(--vzb-fade); }
 .vzb-bf-fill.is-met { fill: var(--vzb-primary); }
-.vzb-bf-svg:not(.is-drawn) .vzb-bf-fill, .vzb-bf-svg:not(.is-drawn) .vzb-bf-act { transition: none; }   /* 처음 그릴 때는 색을 바로 칠합니다(다시 그린 카드의 이룬 막대가 회색에서 번지지 않게) */
-.vzb-bf-halo { stroke: var(--vzb-card); stroke-width: 6; }
-.vzb-bf-tick { stroke: var(--vzb-ink); stroke-width: 2; }
-.vzb-bf-val { font-variant-numeric: tabular-nums; }
-.vzb-bf-act { font-size: 14px; font-weight: 700; fill: var(--vzb-ink); transition: fill var(--vzb-fade); }
-.vzb-bf-val.is-short .vzb-bf-act { fill: var(--vzb-alert-ink); }
+.vzb-bf-svg:not(.is-drawn) .vzb-bf-fill, .vzb-bf-svg:not(.is-drawn) .vzb-bf-att { transition: none; }
+.vzb-bf-halo { stroke: var(--vzb-card); stroke-width: 5; }
+.vzb-bf-tick { stroke: var(--vzb-ink); stroke-width: 1.5; }
 .vzb-bf-goal { font-size: 12px; fill: var(--vzb-muted); }
-.vzb-bf-gap { fill: color-mix(in srgb, var(--vzb-alert) 18%, transparent); stroke: var(--vzb-alert); stroke-width: 1.5; }
-.vzb-bf-gap.is-over { fill: var(--vzb-alert); stroke: none; }
 .vzb-bf-row { transition: opacity var(--vzb-fade); }
 .vzb-bf-svg.is-hover .vzb-bf-row:not(.is-on) { opacity: 0.3; }
 .vzb-bf-ctl { display: flex; align-items: center; gap: 10px; min-height: 28px; margin-top: 8px; }

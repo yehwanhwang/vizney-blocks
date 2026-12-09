@@ -1,11 +1,15 @@
 {
-  "title": "Quarterly Sales KPIs vs Goal",
-  "subtitle": "Q3 2026, actual against goal",
+  "title": "Q3 Sales vs Quota",
+  "subtitle": "By sales team, Q3 2026",
   "lang": "en",
+  "format": "usd",
+  "goalLabel": "Quota",
   "items": [
-    { "name": "Orders", "actual": 18420, "goal": 20000 },
-    { "name": "Conversion rate", "actual": 3.4, "goal": 3.2, "format": "pct", "decimals": 1 },
-    { "name": "Delivery time", "actual": 2.8, "goal": 2.5, "unit": "days", "better": "down" },
-    { "name": "Repeat purchase rate", "actual": 31, "goal": 28, "format": "pct", "decimals": 0 }
+    { "name": "North", "actual": 412000, "goal": 400000 },
+    { "name": "South", "actual": 268000, "goal": 320000 },
+    { "name": "East", "actual": 531000, "goal": 450000 },
+    { "name": "West", "actual": 207000, "goal": 300000 },
+    { "name": "Central", "actual": 356000, "goal": 380000 },
+    { "name": "Online", "actual": 290000, "goal": 260000 }
   ]
 }

@@ -10,7 +10,7 @@
 .vzb-tm-plot { min-height: 120px; touch-action: pan-y; }
 .vzb-tm-plot.is-over { cursor: pointer; }   /* 들어갈 수 있는 그룹 위에서만 손 모양입니다 */
 .vzb-tm-svg { display: block; overflow: visible; font-family: var(--vzb-font); }
-.vzb-tm-tile { fill: var(--vzb-ink); fill-opacity: 0.38; transition: fill var(--vzb-fade), fill-opacity var(--vzb-fade); }
+.vzb-tm-tile { fill: var(--vzb-ink); fill-opacity: 0.38; }   /* 색은 서서히 바꾸지 않고 바로 바꿉니다(노랑과 회색 사이의 탁한 중간색이 남지 않게) */
 .vzb-tm-g1 { fill-opacity: 0.31; }
 .vzb-tm-g2 { fill-opacity: 0.25; }
 .vzb-tm-g3 { fill-opacity: 0.2; }
@@ -19,16 +19,17 @@
 .vzb-tm-g6 { fill-opacity: 0.09; }
 .vzb-tm-g7 { fill-opacity: 0.07; }
 .vzb-tm-leaf.is-hot .vzb-tm-tile { fill: var(--vzb-primary); fill-opacity: 1; }
-.vzb-tm-leaf, .vzb-tm-out, .vzb-tm-tile { transition: opacity var(--vzb-fade), fill var(--vzb-fade), fill-opacity var(--vzb-fade); }
+.vzb-card:not(.vzb-dark) .vzb-tm-leaf.is-hot .vzb-tm-tile { fill: color-mix(in srgb, var(--vzb-primary) 90%, var(--vzb-ink)); }   /* 밝은 바탕: 파랑에 글자색을 10% 섞어 칸 안 흰 글자의 대비를 4.5:1 위로 둡니다(#007aff 그대로는 4.0:1) */
+.vzb-tm-leaf, .vzb-tm-out, .vzb-tm-tile { transition: opacity var(--vzb-fade); }
 .vzb-tm-leaf.is-off, .vzb-tm-out.is-off, .vzb-tm-tile.is-off { opacity: 0; pointer-events: none; }   /* 들어간 그룹 밖의 칸은 흐려집니다 */
-.vzb-tm-svg.is-hover .vzb-tm-leaf:not(.is-on):not(.is-off) { opacity: 0.35; }
+.vzb-tm-ring { fill: none; stroke: var(--vzb-ink); stroke-width: 2; pointer-events: none; }   /* 마우스를 올린 칸: 글자색 테두리. 나머지 칸을 옅게 하면 어두운 바탕의 노랑이 올리브색으로 탁해집니다 */
 .vzb-tm-out { fill: none; stroke: var(--vzb-card); stroke-width: 4; pointer-events: none; }   /* 그룹 사이: 카드 바탕색 4px(칸 사이 2px보다 굵게) */
 .vzb-tm-lab { fill: var(--vzb-ink); pointer-events: none; transition: opacity var(--vzb-fade); }
 .vzb-tm-leaf.is-hot .vzb-tm-lab { fill: var(--vzb-card); }   /* 색 칸의 글자: 밝은 바탕은 파랑 위 흰 글자, 어두운 바탕은 노랑 위 검정 글자 */
-.vzb-tm-leaf.is-moving .vzb-tm-lab { opacity: 0; }
-.vzb-tm-gn { font-size: 12px; font-weight: 700; }
+.vzb-tm-leaf.is-moving .vzb-tm-lab { opacity: 0; transition: none; }   /* 움직이기 시작하면 바로 숨고, 자리를 잡으면 Fade로 나타납니다 */
 .vzb-tm-nm { font-size: 14px; font-weight: 400; }
 .vzb-tm-nm.is-sm { font-size: 12px; }
+.vzb-tm-nm.is-g { font-weight: 700; }   /* 전체 그룹 화면의 그룹 이름 */
 .vzb-tm-vl { font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .vzb-tm-none { margin: auto 0; color: var(--vzb-muted); text-align: center; }
 .vzb-tm-btn { position: absolute; top: -4px; right: 0; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--vzb-radius-control, 50%); background: var(--vzb-track); color: var(--vzb-ink); cursor: pointer; }

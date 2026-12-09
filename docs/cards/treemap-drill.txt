@@ -233,7 +233,7 @@
 .vzb-tm-plot { min-height: 120px; touch-action: pan-y; }
 .vzb-tm-plot.is-over { cursor: pointer; }   /* 들어갈 수 있는 그룹 위에서만 손 모양입니다 */
 .vzb-tm-svg { display: block; overflow: visible; font-family: var(--vzb-font); }
-.vzb-tm-tile { fill: var(--vzb-ink); fill-opacity: 0.38; transition: fill var(--vzb-fade), fill-opacity var(--vzb-fade); }
+.vzb-tm-tile { fill: var(--vzb-ink); fill-opacity: 0.38; }   /* 색은 서서히 바꾸지 않고 바로 바꿉니다(노랑과 회색 사이의 탁한 중간색이 남지 않게) */
 .vzb-tm-g1 { fill-opacity: 0.31; }
 .vzb-tm-g2 { fill-opacity: 0.25; }
 .vzb-tm-g3 { fill-opacity: 0.2; }
@@ -242,16 +242,17 @@
 .vzb-tm-g6 { fill-opacity: 0.09; }
 .vzb-tm-g7 { fill-opacity: 0.07; }
 .vzb-tm-leaf.is-hot .vzb-tm-tile { fill: var(--vzb-primary); fill-opacity: 1; }
-.vzb-tm-leaf, .vzb-tm-out, .vzb-tm-tile { transition: opacity var(--vzb-fade), fill var(--vzb-fade), fill-opacity var(--vzb-fade); }
+.vzb-card:not(.vzb-dark) .vzb-tm-leaf.is-hot .vzb-tm-tile { fill: color-mix(in srgb, var(--vzb-primary) 90%, var(--vzb-ink)); }   /* 밝은 바탕: 파랑에 글자색을 10% 섞어 칸 안 흰 글자의 대비를 4.5:1 위로 둡니다(#007aff 그대로는 4.0:1) */
+.vzb-tm-leaf, .vzb-tm-out, .vzb-tm-tile { transition: opacity var(--vzb-fade); }
 .vzb-tm-leaf.is-off, .vzb-tm-out.is-off, .vzb-tm-tile.is-off { opacity: 0; pointer-events: none; }   /* 들어간 그룹 밖의 칸은 흐려집니다 */
-.vzb-tm-svg.is-hover .vzb-tm-leaf:not(.is-on):not(.is-off) { opacity: 0.35; }
+.vzb-tm-ring { fill: none; stroke: var(--vzb-ink); stroke-width: 2; pointer-events: none; }   /* 마우스를 올린 칸: 글자색 테두리. 나머지 칸을 옅게 하면 어두운 바탕의 노랑이 올리브색으로 탁해집니다 */
 .vzb-tm-out { fill: none; stroke: var(--vzb-card); stroke-width: 4; pointer-events: none; }   /* 그룹 사이: 카드 바탕색 4px(칸 사이 2px보다 굵게) */
 .vzb-tm-lab { fill: var(--vzb-ink); pointer-events: none; transition: opacity var(--vzb-fade); }
 .vzb-tm-leaf.is-hot .vzb-tm-lab { fill: var(--vzb-card); }   /* 색 칸의 글자: 밝은 바탕은 파랑 위 흰 글자, 어두운 바탕은 노랑 위 검정 글자 */
-.vzb-tm-leaf.is-moving .vzb-tm-lab { opacity: 0; }
-.vzb-tm-gn { font-size: 12px; font-weight: 700; }
+.vzb-tm-leaf.is-moving .vzb-tm-lab { opacity: 0; transition: none; }   /* 움직이기 시작하면 바로 숨고, 자리를 잡으면 Fade로 나타납니다 */
 .vzb-tm-nm { font-size: 14px; font-weight: 400; }
 .vzb-tm-nm.is-sm { font-size: 12px; }
+.vzb-tm-nm.is-g { font-weight: 700; }   /* 전체 그룹 화면의 그룹 이름 */
 .vzb-tm-vl { font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .vzb-tm-none { margin: auto 0; color: var(--vzb-muted); text-align: center; }
 .vzb-tm-btn { position: absolute; top: -4px; right: 0; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--vzb-radius-control, 50%); background: var(--vzb-track); color: var(--vzb-ink); cursor: pointer; }
@@ -874,6 +875,9 @@
     let pick = savedPick >= 0 ? savedPick : Math.max(0, nameAt(d.focus)), zoom = canZoom(savedZoom) ? savedZoom : -1;
     if (zoom >= 0) pick = zoom;
     const hot = () => (zoom >= 0 ? zoom : pick);
+    // 들어간 그룹 안에서 짚은 칸(tile): 누르고 들어간 칸, 없으면 그 그룹에서 가장 큰 칸. 들어간 그룹이 판을 다 채운 뒤에(narrow) 이 칸만 첫째 색으로 남습니다.
+    const leafAt = (gi, n) => (gi >= 0 ? gs[gi].on.find((k) => leaves[k].name === String(n)) : undefined);
+    let tile = zoom >= 0 ? (leafAt(zoom, card.getAttribute('data-vzb-tile')) ?? gs[zoom].first) : -1, narrow = zoom >= 0;
 
     // 머리: 제목 · 부제, 그 아래 보이는 범위의 큰 숫자(전체 또는 들어간 그룹의 값)와 그 설명. 다시 보기 · 돌아가기 단추는 머리의 오른쪽 위입니다.
     head(card, d, f, null);
@@ -935,21 +939,28 @@
     sr.append(table);
     card.append(sr);
 
-    // 그림(아래부터): 칸(칸 · 이름 · 값 · 그룹 이름) · 그룹 사이를 굵게 끊는 카드 바탕색 선
-    const cellsG = svgEl('g', {}), outsG = svgEl('g', {});
+    // 그림(아래부터): 칸 · 그룹 사이를 굵게 끊는 카드 바탕색 선 · 칸의 글(이름 · 값, 전체 그룹 화면은 그룹 이름 · 합계)
+    const cellsG = svgEl('g', {}), outsG = svgEl('g', {}), labsG = svgEl('g', {});
     leaves.forEach((l) => {
       l.g$ = svgEl('g', { class: 'vzb-tm-leaf' });
       l.rect = svgEl('rect', { class: `vzb-tm-tile vzb-tm-g${Math.min(l.gi, 7)}` });
-      l.tG = svgEl('text', { class: 'vzb-tm-lab vzb-tm-gn' }); l.tN = svgEl('text', { class: 'vzb-tm-lab vzb-tm-nm' }); l.tN2 = svgEl('text', { class: 'vzb-tm-lab vzb-tm-nm is-sm' }); l.tV = svgEl('text', { class: 'vzb-tm-lab vzb-tm-vl' });
-      l.g$.append(l.rect, l.tG, l.tN, l.tN2, l.tV);
+      l.tN = svgEl('text', { class: 'vzb-tm-lab vzb-tm-nm' }); l.tN2 = svgEl('text', { class: 'vzb-tm-lab vzb-tm-nm is-sm' }); l.tV = svgEl('text', { class: 'vzb-tm-lab vzb-tm-vl' });
+      l.gl = svgEl('g', { class: 'vzb-tm-leaf' });   // 칸의 글은 그룹 사이 선 위에 둡니다(그룹 이름이 그룹의 폭을 쓸 때 옆 칸에 가리지 않게)
+      l.g$.append(l.rect);
+      l.gl.append(l.tN, l.tN2, l.tV);
       cellsG.append(l.g$);
+      labsG.append(l.gl);
+      l.cls = (c, on) => { l.g$.classList.toggle(c, on); l.gl.classList.toggle(c, on); };
       l.s = [0, 0, 0, 0].map(() => ({ x: 0, v: 0 }));
       l.t = [0, 0, 0, 0];
       l.go = true;
-      l.lab = { grp: false, nm: 0, val: false };
+      l.lab = { nm: 0, l2: '', val: false };
     });
     gs.forEach((g) => { g.out = svgEl('rect', { class: 'vzb-tm-out' }); outsG.append(g.out); });
-    svg.append(cellsG, outsG);
+    const ring = svgEl('rect', { class: 'vzb-tm-ring' });   // 마우스를 올린 칸의 글자색 테두리: 그룹 사이 선에 가리지 않게 맨 위에, 칸 안쪽으로 그립니다
+    labsG.prepend(ring);
+    svg.append(cellsG, outsG, labsG);
+    let hov = -1;
 
     // 칸 나누기(squarified): 값(큰 순서)을 x, y, w, h 안에 가로세로 비율이 1에 가까운 칸으로 나눕니다. 값이 0인 항목은 null입니다.
     function squarify(vals, x, y, w, h) {
@@ -979,7 +990,7 @@
       return out;
     }
     const fx = (v) => v.toFixed(1);
-    const M = motion(card), MOVE = M.pair('move'), SET = M.pair('settle');
+    const M = motion(card), MOVE = M.pair('move');
     let PW = 0, PH = 0, RM = 3, fam = '', R0 = null, RZ = {}, kind = MOVE;
     const centre = (r) => [r[0] + r[2] / 2, r[1] + r[3] / 2, 0, 0];
     // 한 화면의 칸 자리: 전체 그룹(R0)과, 그룹 하나가 판 전체를 쓸 때(RZ). 값이 0인 칸은 그룹(판)의 가운데에 넓이 없이 둡니다.
@@ -996,44 +1007,55 @@
     }
     const zr = (gi) => RZ[gi] || (RZ[gi] = place(gs[gi].leaves.map((k) => leaves[k].v), [0, 0, PW, PH], gs[gi].leaves));
     const rectOf = (l) => (zoom >= 0 && l.gi === zoom ? zr(zoom)[l.k] : R0.L[l.k]);
-    // 칸 안의 글: 그룹 이름(12px 굵게, 그 그룹에서 이름이 들어가는 가장 큰 칸에만, 전체 그룹 화면에서만) · 칸 이름(14px, 안 들어가면 12px, 그래도 안 들어가면 12px 두 줄) · 값(12px).
-    // 자리가 모자라면 그룹 이름 → 값 순으로 뺍니다. 칸 이름이 들어가지 않으면 아무것도 적지 않고 툴팁이 값을 적습니다.
-    function plan(l, r, withG) {
-      const aw = r[2] - 2 - 14, ah = r[3] - 2, vt = show(f, l.v), w12 = (s) => textW(s, 400, fam, 12);
-      const lay = (grp) => {
+    // 칸 안의 글: 이름(14px, 안 들어가면 12px, 그래도 안 들어가면 12px 두 줄)과 값(12px). 이름이 들어가지 않으면 아무것도 적지 않고 툴팁이 값을 적습니다.
+    // 전체 그룹 화면은 그룹을 읽는 화면이라, 그룹마다 가장 큰 칸(그룹의 왼쪽 위)에 그룹 이름(굵게)과 그룹 합계만 적습니다. 그 칸에 들어가지 않으면 그룹의 폭으로 잽니다.
+    // 칸마다의 이름과 값은 그룹에 들어가 칸이 커진 뒤에 적습니다. 작은 칸에 이름이 들쭉날쭉 들어가 빈 칸이 섞이는 것을 막기 위해서입니다.
+    const NONE = { nm: 0, l2: '', val: false, ny: 0, vy: 0 };
+    function plan(name, vt, wt, rs) {
+      const w12 = (t) => textW(t, wt, fam, 12);
+      const lay = (r) => {
+        const aw = r[2] - 2 - 14, ah = r[3] - 2;
         let c = 8;
-        const o = { grp: false, nm: 0, l2: '', val: false, gy: 0, ny: 0, vy: 0 };
-        if (grp) { if (textW(l.g.name, 700, fam, 12) > aw || c + 18 + 16 + 5 > ah) return null; o.grp = true; o.gy = c + 10; c += 18; }
-        const z = [14, 12].find((s) => textW(l.name, 400, fam, s) <= aw && c + (s === 14 ? 20 : 16) + 5 <= ah);
-        const words = l.name.split(' ');
+        const o = { nm: 0, l2: '', val: false, ny: 0, vy: 0 };
+        const z = [14, 12].find((t) => textW(name, wt, fam, t) <= aw && c + (t === 14 ? 20 : 16) + 5 <= ah);
+        const words = name.split(' ');
         let cut = 0;
         if (!z && c + 32 + 5 <= ah) for (let i = 1; i < words.length && !cut; i++) if (w12(words.slice(0, i).join(' ')) <= aw && w12(words.slice(i).join(' ')) <= aw) cut = i;
-        if (!z && !cut) return grp ? null : o;
+        if (!z && !cut) return null;
         o.nm = z || 12; o.ny = c + Math.round(o.nm * 0.82);
         if (cut) { o.l2 = words.slice(cut).join(' '); o.first = words.slice(0, cut).join(' '); c += 16; }
         c += o.nm === 14 ? 20 : 16;
         if (c + 16 + 5 <= ah && textW(vt, 400, fam, 12) <= aw) { o.val = true; o.vy = c + 10; }
         return o;
       };
-      return (withG && lay(true)) || lay(false);
+      for (const r of rs) { const o = lay(r); if (o) return o; }
+      return NONE;
     }
     // 자리 잡기: 지금 화면(zoom)에 맞는 칸의 목표 자리 · 글 · 흐림. 움직이는 동안 글은 숨고, 자리를 잡으면 나타납니다.
     function retarget() {
       leaves.forEach((l) => { l.t = rectOf(l); });
-      gs.forEach((g) => { g.lead = zoom < 0 && !g.solo ? g.on.find((k) => plan(leaves[k], leaves[k].t, true).grp) : -1; });
       leaves.forEach((l) => {
-        l.lab = plan(l, l.t, l.k === l.g.lead);
-        l.tG.textContent = l.lab.grp ? l.g.name : '';
-        l.tN.textContent = l.lab.nm ? (l.lab.l2 ? l.lab.first : l.name) : '';
+        l.cls('is-off', zoom >= 0 && l.gi !== zoom);
+        if (zoom >= 0 && l.gi !== zoom) return;   // 흐려지는 그룹은 적혀 있던 글 그대로 흐려집니다
+        if (!settled(l)) l.cls('is-moving', true);   // 옮겨 갈 칸의 글은 바로 숨깁니다(옛 자리에 새 글이 비치지 않게)
+        const grp = zoom < 0, lead = grp && l.k === l.g.first, nm = grp ? l.g.name : l.name;
+        l.vt = grp ? show(f, l.g.value) : show(f, l.v);
+        l.lab = grp && !lead ? NONE : plan(nm, l.vt, grp ? 700 : 400, grp ? [l.t, R0.G[l.gi]] : [l.t]);
+        l.tN.textContent = l.lab.nm ? (l.lab.l2 ? l.lab.first : nm) : '';
         l.tN2.textContent = l.lab.l2;
         l.tN.classList.toggle('is-sm', l.lab.nm === 12);
-        l.tV.textContent = l.lab.val ? show(f, l.v) : '';
-        l.g$.classList.toggle('is-off', zoom >= 0 && l.gi !== zoom);
+        l.tN.classList.toggle('is-g', grp); l.tN2.classList.toggle('is-g', grp);
+        l.tV.textContent = l.lab.val ? l.vt : '';
       });
       gs.forEach((g) => g.out.classList.toggle('is-off', zoom >= 0 && g.k !== zoom));
-    }    function paint() {
-      const h = hot();
-      leaves.forEach((l) => l.g$.classList.toggle('is-hot', l.gi === h));
+    }    // 색: 전체 그룹 화면과 그룹이 넓어지는 동안은 짚은 그룹의 칸이 모두 첫째 색입니다(어느 그룹이 넓어지는지 따라가게).
+    // 다 넓어진 뒤에는 짚은 칸만 첫째 색으로 남고, 나머지 칸은 그 그룹 안의 큰 순서로 회색 단계가 됩니다(Fade).
+    function paint() {
+      const h = hot(), one = zoom >= 0 && narrow;
+      leaves.forEach((l) => {
+        l.cls('is-hot', one ? l.k === tile : l.gi === h);
+        l.rect.setAttribute('class', `vzb-tm-tile vzb-tm-g${Math.min(one && l.gi === zoom ? l.g.leaves.indexOf(l.k) : l.gi, 7)}`);
+      });
       back.hidden = zoom < 0;
       back.tabIndex = zoom < 0 ? -1 : 0;
     }
@@ -1070,10 +1092,9 @@
         const ar = l.t[2] * l.t[3];
         if (introRun) shown += ar > 0 ? l.v * Math.min(1, (Math.max(0, w) * Math.max(0, h)) / ar) : 0;
         const rest = settled(l);
-        l.g$.classList.toggle('is-moving', !rest);
+        l.cls('is-moving', !rest);
         if (rest) {
           const o = l.lab;
-          l.tG.setAttribute('x', fx(x + 8)); l.tG.setAttribute('y', fx(y + o.gy));
           l.tN.setAttribute('x', fx(x + 8)); l.tN.setAttribute('y', fx(y + o.ny)); l.tN2.setAttribute('x', fx(x + 8)); l.tN2.setAttribute('y', fx(y + o.ny + 16));
           l.tV.setAttribute('x', fx(x + 8)); l.tV.setAttribute('y', fx(y + o.vy));
         }
@@ -1084,6 +1105,12 @@
         if (!b) { g.out.setAttribute('width', 0); g.out.setAttribute('height', 0); return; }
         g.out.setAttribute('x', fx(b[0])); g.out.setAttribute('y', fx(b[1])); g.out.setAttribute('width', fx(b[2] - b[0])); g.out.setAttribute('height', fx(b[3] - b[1]));
       });
+      if (hov >= 0) {
+        const [x, y, w, h] = leaves[hov].s.map((q) => q.x);
+        ring.setAttribute('x', fx(x + 3)); ring.setAttribute('y', fx(y + 3)); ring.setAttribute('width', fx(Math.max(0, w - 6))); ring.setAttribute('height', fx(Math.max(0, h - 6)));
+        ring.setAttribute('rx', fx(Math.max(0, Math.min(RM, (w - 6) / 4, (h - 6) / 4))));
+      }
+      ring.style.display = hov >= 0 ? '' : 'none';
       if (introRun) { kv.x = shown; kv.v = 0; }
       setFig(kv.x);
     }
@@ -1128,6 +1155,7 @@
         if (!pending()) intro = false;
       }
       step(dt);
+      if (zoom >= 0 && !narrow && !moving()) { narrow = true; paint(); }
       if (introRun && !intro && !moving()) { introRun = false; kv.x = scopeValue(); if (holds.size) requestAnimationFrame(() => again(plot)); }
       render();
       if (on()) raf = requestAnimationFrame(tick);
@@ -1135,7 +1163,7 @@
     }
     function kick() { if (!raf && on()) raf = requestAnimationFrame(tick); }
     function play() {
-      if (zoom >= 0) { zoom = -1; card.removeAttribute('data-vzb-zoom'); }
+      if (zoom >= 0) { zoom = -1; card.removeAttribute('data-vzb-zoom'); card.removeAttribute('data-vzb-tile'); }
       kind = MOVE;
       retarget();
       origin();
@@ -1145,15 +1173,18 @@
     }
     btn.addEventListener('click', play);
     // 그룹에 들어가고 나옵니다. quiet이면 보는 사람의 고른 것으로 적어 두지 않습니다(갤러리의 둘러보기).
-    function zoomTo(gi, quiet) {
+    function zoomTo(gi, quiet, k) {
       if (gi === zoom || (gi >= 0 && !canZoom(gi))) return;
       tips.end();
       zoom = gi;
-      kind = SET;
+      narrow = false;
+      if (gi >= 0) gs[gi].leaves.forEach((k) => cellsG.append(leaves[k].g$));   // 넓어지고 줄어드는 그룹을 맨 위에 그려, 나타나는 다른 그룹에 가리지 않게 합니다
+      tile = gi >= 0 ? (k != null && leaves[k].gi === gi && leaves[k].pos ? k : gs[gi].first) : -1;
+      kind = MOVE;   // 칸의 넓이가 값이라 들어가고 나올 때도 넘치지 않게 갑니다(Settle로 가면 칸이 판 밖으로 넘쳤다 돌아옵니다)
       intro = false; introRun = false;
       leaves.forEach((l) => { l.go = true; });
       if (!quiet) {
-        if (gi >= 0) { pick = gi; card.setAttribute('data-vzb-pick', gs[gi].name); card.setAttribute('data-vzb-zoom', gs[gi].name); } else card.removeAttribute('data-vzb-zoom');
+        if (gi >= 0) { pick = gi; card.setAttribute('data-vzb-pick', gs[gi].name); card.setAttribute('data-vzb-zoom', gs[gi].name); card.setAttribute('data-vzb-tile', leaves[tile].name); } else { card.removeAttribute('data-vzb-zoom'); card.removeAttribute('data-vzb-tile'); }
         say.textContent = gi >= 0 ? `${gs[gi].name}: ${show(f, gs[gi].value)}, ${tx(d, '전체의 %s', pct1(gs[gi].share))}` : `${tx(d, '합계')}: ${show(f, total)}`;
       }
       retarget(); paint(); describe(); render(); kick();
@@ -1175,29 +1206,41 @@
       (i) => {
         const l = leaves[vis()[i]], b = plot.getBoundingClientRect(), [px, py, pw] = l.s.map((s) => s.x);
         svg.classList.add('is-hover');
-        leaves.forEach((x) => x.g$.classList.toggle('is-on', x === l));
+        hov = l.k; render();
+        leaves.forEach((x) => x.cls('is-on', x === l));
         const parent = l.g.solo ? null : tx(d, '%1의 %2', l.g.name, pct1(l.sp)), whole1 = tx(d, '전체의 %s', pct1(l.sh));
-        const note = [...(l.lab.val ? [] : [show(f, l.v)]), ...(parent ? [whole1] : [])];
+        const note = [...(l.lab.val && zoom >= 0 ? [] : [show(f, l.v)]), ...(parent ? [whole1] : [])];
         const tb = tipBody({ value: parent || whole1, note }, l.name);
         return { x: b.left + px + pw / 2, y: b.top + py, label: l.name, value: tb.node, text: tb.text };
       },
-      () => { svg.classList.remove('is-hover'); leaves.forEach((x) => x.g$.classList.remove('is-on')); },
+      () => { svg.classList.remove('is-hover'); hov = -1; render(); leaves.forEach((x) => x.cls('is-on', false)); },
       false, true);
     // 누를 수 있는 그룹 위에서만 손 모양입니다. 누르면(터치 포함) 그 칸의 그룹에 들어가고, 키보드는 칸을 짚은 뒤 Enter나 스페이스로 들어가고 Esc로 나옵니다.
     const touch = () => { idle = performance.now() + 6000; };
-    plot.addEventListener('pointermove', (e) => { const i = at(e.clientX, e.clientY); plot.classList.toggle('is-over', zoom < 0 && i >= 0 && canZoom(leaves[vis()[i]].gi)); });
+    // 들어간 그룹 안에서 칸을 누르면(키보드는 Enter) 그 칸이 짚은 칸이 됩니다.
+    function pickTile(k) {
+      if (k === tile) return;
+      tile = k;
+      card.setAttribute('data-vzb-tile', leaves[k].name);
+      say.textContent = `${leaves[k].name}: ${show(f, leaves[k].v)}, ${tx(d, '%1의 %2', leaves[k].g.name, pct1(leaves[k].sp))}`;
+      paint();
+    }
+    plot.addEventListener('pointermove', (e) => { const i = at(e.clientX, e.clientY); plot.classList.toggle('is-over', i >= 0 && (zoom >= 0 ? vis()[i] !== tile : canZoom(leaves[vis()[i]].gi))); });
     plot.addEventListener('click', (e) => {
       const i = at(e.clientX, e.clientY);
       touch();
-      if (zoom < 0 && i >= 0) zoomTo(leaves[vis()[i]].gi);
+      if (i < 0) return;
+      if (zoom < 0) zoomTo(leaves[vis()[i]].gi, false, vis()[i]);
+      else pickTile(vis()[i]);
     });
     plot.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && zoom >= 0) { e.preventDefault(); touch(); zoomTo(-1); return; }
       if ((e.key === 'Enter' || e.key === ' ') && tips.at() >= 0) {
         e.preventDefault();
         touch();
-        const l = leaves[vis()[tips.at()]];
-        if (zoom < 0) zoomTo(l.gi);
+        const k = vis()[tips.at()];
+        if (zoom < 0) zoomTo(leaves[k].gi, false, k);
+        else pickTile(k);
       }
     });
 

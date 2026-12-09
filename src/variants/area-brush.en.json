@@ -1,10 +1,10 @@
 {
-  "title": "Monthly Orders",
-  "subtitle": "Monthly total, Nov 2025 – Nov 2026",
+  "title": "New Users by Month",
+  "subtitle": "Completed sign-ups, Nov 2025 – Nov 2026",
   "lang": "en",
   "format": "count",
-  "unit": "orders",
+  "unit": "users",
   "compare": "last month",
   "labels": ["Nov '25", "Dec '25", "Jan '26", "Feb '26", "Mar '26", "Apr '26", "May '26", "Jun '26", "Jul '26", "Aug '26", "Sep '26", "Oct '26", "Nov '26"],
-  "values": [14200, 16900, 13100, 12800, 13600, 14400, 15200, 14900, 16100, 17300, 18600, 20400, 22150]
+  "values": [2840, 3190, 4180, 3720, 3510, 3960, 4320, 4010, 3850, 4570, 5190, 5730, 6340]
 }

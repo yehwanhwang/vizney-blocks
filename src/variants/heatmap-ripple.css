@@ -1,0 +1,39 @@
+/* Heatmap Ripple: 높이 2단위. 머리(제목 · 부제) 아래 남은 높이를 격자가 채우고, 행은 그 높이를 똑같이 나눠 씁니다(한 행은 30px 밑으로 내려가지 않습니다).
+   첫 줄은 열 이름(12px), 첫 칸은 행 이름(14px)입니다. 칸에는 값을 14px로 적고, 칸을 짚어도 숫자는 값 그대로입니다. 칸 사이는 카드 바탕색 2px입니다.
+   칸의 면은 전체 장면에서 첫째 데이터 색(.is-up)을 카드 바탕에 --vzb-p만큼 섞은 것입니다. 칸을 짚으면 그 칸보다 높은 칸(.is-ab)만 첫째 데이터 색 한 단계로 남고, 낮은 칸(.is-be)은 색을 뺀 옅은 회색 면(--vzb-track)이 됩니다.
+   진한 칸(.is-hi)의 숫자는 어두운 바탕에서 카드 바탕색으로 적어 읽히게 하고, 낮은 칸의 숫자는 한 단계 물러난 글자색입니다.
+   색이 바뀌는 시간은 Fade이고, 칸마다 --vzb-w(짚은 칸에서 떨어진 만큼의 늦춤)를 두어 짚은 칸에서 번져 나갑니다. 짚은 칸(.is-on)은 글자색 테두리를 두릅니다. */
+.vzb-card[data-vzb="heatmap-ripple"] { min-height: max(var(--vzb-unit) * 2, 100%); }   /* 2단위가 바닥이고, 놓인 자리가 더 높으면 그 높이를 채웁니다 */
+.vzb-hr.vzb-foot { padding-top: 10px; }
+.vzb-hr-plot { outline: none; }
+.vzb-hr-plot:focus-visible { outline: 2px solid var(--vzb-focus, var(--vzb-primary)); outline-offset: 4px; border-radius: var(--vzb-radius-mark, 4px); }
+.vzb-hr-grid { position: absolute; inset: 0; display: grid; gap: 2px; font-family: var(--vzb-font); --vzb-hr-on: var(--vzb-ink); }
+:where(.vzb-dark) .vzb-hr-grid { --vzb-hr-on: var(--vzb-card); }
+.vzb-hr-ch { align-self: end; min-width: 0; padding: 0 1px 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-size: 12px; line-height: 16px; color: var(--vzb-muted); }
+.vzb-hr-rh { align-self: center; min-width: 0; padding-right: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--vzb-ink-2); }
+.vzb-hr-grid.is-tight .vzb-hr-rh { padding-right: 6px; }
+.vzb-hr-ch.is-on, .vzb-hr-rh.is-on { font-weight: 700; color: var(--vzb-ink); }
+.vzb-hr-cell { position: relative; display: grid; place-items: center; min-width: 0; border-radius: var(--vzb-radius-mark, 4px); background: var(--vzb-card); cursor: pointer; font-variant-numeric: tabular-nums; transition: background-color var(--vzb-fade) var(--vzb-w, 0ms); }
+.vzb-hr-grid.is-init .vzb-hr-cell, .vzb-hr-grid.is-init .vzb-hr-v { transition: none; }   /* 처음 그릴 때는 번지지 않습니다 */
+.vzb-hr-cell.is-up { background: color-mix(in srgb, var(--vzb-primary) var(--vzb-p, 0%), var(--vzb-card)); }
+.vzb-hr-cell.is-ab { background: color-mix(in srgb, var(--vzb-primary) var(--vzb-p, 0%), var(--vzb-card)); }
+.vzb-hr-cell.is-be { background: var(--vzb-track); }
+.vzb-hr-cell.is-be .vzb-hr-v { color: var(--vzb-ink-2); }
+.vzb-hr-cell.is-null { cursor: default; }
+.vzb-hr-cell.is-on { outline: 2px solid var(--vzb-ink); outline-offset: -2px; z-index: 1; }
+.vzb-hr-v { grid-area: 1 / 1; max-width: 100%; padding: 0 2px; overflow: hidden; white-space: nowrap; color: var(--vzb-ink); transition: opacity var(--vzb-fade) var(--vzb-w, 0ms), color var(--vzb-fade) var(--vzb-w, 0ms); }
+.vzb-hr-cell.is-hi .vzb-hr-v { color: var(--vzb-hr-on); }
+.vzb-hr-cell.is-null .vzb-hr-v { color: var(--vzb-muted); }
+.vzb-hr-cell.is-on .vzb-hr-v { font-weight: 700; }
+.vzb-hr-grid.is-tight .vzb-hr-v { padding: 0; font-size: 12px; }   /* 칸이 좁으면 숫자를 12px로 내립니다 */
+.vzb-hr-cap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 24px; margin-top: 10px; }
+.vzb-hr.is-tight .vzb-hr-cap { min-height: 44px; align-content: flex-start; }   /* 좁은 카드: 글과 범례가 두 줄이 되므로 그 높이를 미리 잡아, 짚을 때 격자가 밀리지 않게 합니다 */
+.vzb-hr-sum { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 14px; line-height: 20px; color: var(--vzb-ink); font-variant-numeric: tabular-nums; }
+.vzb-hr-leg { display: flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12px; line-height: 16px; color: var(--vzb-muted); font-variant-numeric: tabular-nums; }
+.vzb-hr-sws { display: flex; gap: 2px; }
+.vzb-hr-sw { display: block; width: 12px; height: 12px; border-radius: min(var(--vzb-radius-mark, 3px), 3px); }
+.vzb-hr-sw.is-up { background: color-mix(in srgb, var(--vzb-primary) var(--vzb-p, 0%), var(--vzb-card)); }
+.vzb-hr-sw.is-ab { background: color-mix(in srgb, var(--vzb-primary) var(--vzb-p, 0%), var(--vzb-card)); }
+.vzb-hr-sw.is-be { background: var(--vzb-other); }
+.vzb-hr-sw.is-on { box-sizing: border-box; border: 2px solid var(--vzb-ink); }
+.vzb-hr-none { margin: auto 0; color: var(--vzb-muted); text-align: center; }

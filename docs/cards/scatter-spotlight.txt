@@ -1,4 +1,4 @@
-<!-- Vizney Blocks v1.02 · Scatter Plot · Scatter Spotlight (scatter-spotlight)
+<!-- Vizney Blocks v1.03 · Scatter Plot · Scatter Spotlight (scatter-spotlight)
      https://blocks.vizney.com/cards/scatter-spotlight.html · © 2026 Vizney · MIT License
      Paste anywhere inside <body> and it draws itself. Change only the JSON below ("lang": "en" keeps the card's own words in English). -->
 <style>
@@ -362,7 +362,7 @@
     '%1. 노드 %2개가 흐름 %3개로 이어져 %4단계를 지납니다. 위아래 화살표로 노드와 띠를, 좌우 화살표로 흐름을 따라 옮깁니다. 모든 값은 이어지는 표에 있습니다.': '%1. %2 nodes joined by %3 flows across %4 stages. Use the up and down arrows to move between nodes and bands and the left and right arrows to follow the flow. Every value is in the table that follows.',
     '출발': 'From', '도착': 'To', '유출의 몫': 'Share of outflow', '유입의 몫': 'Share of inflow', '%s 유출 중': 'of %s outflow', '%s 유입 중': 'of %s inflow',
     '%1. %2 %3(%4 대비 %5). 좌우 화살표로 기간을 옮깁니다. 모든 값은 이어지는 표에 있습니다.': '%1. In %2, %3 (%5 vs %4). Use the left and right arrows to move between periods. Every value is in the table that follows.',
-    '첫 기간': 'First period', '%s개 기간 중 최고': 'Highest of %s periods', '%s개 기간 중 최저': 'Lowest of %s periods',
+    '첫 기간': 'First period', '%1 – %2 합계 %3': 'Total %3, %1 – %2', '%1 – %2 평균 %3': 'Average %3, %1 – %2', '평균': 'average', '구간을 풀었습니다.': 'Range cleared.', '%s개 기간 중 최고': 'Highest of %s periods', '%s개 기간 중 최저': 'Lowest of %s periods',
     '카드 데이터(JSON)를 읽지 못했습니다: %s': 'Could not read the card data (JSON): %s', '카드를 그리지 못했습니다: %s': 'Could not draw the card: %s',
     'labels와 series를 확인하세요.': 'Check labels and series.', 'series에 계열을 2~3개 적으세요.': 'List 2 to 3 series in series.', '%1 · %2 → %3': '%1 · %2 → %3', '%1 · 전체의 %2': '%1 · %2 of the total', '바닥에 놓을 계열': 'Series to set on the baseline', '모든 계열을 쌓았습니다.': 'All series are stacked.', '%s 계열을 바닥에 내렸습니다.': '%s is on the baseline.', '합계 %1의 %2%': '%2% of the total %1',
     '%1. 기간 %2개를 계열 %3개로 쌓은 막대입니다. 범례에서 계열을 고르면 그 계열이 바닥으로 내려옵니다. 좌우 화살표로 기간을 옮깁니다. 모든 값은 이어지는 표에 있습니다.': '%1. Bars for %2 periods, stacked from %3 series. Pick a series in the legend to set it on the baseline. Use the left and right arrows to move between periods. Every value is in the table that follows.',

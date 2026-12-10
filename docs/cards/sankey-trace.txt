@@ -1,4 +1,4 @@
-<!-- Vizney Blocks v0.97 · Sankey Diagram · Sankey Trace (sankey-trace)
+<!-- Vizney Blocks v1.04 · Sankey Diagram · Sankey Trace (sankey-trace)
      https://blocks.vizney.com/cards/sankey-trace.html · © 2026 Vizney · MIT License
      Paste anywhere inside <body> and it draws itself. Change only the JSON below ("lang": "en" keeps the card's own words in English). -->
 <style>
@@ -310,6 +310,13 @@
   // 왼쪽의 한국어 원문이 키입니다. %s에는 값이 차례로, %1 · %2에는 그 순서의 값이 들어가고, '|' 뒤는 같은 말을 구분하는 꼬리표라 화면에는 안 나옵니다.
   // 원화 표기(조 · 억 · 만 · 원)는 영어에서도 그대로 둡니다. 숫자 표기는 두 언어가 같습니다.
   const EN = {
+    'rows · cols · values를 확인하세요.': 'Check rows, cols and values.',
+    '%1. 행 %2개, 열 %3개의 값입니다. 화살표로 칸을 옮기면 그 칸이 몇 번째인지와 더 높은 칸 · 낮은 칸의 수를 알려 줍니다. 모든 값은 이어지는 표에 있습니다.': '%1. Values in %2 rows and %3 columns. Move across the cells with the arrow keys to hear where that cell ranks and how many cells are higher and lower. All values are in the table that follows.',
+    '%1 %2 · %3칸 중 %4번째 · 높은 칸 %5개 · 낮은 칸 %6개': '%1 %2 · #%4 of %3 · %5 higher · %6 lower',
+    '높은 칸 %1개 · 낮은 칸 %2개': '%1 higher · %2 lower',
+    '낮음': 'Lower',
+    '높음': 'Higher',
+    '전체 장면': 'Whole view',
     '값': 'Value', '이름': 'Name', '기간': 'Period', '항목': 'Item', '일': 'days', '%s%p': '%spp', '증가': 'up', '감소': 'down', '%s 대비': 'vs %s', '비교 기간': 'prior period', '%1의 %2': '%2 of %1',
     '비중': 'Share', '%s위': '#%s', '%s 순위': '%s ranks', '%s계단 오름': 'up %s', '%s계단 내림': 'down %s', '그대로': 'unchanged', '처음부터 다시': 'Replay', '한도': 'Limit', '차이': 'Difference', '%s 초과|한도': '%s over',
     '%1 초과 · %2의 %3%': '%1 over · %3% of %2', '%1 남음 · %2의 %3%': '%1 left · %3% of %2', '%1개 중 %2개 %3 초과 · +%4': '%2 of %1 over %3 · +%4', '%1개 중 %2개 %3 초과': '%2 of %1 over %3',
@@ -336,21 +343,16 @@
     'options에 항목을 2~5개 적으세요.': 'List 2 to 5 items in options.',
     'rows · cols와 values를 확인하세요.': 'Check rows, cols and values.', '평균의 %s배': '%s× the average', '적음': 'Low', '많음': 'High',
     '%1. %2. 화살표로 칸을 옮기면 그 행과 열의 값이 막대로 바뀌고, Esc를 누르면 전체로 돌아갑니다. 모든 값은 이어지는 표에 있습니다.': '%1. %2. Use the arrow keys to move between cells; the bars show the values of that row and column. Press Escape to go back to all cells. Every value is in the table that follows.',
-    '전체 평균': 'Overall average',
-    'rows · columns · values를 확인하세요.': 'Check rows, columns and values.', 'columns의 goal에 목표를 숫자로 적으세요.': 'Write the goal as a number in goal of each column.', '목표': 'Goal', '달성': 'Met', '근접': 'Near', '미달': 'Missed', '실제': 'Actual',
-    '목표와 같음': 'On goal', '목표보다 %s 높음': '%s above goal', '목표보다 %s 낮음': '%s below goal', '%1개 중 %2개가 목표 달성 · 미달 %3개': '%2 of %1 cells meet goal · %3 missed',
-    '%1. 칸 %2개 가운데 %3개가 목표 달성, %4개가 미달입니다. 화살표로 칸을 옮기면 그 칸의 값과 목표를 알려 줍니다. 모든 값은 이어지는 표에 있습니다.': '%1. %3 of %2 cells meet goal and %4 missed. Use the arrow keys to move between cells; each one tells its value against its goal. Every value is in the table that follows.',
+    '전체 평균': 'Overall average', '목표': 'Goal',
+    '목표와 같음': 'On goal', '목표보다 %s 높음': '%s above goal', '목표보다 %s 낮음': '%s below goal',
     '%s 역전': 'Crossed in %s', 'items에 항목을 1~2개 적으세요.': 'List 1 or 2 items in items.',
     '%1. %2 %3 %4, %5 %6. 좌우 화살표로 기간을 옮기고 Enter로 짚을 선을 바꿉니다. 모든 값은 이어지는 표에 있습니다.': '%1. In %2, %3 %4 and %5 %6. Use the left and right arrows to move between periods and Enter to switch the highlighted line. Every value is in the table that follows.',
     '%1. %2 %3 %4. 좌우 화살표로 기간을 옮깁니다. 모든 값은 이어지는 표에 있습니다.': '%1. In %2, %3 %4. Use the left and right arrows to move between periods. Every value is in the table that follows.',
     'links에 source · target · value(0 이상)를 적으세요.': 'Write source, target and value (0 or more) in each of links.', '되돌아가는 흐름이 있는 links는 그릴 수 없습니다.': 'links with a flow that loops back cannot be drawn.',
     '%1. 노드 %2개가 흐름 %3개로 이어져 %4단계를 지납니다. 위아래 화살표로 노드와 띠를, 좌우 화살표로 흐름을 따라 옮깁니다. 모든 값은 이어지는 표에 있습니다.': '%1. %2 nodes joined by %3 flows across %4 stages. Use the up and down arrows to move between nodes and bands and the left and right arrows to follow the flow. Every value is in the table that follows.',
     '출발': 'From', '도착': 'To', '유출의 몫': 'Share of outflow', '유입의 몫': 'Share of inflow', '%s 유출 중': 'of %s outflow', '%s 유입 중': 'of %s inflow',
-    '실적': 'Actual', '달성률': 'Attained', '%s 남음': '%s to go', '%s 앞섬': '%s ahead', '실적 %1 ÷ 목표 %2 = %3': 'Actual %1 ÷ goal %2 = %3', '목표 %1 ÷ 실적 %2 = %3': 'Goal %1 ÷ actual %2 = %3', '%1개 중 %2개 목표 달성': '%2 of %1 goals met',
-    '%1. 항목 %2개 가운데 %3개가 목표를 달성했습니다. 위아래 화살표로 항목을 옮깁니다. 모든 값은 이어지는 표에 있습니다.': '%1. %3 of %2 items reached their goal. Use the up and down arrows to move between items. Every value is in the table that follows.',
-    'items에 항목을 1~6개 적으세요.': 'List 1 to 6 items in items.', 'items의 actual에는 0 이상, goal에는 0보다 큰 숫자를 적으세요.': 'Put a number of 0 or more in actual and a number above 0 in goal of each item.',
     '%1. %2 %3(%4 대비 %5). 좌우 화살표로 기간을 옮깁니다. 모든 값은 이어지는 표에 있습니다.': '%1. In %2, %3 (%5 vs %4). Use the left and right arrows to move between periods. Every value is in the table that follows.',
-    '첫 기간': 'First period', '%s개 기간 중 최고': 'Highest of %s periods', '%s개 기간 중 최저': 'Lowest of %s periods',
+    '첫 기간': 'First period', '%1 – %2 합계 %3': 'Total %3, %1 – %2', '%1 – %2 평균 %3': 'Average %3, %1 – %2', '평균': 'average', '구간을 풀었습니다.': 'Range cleared.', '%s개 기간 중 최고': 'Highest of %s periods', '%s개 기간 중 최저': 'Lowest of %s periods',
     '카드 데이터(JSON)를 읽지 못했습니다: %s': 'Could not read the card data (JSON): %s', '카드를 그리지 못했습니다: %s': 'Could not draw the card: %s',
     'labels와 series를 확인하세요.': 'Check labels and series.', 'series에 계열을 2~3개 적으세요.': 'List 2 to 3 series in series.', '%1 · %2 → %3': '%1 · %2 → %3', '%1 · 전체의 %2': '%1 · %2 of the total', '바닥에 놓을 계열': 'Series to set on the baseline', '모든 계열을 쌓았습니다.': 'All series are stacked.', '%s 계열을 바닥에 내렸습니다.': '%s is on the baseline.', '합계 %1의 %2%': '%2% of the total %1',
     '%1. 기간 %2개를 계열 %3개로 쌓은 막대입니다. 범례에서 계열을 고르면 그 계열이 바닥으로 내려옵니다. 좌우 화살표로 기간을 옮깁니다. 모든 값은 이어지는 표에 있습니다.': '%1. Bars for %2 periods, stacked from %3 series. Pick a series in the legend to set it on the baseline. Use the left and right arrows to move between periods. Every value is in the table that follows.',
@@ -358,14 +360,16 @@
     '%1. 그룹 %2개, 항목 %3개. 가장 큰 그룹은 %4(%5)입니다. 좌우 화살표로 항목을 옮기고 Enter로 그 그룹에 들어가며 Esc로 돌아옵니다. 모든 값은 이어지는 표에 있습니다.': '%1. %2 groups, %3 items. The largest group is %4 (%5). Use the left and right arrows to move between items, Enter to go into its group and Escape to go back. Every value is in the table that follows.',
     '%1. %2: 항목 %3개, 전체의 %4입니다. 좌우 화살표로 항목을 옮기고 Esc로 전체 그룹으로 돌아갑니다. 모든 값은 이어지는 표에 있습니다.': '%1. %2: %3 items, %4 of all. Use the left and right arrows to move between items and Escape to go back to all groups. Every value is in the table that follows.',
     'points를 확인하세요.': 'Check points.', 'points에 항목을 3개 이상 적으세요.': 'List at least 3 points in points.', '가로축': 'X axis', '세로축': 'Y axis', '크기': 'Size', '추세선': 'Trend',
-    '상관계수 · %s개 항목': 'Correlation (r) · %s items', '%1 · %2 기준 %3개 중 %4위': '%1 · #%4 of %3 by %2', '%1 · 평균 %2 대비': '%1 vs average %2', '추세선 위': 'On the trend', '추세선보다 %s 높음': '%s above the trend', '추세선보다 %s 낮음': '%s below the trend',
-    '%1. 점 %2개, 상관계수 %3. 좌우 화살표로 점을 %4 순서대로 옮기고 Enter로 고르며 Esc로 풉니다. 모든 값은 이어지는 표에 있습니다.': '%1. %2 points, correlation %3. Use the left and right arrows to move between points in order of %4, Enter to pick one and Escape to let go. Every value is in the table that follows.',
+    '추세선 대비': 'Vs. the trend', 'band에 띠의 반폭을 0 이상의 숫자로 적으세요.': 'Set band to the half-width of the band as a number of 0 or more.', '모두 %1 %2 안': 'All within the %1 %2', '%1개 중 %2개 %3 %4 밖': '%2 of %1 outside the %3 %4', '%1 · %2 %3 대비': '%1 vs %2 %3', '%1 %2 밖': 'Outside the %1 %2', '%1 %2 안': 'Within the %1 %2',
+    '%1. 점 %2개 가운데 %3개가 %4 %5 밖입니다. 좌우 화살표로 점을 %6 순서대로 옮기고 Enter로 고르며 Esc로 풉니다. 모든 값은 이어지는 표에 있습니다.': '%1. %3 of %2 points are outside the %4 %5. Use the left and right arrows to move between points in order of %6, Enter to pick one and Escape to let go. Every value is in the table that follows.',
+    '%1 · 평균 %2 대비': '%1 vs average %2', 
+    
     'value · min · max를 확인하세요.': 'Check value, min and max.', 'zones의 to는 오름차순 숫자로, tone은 bad · near · good으로 적으세요.': 'Write the to of zones as ascending numbers and the tone as bad, near or good.',
     '나쁨': 'Poor', '보통': 'Fair', '좋음': 'Good', '범위의 %s': '%s of range', '%1~%2': '%1 to %2', '값의 범위': 'Range', '범위 안 위치': 'Position in range', '범위 %s': 'Range %s', '범위 %1의 %2': '%2 of the range %1',
     '%s 구간': 'In the %s band', '지금 값이 이 구간에 있음': 'The current value is in this band', '%s 더 가면 이 구간': '%s more to reach this band', '%s 내려가면 이 구간': '%s lower to reach this band',
     '%1. %2, %3. 좌우 화살표로 구간을 옮깁니다. 모든 값은 이어지는 표에 있습니다.': '%1. %2, %3. Use the left and right arrows to move between bands. Every value is in the table that follows.', '%1. %2, %3. 모든 값은 이어지는 표에 있습니다.': '%1. %2, %3. Every value is in the table that follows.',
     '중앙값': 'Median', '최소': 'Min', '최대': 'Max', '표본 수': 'n', '이상치': 'Outliers', '표본 %s개': 'n = %s', '이상치 %s개': '%s outliers', '이상치 %s개|1': '%s outlier',
-    '사분위 범위 %s': 'IQR %s', '범위 %1 – %2': 'Range %1 – %2', '%1 · 사분위 범위 %2 · 범위 %3': '%1 · IQR %2 · range %3',
+    '범위 %1 – %2': 'Range %1 – %2', '범위|수염': 'Range',
     'groups에 그룹을 2~8개 적으세요.': 'List 2 to 8 groups in groups.', 'groups의 values에 숫자를 두 개 이상 적거나 min · q1 · median · q3 · max를 적으세요.': 'Write two or more numbers in values of each group, or write min, q1, median, q3 and max.',
     'min ≤ q1 ≤ median ≤ q3 ≤ max 순서로 적으세요.': 'Write them in the order min ≤ q1 ≤ median ≤ q3 ≤ max.',
     '%1. 그룹 %2개의 분포입니다. 사분위 범위가 가장 넓은 그룹은 %3입니다. 좌우 화살표로 그룹을 옮깁니다. 모든 값은 이어지는 표에 있습니다.': '%1. The distribution of %2 groups. The group with the widest IQR is %3. Use the left and right arrows to move between groups. Every value is in the table that follows.',

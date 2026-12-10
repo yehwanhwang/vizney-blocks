@@ -1,4 +1,4 @@
-<!-- Vizney Blocks v1.04 · 컨트롤 · Date Picker (date-picker)
+<!-- Vizney Blocks v1.05 · 컨트롤 · Date Picker (date-picker)
      https://blocks.vizney.com/ko/cards/date-picker.html · © 2026 Vizney · MIT License
      <body> 안 원하는 자리에 붙여 넣으면 그려집니다. 데이터는 아래 JSON만 바꾸세요. -->
 <style>
@@ -341,7 +341,10 @@
     '%1 · 평균 %2 대비': '%1 vs average %2', 
     
     'value · min · max를 확인하세요.': 'Check value, min and max.', 'zones의 to는 오름차순 숫자로, tone은 bad · near · good으로 적으세요.': 'Write the to of zones as ascending numbers and the tone as bad, near or good.',
-    '나쁨': 'Poor', '보통': 'Fair', '좋음': 'Good', '범위의 %s': '%s of range', '%1~%2': '%1 to %2', '값의 범위': 'Range', '범위 안 위치': 'Position in range', '범위 %s': 'Range %s', '범위 %1의 %2': '%2 of the range %1',
+    '나쁨': 'Poor', '보통': 'Fair', '좋음': 'Good', '범위의 %s': '%s of range', '%1~%2': '%1 to %2', '값의 범위': 'Range', '범위 안 위치': 'Position in range', '범위 %s': 'Range %s', '범위 %1의 %2': '%2 of the range %1', 
+    '%2일 중 %1일': 'Day %1 of %2', '%2주 중 %1주': 'Week %1 of %2', '%2개월 중 %1개월': 'Month %1 of %2', '지금 속도로 %s일': 'Day %s at this pace', '지금 속도로 %s주': 'Week %s at this pace', '지금 속도로 %s개월': 'Month %s at this pace',
+    '%s일': 'Day %s', '%s주': 'Week %s', '%s개월': 'Month %s', '하루 %s씩': '%s a day', '한 주 %s씩': '%s a week', '한 달 %s씩': '%s a month', '%s 모자람': '%s short', '%s 넘김': '%s over', '%s 아래': '%s under',
+    '닿을 값과 목표의 차이': 'Landing against goal', 'period의 done은 0보다 크고 total 이하인 숫자로 적으세요.': 'Write done in period as a number above 0 and no more than total.',
     '%s 구간': 'In the %s band', '지금 값이 이 구간에 있음': 'The current value is in this band', '%s 더 가면 이 구간': '%s more to reach this band', '%s 내려가면 이 구간': '%s lower to reach this band',
     '%1. %2, %3. 좌우 화살표로 구간을 옮깁니다. 모든 값은 이어지는 표에 있습니다.': '%1. %2, %3. Use the left and right arrows to move between bands. Every value is in the table that follows.', '%1. %2, %3. 모든 값은 이어지는 표에 있습니다.': '%1. %2, %3. Every value is in the table that follows.',
     '중앙값': 'Median', '최소': 'Min', '최대': 'Max', '표본 수': 'n', '이상치': 'Outliers', '표본 %s개': 'n = %s', '이상치 %s개': '%s outliers', '이상치 %s개|1': '%s outlier',

@@ -1,8 +1,8 @@
 # Vizney Blocks
 
-움직임으로 읽는 차트와 대시보드 컨트롤을 담은, 복사해 붙여 쓰는 HTML 카드 모음입니다. 움직임으로 더 잘 읽히게 만든 차트와(한도를 넘긴 값, 뒤바뀐 순위처럼 변화를 보여 주거나 짚을 곳에 눈이 가게 합니다), 그 차트를 거르고 내려받는 컨트롤을 [Vizney 차트 가이드](https://kr.vizney.com/chart-guide/)의 판단 규칙으로 만들었습니다.
+움직임으로 읽는 차트와 대시보드 컨트롤을 담은 HTML 카드 모음입니다. 사람이 골라 붙여 쓰거나, AI가 받아 그 카드로 화면을 그립니다. 움직임으로 더 잘 읽히게 만든 차트와(한도를 넘긴 값, 뒤바뀐 순위처럼 변화를 보여 주거나 짚을 곳에 눈이 가게 합니다), 그 차트를 거르고 내려받는 컨트롤을 [Vizney 차트 가이드](https://kr.vizney.com/chart-guide/)의 판단 규칙으로 만들었습니다.
 
-Copy-paste HTML cards: charts you read through their motion, and the dashboard controls that go with them. No install, no framework: each card is one self-contained HTML snippet. The gallery, the card pages, llms.txt and the skill are in English (at /) and Korean (at /ko/); this README is in Korean.
+Copy-paste HTML cards: charts you read through their motion, and the dashboard controls that go with them. Each card is one self-contained HTML snippet, for people pasting it in and for AIs building a screen with it. The gallery, the card pages, llms.txt and the skill are in English (at /) and Korean (at /ko/); this README is in Korean.
 
 **갤러리(English): https://blocks.vizney.com** · **한국어: https://blocks.vizney.com/ko/**
 

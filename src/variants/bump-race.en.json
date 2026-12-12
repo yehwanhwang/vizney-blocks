@@ -4,6 +4,7 @@
   "lang": "en",
   "format": "count",
   "unit": "units",
+  "measure": "Units",
   "labels": [
     "Nov '25",
     "Dec '25",

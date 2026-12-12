@@ -47,6 +47,33 @@
     const whole = cols.every((c) => c.v == null || Number.isInteger(c.v));
     const part = (v, e) => (e >= 1 ? v : whole ? Math.round(v * e) : v * e);
     const pct = (v) => `${v < 0 ? '-' : ''}${num(Math.abs(v / v0) * 100, 1)}%`;   // 첫 항목의 몇 %인지
+    // 걸어가기: 증감 막대를 누르면(picked) 그 막대가 다음 합계 막대 바로 앞까지 걸어가고, 그 사이의 막대는 그 증감만큼 옮겨 갑니다.
+    // 합계는 그대로이고 순서만 바뀝니다. 끝 막대 옆에 선 막대가 출발하는 높이가 곧 '그 항목을 뺀' 끝 값이라, 그 항목이 끝 값을 얼마나 움직였는지를
+    // 끝 막대 곁에서 읽습니다. order는 지금 그리는 순서이고, 칸마다 pos(자리) · from · to(그 순서의 누계)를 다시 적습니다.
+    const movable = cols.filter((c) => c.kind === 'step' && c.bar);
+    const orderOf = (pk) => {
+      const o = cols.filter((c) => c !== pk);
+      if (!pk) return o;
+      const j = cols.findIndex((c) => c.k > pk.k && c.kind === 'total');
+      o.splice(j < 0 ? o.length : o.indexOf(cols[j]), 0, pk);
+      return o;
+    };
+    const levelsOf = (o) => {
+      let lv = 0;
+      return o.map((c) => {
+        if (c.kind === 'total') { if (!c.k) lv = c.v; return { c, from: 0, to: lv }; }
+        const from = lv;
+        if (c.v != null) lv += c.v;
+        return { c, from, to: lv };
+      });
+    };
+    let picked = null, order = cols;
+    const arrange = (pk) => {
+      picked = pk;
+      order = orderOf(pk);
+      levelsOf(order).forEach((e, i) => { e.c.from = e.from; e.c.to = e.to; e.c.pos = i; });
+    };
+    arrange(null);
 
     const live = card.hasAttribute('data-vzb-live');   // 데이터가 바뀌어 다시 그린 카드: 처음부터 재생하지 않고 마지막 장면을 그립니다
     head(card, d, f, null);
@@ -72,10 +99,12 @@
     const plot = el('div', 'vzb-plot');
     plot.tabIndex = 0;
     plot.setAttribute('role', 'img');
-    plot.setAttribute('aria-label', tx(d, '%1. %2 %3 → %4 %5(%6). 좌우 화살표로 항목을 옮깁니다. 모든 값은 이어지는 표에 있습니다.', d.title || '', first.name, show(f, v0), last.name, show(f, v1), signed(f, v1 - v0)));
+    plot.setAttribute('aria-label', tx(d, '%1. %2 %3 → %4 %5(%6). 좌우 화살표로 항목을 옮기고, Enter로 증감 항목을 끝 막대 바로 앞으로 옮깁니다. 모든 값은 이어지는 표에 있습니다.', d.title || '', first.name, show(f, v0), last.name, show(f, v1), signed(f, v1 - v0)));
     const svg = svgEl('svg', { class: 'vzb-ww-svg', 'aria-hidden': 'true' });
     plot.append(svg);
-    foot.append(plot);
+    const say = el('span', 'vzb-sr');   // 막대를 옮겼을 때 화면 낭독기에 알립니다
+    say.setAttribute('aria-live', 'polite');
+    foot.append(plot, say);
     card.append(foot);
     // 화면 낭독기용 표: 이름 · 값(증감은 부호와 함께, 합계는 누계) · 누계
     const sr = el('div', 'vzb-sr'), table = el('table'), hr = el('tr');
@@ -109,11 +138,20 @@
           c.chg.append(c.chgText);
           c.lab.append(c.chg);
         }
+        // 증감 막대를 옮겨 왔을 때만 적는 줄: 그 항목을 뺀 끝 값
+        // 좁은 칸에서는 이름과 값을 두 줄로 나눠 말풍선이 옆 막대를 덮지 않게 합니다.
+        c.wo = svgText(0, 0, '', 'vzb-ww-wo', 'middle');
+        c.wo2 = svgText(0, 0, '', 'vzb-ww-wo', 'middle');
+        c.lab.append(c.wo, c.wo2);
       }
       c.g.append(c.path, c.lab);
       colsG.append(c.g);
-      if (c.k < N - 1) { c.dots = svgEl('g', { class: 'vzb-ww-dots' }); dotsG.append(c.dots); }
+      c.dots = svgEl('g', { class: 'vzb-ww-dots' });
+      c.dotEls = [];
+      dotsG.append(c.dots);
     });
+    const woParts = () => (picked && end ? [tx(d, '%s 빼면', picked.name), show(f, end.to - picked.v)] : ['', '']);
+    const woText = () => woParts().join(' ');
     svg.append(base, dotsG, colsG);
     const fam = getComputedStyle(card).fontFamily, fx = (v) => v.toFixed(1), clamp = (v) => Math.max(0, Math.min(1, v));
     // 세로 막대: yA는 출발하는 끝(바닥이나 앞 막대의 높이, 각지게), yB는 도착하는 끝(둥글게)입니다. 올라가면 위가, 내려가면 아래가 둥급니다.
@@ -171,19 +209,27 @@
       if (end) {
         end.nm.textContent = fit(end.name, bsz, Math.min(160, w - 2 * px - 8));
         const nW = textW(end.nm.textContent, 500, fam, bsz), vW = textW(valText(end), 700, fam, big), cW = chg ? (chg.dir ? 11 : 0) + textW(chg.text, 500, fam, csz) : 0;
-        const l2 = row && chg ? vW + 7 + cW : vW, bwid = Math.max(nW, l2, row ? 0 : cW) + 2 * px;
-        B = { vW, cW, l2, bwid, bh: 2 * py + (bsz + 2) + (big + 2) + (chg && !row ? csz + 3 : 0) };
+        const [wa, wb] = woParts();
+        end.wo.textContent = row ? woText() : wa;
+        end.wo2.textContent = row ? '' : wb;
+        const WOH = (bsz + 4) * (row ? 1 : 2), woW = picked ? Math.max(textW(end.wo.textContent, 500, fam, bsz), textW(end.wo2.textContent, 500, fam, bsz)) : 0;
+        const l2 = row && chg ? vW + 7 + cW : vW, bwid = Math.max(nW, l2, row ? 0 : cW, woW) + 2 * px;
+        B = { vW, cW, l2, bwid, bh: 2 * py + (bsz + 2) + (big + 2) + (chg && !row ? csz + 3 : 0) + (picked ? WOH : 0) };
         B.ext = 4 + TAIL + B.bh;
+        // 높이를 잡을 때는 그 줄이 있는 말풍선으로 잽니다. 막대를 옮길 때마다 눈금이 바뀌지 않게 하기 위해서입니다.
+        B.extMax = B.ext + (!picked && movable.length ? WOH : 0);
       }
       // 높이: 0과 모든 막대의 양 끝이 들어가게 하고, 막대 끝 밖의 글자(끝 막대는 말풍선)가 그림 안에 들어가도록 위아래 여백을 늘려 갑니다.
-      const lvls = [0, ...cols.flatMap((c) => [c.from, c.to])], lo = Math.min(...lvls), hi = Math.max(...lvls), span = hi - lo || 1;
-      const extOf = (c) => (c === end ? B.ext : LBL) + 2;
+      // 어느 막대를 옮겨도 눈금이 그대로이도록, 옮겨 갈 수 있는 모든 순서의 누계를 함께 넣습니다.
+      const ALL = [null, ...movable].flatMap((pk) => levelsOf(orderOf(pk)));
+      const lvls = [0, ...ALL.flatMap((e) => [e.from, e.to])], lo = Math.min(...lvls), hi = Math.max(...lvls), span = hi - lo || 1;
+      const extOf = (c) => (c === end ? B.extMax : LBL) + 2;
       let PADT = LBL + 4, PADB = lo < 0 ? LBL + 4 : 0, s = 1;
       for (let i = 0; i < 8; i++) {
         s = Math.max(1, h - 1 - PADT - PADB) / span;
         let addT = 0, addB = 0;
-        cols.forEach((c) => {
-          const yy = PADT + (hi - c.to) * s;
+        ALL.forEach(({ c, to }) => {
+          const yy = PADT + (hi - to) * s;
           if (c.below) addB = Math.max(addB, yy + extOf(c) - (h - 1)); else addT = Math.max(addT, extOf(c) - yy);
         });
         if (addT < 0.5 && addB < 0.5) break;
@@ -201,7 +247,7 @@
       base.setAttribute('y1', fx(Math.round(y0) + 0.5));
       base.setAttribute('y2', fx(Math.round(y0) + 0.5));
       cols.forEach((c) => {
-        c.cx = slot * (c.k + 0.5);
+        c.cx = slot * (c.pos + 0.5);
         c.x = c.cx - bw / 2;
         c.yA = y(c.from);
         c.yB = y(c.to);
@@ -232,16 +278,21 @@
           c.chgText.setAttribute('x', fx(cx0 + (chg.dir ? 11 : 0)));
           c.chgText.setAttribute('y', fx(cy));
         }
+        c.wo.setAttribute('x', fx(c.off));
+        c.wo.setAttribute('y', fx(top + bh - py - 2 - (row ? 0 : bsz + 4)));
+        c.wo2.setAttribute('x', fx(c.off));
+        c.wo2.setAttribute('y', fx(top + bh - py - 2));
         c.lw = bwid;
         c.ext = B.ext;
       });
       // 잇는 점: 이 막대가 끝난 높이에서 다음 막대까지, 두 막대 사이를 같은 간격으로 채웁니다.
       const conns = [], pitch = tight ? 5 : 7;
       cols.forEach((c) => {
-        if (!c.dots) return;
-        const x1 = c.x + bw + 3, x2 = cols[c.k + 1].x - 3, len = x2 - x1, n = len > 2 ? Math.max(1, Math.round(len / pitch)) : 0;
         c.dots.textContent = '';
         c.dotEls = [];
+        const nx = order[c.pos + 1];
+        if (!nx) return;
+        const x1 = c.x + bw + 3, x2 = nx.x - 3, len = x2 - x1, n = len > 2 ? Math.max(1, Math.round(len / pitch)) : 0;
         for (let i = 0; i < n; i++) {
           const dot = svgEl('circle', { cx: fx(x1 + ((i + 0.5) * len) / n), cy: fx(c.yB), r: 0 });
           c.dots.append(dot);
@@ -311,10 +362,13 @@
       }
       const has = !!(ch && c.chg), arw = has && ch.dir && c.arw ? 11 : 0;
       const nW = textW(c.nm.textContent, 500, fam, bsz), vW = textW(valStr, 700, fam, big), cW = has ? arw + textW(ch.text, 500, fam, csz) : 0;
-      const l2 = row && has ? vW + 7 + cW : vW, bwid = Math.max(nW, l2, row ? 0 : cW) + 2 * px;
+      const woW = picked ? Math.max(textW(c.wo.textContent, 500, fam, LB.bsz), textW(c.wo2.textContent, 500, fam, LB.bsz)) : 0;
+      const l2 = row && has ? vW + 7 + cW : vW, bwid = Math.max(nW, l2, row ? 0 : cW, woW) + 2 * px;
       const off = Math.max(-(bwid / 2 - 10), Math.min(bwid / 2 - 10, Math.max(bwid / 2 - 10 - c.cx, Math.min(w + 10 - c.cx - bwid / 2, 0))));
       const top = c.below ? 4 + TAIL : -(4 + TAIL + bh);
       c.nm.setAttribute('x', fx(off));
+      c.wo.setAttribute('x', fx(off));
+      c.wo2.setAttribute('x', fx(off));
       const yv = top + py + bsz + 2 + big - 1, xl = off - l2 / 2;
       c.val.setAttribute('text-anchor', row && has ? 'start' : 'middle');
       c.val.setAttribute('x', fx(row && has ? xl : off));
@@ -335,8 +389,8 @@
       if (!prev || !prev.inView || !Array.isArray(prev.items) || (prev.items.length && prev.items.length !== N)) return;
       const y0 = prev.items.length ? prev.base : A;
       let lv = 0, ly = y0;
-      cols.forEach((c, k) => {
-        const p = prev.items[k], same = !!p && p.name === c.name && p.kind === c.kind;
+      order.forEach((c) => {
+        const p = prev.items[c.k], same = !!p && p.name === c.name && p.kind === c.kind;
         c.sn = { x: same ? p.to : c.kind === 'total' ? 0 : lv, v: same ? p.tv : 0 };
         c.sy = { x: same ? p.y : c.kind === 'total' ? y0 : ly, v: same ? p.yv : 0 };
         lv = c.sn.x; ly = c.sy.x;
@@ -379,7 +433,7 @@
       base.setAttribute('y1', fx(sb.x));
       base.setAttribute('y2', fx(sb.x));
       cols.forEach((c) => {
-        const toV = c.sn.x, yA = c.kind === 'total' ? sb.x : cols[c.k - 1].sy.x, yB = c.sy.x, dv = rd(toV - (c.kind === 'total' ? 0 : cols[c.k - 1].sn.x));
+        const pv = order[c.pos - 1], toV = c.sn.x, yA = c.kind === 'total' ? sb.x : pv.sy.x, yB = c.sy.x, dv = rd(toV - (c.kind === 'total' ? 0 : pv.sn.x));
         c.path.setAttribute('d', barPath(c.x, yA, yB, bw));
         // 증감의 부호가 바뀌는 동안에는 색과 글자의 자리도 화면의 막대를 따릅니다.
         const below = Math.abs(yB - yA) < 0.5 ? c.below : yB > yA;
@@ -392,28 +446,28 @@
           const say = c.kind === 'total' ? show(f, rd(toV)) : dv ? signed(f, dv) : c.v ? `${c.v > 0 ? '+' : '-'}${show(f, 0)}` : valText(c);
           if (say !== c.said) { c.said = say; c.val.textContent = say; }
         }
-        if (c.dotEls) c.dotEls.forEach((dot) => { dot.setAttribute('cy', fx(yB)); dot.setAttribute('r', fx(DOT)); });
+        c.dotEls.forEach((dot) => { dot.setAttribute('cy', fx(yB)); dot.setAttribute('r', fx(DOT)); });
       });
     }
     // 지금 화면의 장면: 데이터가 바뀌어 카드를 갈아 끼울 때 새 카드에 넘깁니다. 걷는 중이면 막대마다 지금 닿은 높이를 넘깁니다.
     keep(card, () => {
       if (!W) return from;
       let lv = 0;
-      return {
-        inView, base: moving ? sb.x : A, bv: moving ? sb.v : 0,
-        items: cols.map((c) => {
-          if (moving) return { name: c.name, kind: c.kind, to: c.sn.x, tv: c.sn.v, y: c.sy.x, yv: c.sy.v };
-          const e = grown(c);
-          lv = c.kind === 'total' ? (e > 0 ? c.to : lv) : lv + (c.to - c.from) * e;
-          return { name: c.name, kind: c.kind, to: lv, tv: 0, y: A - lv * S, yv: 0 };
-        }),
-      };
+      const items = [];
+      order.forEach((c) => {
+        if (moving) { items[c.k] = { name: c.name, kind: c.kind, to: c.sn.x, tv: c.sn.v, y: c.sy.x, yv: c.sy.v }; return; }
+        const e = grown(c);
+        lv = c.kind === 'total' ? (e > 0 ? c.to : lv) : lv + (c.to - c.from) * e;
+        items[c.k] = { name: c.name, kind: c.kind, to: lv, tv: 0, y: A - lv * S, yv: 0 };
+      });
+      return { inView, base: moving ? sb.x : A, bv: moving ? sb.v : 0, pick: picked ? picked.name : null, items };
     });
     // 한 칸의 진행(0~1): 합계 칸은 도착한 높이에서 바닥까지 찬 정도, 증감 칸은 막대가 오르내린 정도입니다. 첫 막대는 처음부터 다 서 있습니다.
     const grown = (c) => (c.k ? (c.kind === 'total' ? easeInOut : easeOut)(clamp((t - c.at - LAG) / c.dur)) : 1);
     function render() {
       if (!W) return;
       if (moving) { renderMove(); return; }
+      if (shuf) { renderShuf(); return; }
       cols.forEach((c) => {
         const e = grown(c);
         // 합계 막대는 도착한 높이(위 끝)에 붙은 채 바닥 쪽으로 찹니다. 증감 막대는 출발한 높이에서 도착하는 쪽으로 자랍니다.
@@ -428,47 +482,108 @@
         const say = c.kind === 'step' && c.v ? (now ? signed(f, now) : `${c.v > 0 ? '+' : '-'}${show(f, 0)}`) : c.said;
         if (say !== c.said) { c.said = say; c.val.textContent = say; }
         // 잇는 점: 다음 칸의 차례가 오면 앞에서부터 하나씩 찍힙니다.
-        if (c.dotEls) {
-          const nx = cols[c.k + 1], n = c.dotEls.length;
+        if (c.dotEls.length) {
+          const nx = order[c.pos + 1], n = c.dotEls.length;
           c.dotEls.forEach((dot, i) => dot.setAttribute('r', fx(DOT * easeOut(clamp((t - nx.at - (i / n) * WALK) / 110)))));
         }
       });
     }
 
-    // 재생: 화면에 보일 때(inView)만 움직입니다. 재생 중에 마우스 · 포커스가 들어오면(holds) 멈추지 않고 곧바로 마지막 장면까지 가고, 갤러리의 되풀이만 그동안 쉽니다. 카드가 페이지에서 빠지면 멈춥니다.
+    // 걸어가는 동안의 한 장면: 막대마다 가운데(sx) · 출발하는 끝(sA) · 도착하는 끝(sB)이 스프링(Move: 넘치지 않음)으로 새 자리에 갑니다.
+    // 높이가 값이라 넘치지 않고, 잇는 점은 걸어가는 동안 숨겼다가 다 간 뒤 새 자리에서 나타납니다. 글자는 막대 끝을 따라갑니다.
+    let shuf = false;
+    function renderShuf() {
+      cols.forEach((c) => {
+        c.path.setAttribute('d', !c.bar ? '' : barPath(c.sx.x - bw / 2, c.sA.x, c.sB.x, bw));
+        c.lab.setAttribute('transform', `translate(${fx(c.sx.x + c.dx)},${fx(c.sB.x + c.dy)})`);
+        c.lab.setAttribute('opacity', c.labOn ? 1 : 0);
+        c.dotEls.forEach((dot) => dot.setAttribute('r', 0));
+      });
+    }
+    function stepShuf(dt) {
+      let more = false;
+      const hh = Math.max(1, H);
+      const go = (sp, to) => {
+        springTo(sp, to, MK, MC, dt);
+        if (Math.abs(sp.x - to) > hh * 0.0006 || Math.abs(sp.v) > hh * 0.01) more = true; else { sp.x = to; sp.v = 0; }
+      };
+      cols.forEach((c) => { go(c.sx, c.cx); go(c.sA, c.yA); go(c.sB, c.yB); });
+      if (!more) { shuf = false; svg.classList.remove('is-shuffle'); }
+    }
+    // 막대 하나를 끝 막대 앞으로 보내거나(pk), 원래 순서로 되돌립니다(null). anim이 거짓이면 바로 그립니다.
+    function choose(pk, anim = true) {
+      if (pk === picked) return;
+      if (moving) settle();
+      if (t < TOTAL) t = TOTAL;   // 처음 재생 중이면 마지막 장면에서 시작합니다
+      if (!shuf) cols.forEach((c) => { c.sx = { x: c.cx, v: 0 }; c.sA = { x: c.yA, v: 0 }; c.sB = { x: c.yB, v: 0 }; });
+      arrange(pk);
+      svg.classList.toggle('is-picked', !!pk);
+      cols.forEach((c) => c.g.classList.toggle('is-pick', c === pk));
+      if (pk) colsG.append(pk.g);   // 걸어가는 막대는 다른 막대 위로 지나갑니다
+      if (end) colsG.append(end.g);   // 끝 막대의 말풍선은 늘 맨 위입니다
+      shuf = anim && !!W && inView;
+      svg.classList.toggle('is-shuffle', shuf);
+      if (W) layout(W, H);
+      const nx = pk ? order[pk.pos + 1] : null;
+      say.textContent = pk ? `${tx(d, '%1 막대를 %2 바로 앞으로 옮겼습니다.', pk.name, nx ? nx.name : tx(d, '끝'))} ${woText()}` : tx(d, '원래 순서로 되돌렸습니다.');
+      kick();
+    }
+
+    // 재생: 화면에 보일 때(inView)만 움직입니다. 재생 중에 마우스 · 포커스가 들어오면(holds) 멈추지 않고 곧바로 마지막 장면까지 가고, 갤러리의 되풀이와 둘러보기만 그동안 쉽니다. 카드가 페이지에서 빠지면 멈춥니다.
+    // 갤러리(loop)에서는 처음 재생 뒤에 가장 큰 증감과 그다음 큰 반대쪽 증감을 차례로 끝 막대 앞으로 보내 보이고, 원래 순서로 돌아와 잠시 쉬고 되풀이합니다.
+    // 보는 사람이 막대를 누르면 둘러보기와 되풀이를 멈춥니다.
     const loop = !!card.closest('[data-vzb-loop]');
     const holds = new Set();
-    let playing = false, seen = false, inView = false, rest = 0, lastStamp = 0, raf = 0;
-    // 옮겨 가기는 데이터가 바뀐 데 대한 답이라, 마우스가 올라가 있어도 끝까지 갑니다.
-    const on = () => card.isConnected && inView && (moving || (playing && !(holds.size && rest > 0)));
+    const byV = [...movable].sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
+    const tourPicks = byV.length ? [byV[0], byV.find((c) => Math.sign(c.v) !== Math.sign(byV[0].v)) || byV[1]].filter(Boolean) : [];
+    const TOUR = [...tourPicks.map((c, i) => ({ at: 700 + i * 3000, c })), { at: 700 + tourPicks.length * 3000, c: null }];
+    const focusCol = d.focus != null ? movable.find((c) => c.name === String(d.focus)) || null : null;
+    let playing = false, seen = false, inView = false, rest = 0, lastStamp = 0, raf = 0, tour = -1, user = false;
+    // 옮겨 가기와 걸어가기는 데이터가 바뀌거나 보는 사람이 누른 데 대한 답이라, 마우스가 올라가 있어도 끝까지 갑니다.
+    const on = () => card.isConnected && inView && (moving || shuf || (playing && !(holds.size && (rest > 0 || tour >= 0))));
     function tick(stamp) {
       raf = 0;
       if (!on()) { lastStamp = 0; return; }
       const dt = lastStamp ? Math.min(100, stamp - lastStamp) : 16;
       lastStamp = stamp;
       if (moving) stepMove(dt);
-      else if (rest > 0) { rest -= dt; if (rest <= 0) t = 0; }
       else {
-        t = Math.min(TOTAL, t + dt * (holds.size ? 8 : 1));   // 재생 중에 마우스 · 포커스가 들어오면 멈추지 않고 여덟 배 빠르기로 마지막 장면까지 갑니다
-        if (t >= TOTAL) { if (loop) rest = M.ms('rest'); else playing = false; if (holds.size) requestAnimationFrame(() => again(plot)); }   // 마우스 · 포커스 아래에서 끝났으면 다 그린 장면에서 다시 짚습니다
+        if (shuf) stepShuf(dt);
+        if (!playing || (holds.size && (rest > 0 || tour >= 0))) { /* 걸어가기만 마저 갑니다 */ }
+        else if (rest > 0) { rest -= dt; if (rest <= 0) { choose(null, false); t = 0; } }
+        else if (tour >= 0) {
+          const was = tour;
+          tour += dt;
+          TOUR.forEach((s) => { if (was < s.at && tour >= s.at) choose(s.c); });
+          if (tour >= TOUR[TOUR.length - 1].at + 1200) { tour = -1; rest = M.ms('rest'); }
+        } else if (t < TOTAL) {
+          t = Math.min(TOTAL, t + dt * (holds.size ? 8 : 1));   // 재생 중에 마우스 · 포커스가 들어오면 멈추지 않고 여덟 배 빠르기로 마지막 장면까지 갑니다
+          if (t >= TOTAL) {
+            if (loop && !user) tour = 0; else playing = false;
+            if (!loop && focusCol && !user) choose(focusCol);   // focus를 적은 화면은 그 막대를 끝 막대 앞으로 보내고 멈춥니다
+            if (holds.size) requestAnimationFrame(() => again(plot));   // 마우스 · 포커스 아래에서 끝났으면 다 그린 장면에서 다시 짚습니다
+          }
+        } else playing = false;
       }
       render();
       if (on()) raf = requestAnimationFrame(tick);
     }
     function kick() { if (!raf && on()) raf = requestAnimationFrame(tick); }
-    function play() { if (moving) settle(); t = 0; rest = 0; lastStamp = 0; playing = true; render(); kick(); }
+    function play() { if (moving) settle(); choose(null, false); shuf = false; svg.classList.remove('is-shuffle'); t = 0; rest = 0; tour = -1; lastStamp = 0; playing = true; render(); kick(); }
     btn.addEventListener('click', play);
     plot.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { holds.add('hover'); render(); } });
     plot.addEventListener('pointerleave', () => { holds.delete('hover'); kick(); });
     plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) { holds.add('focus'); render(); } });   // 키보드로 들어왔을 때만 셉니다
     plot.addEventListener('blur', () => { holds.delete('focus'); kick(); });
+    const slotAt = (cx) => Math.max(0, Math.min(N - 1, Math.floor((cx - plot.getBoundingClientRect().left) / slot)));
     // 툴팁: 막대를 짚으면 값을, 증감 막대는 누계(앞 → 뒤)를, 합계 막대는 첫 항목 대비 증감(compare: share면 첫 항목의 몇 %인지)을 보여 주고
-    // 그 막대만 진하게 남깁니다.
-    interact(plot, N,
-      (cx) => Math.max(0, Math.min(N - 1, Math.floor((cx - plot.getBoundingClientRect().left) / slot))),
+    // 그 막대만 진하게 남깁니다. 순번은 지금 그리는 순서(order)의 자리입니다.
+    const hov = interact(plot, N,
+      slotAt,
       (k) => {
-        const c = cols[k], r = plot.getBoundingClientRect();
+        const c = order[k], r = plot.getBoundingClientRect();
         svg.classList.add('is-hover');
+        plot.classList.toggle('is-press', movable.includes(c));   // 누를 수 있는 막대 위에서만 손 모양입니다
         cols.forEach((x) => x.g.classList.toggle('is-on', x === c));
         // 짚은 막대의 이름 · 값 · 말풍선은 숨기지 않고 그대로 둡니다(숫자가 사라지면 오류처럼 보이므로). 툴팁은 그 값을 되풀이하지 않고 값이 어떻게 이루어졌는지 적습니다:
         // 증감 막대는 누계가 어디서 어디로 옮겨 갔는지, 첫 막대는 시작 값이라는 것, 합계 막대는 '첫 항목 → 이 합계'와 첫 항목 대비(끝 막대는 말풍선이 적으므로 뺍니다).
@@ -489,11 +604,35 @@
         if (c === end && lr) return { x: lr.left, y: lr.top + lr.height / 2, side: 'left', label: c.name, value: tb.node, text: tb.text };
         return { x: r.left + c.cx, y: Math.min(r.top + Math.min(c.yA, c.yB), lr && lr.height ? lr.top : Infinity) - 6, label: c.name, value: tb.node, text: tb.text };
       },
-      () => { svg.classList.remove('is-hover'); cols.forEach((x) => x.g.classList.remove('is-on')); },
+      () => { svg.classList.remove('is-hover'); plot.classList.remove('is-press'); cols.forEach((x) => x.g.classList.remove('is-on')); },
       false, true);
+    // 누르기: 증감 막대를 누르면 그 막대가 끝 막대 앞으로 걸어가고, 옮겨 둔 막대나 합계 막대를 누르면 원래 순서로 돌아갑니다.
+    // 키보드는 짚은 막대에서 Enter · Space, 되돌리기는 Esc입니다.
+    const press = (c) => {
+      user = true;
+      tour = -1; rest = 0;
+      if (loop) playing = false;
+      choose(movable.includes(c) && c !== picked ? c : null);
+    };
+    plot.addEventListener('click', (e) => { press(order[slotAt(e.clientX)]); hov.end(); });
+    plot.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && picked) { press(null); return; }
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const i = hov.at();
+      if (i < 0) return;
+      e.preventDefault();
+      const c = order[i];
+      press(c);
+      hov.show(c.pos);
+    });
 
     if (live) t = 1e9;   // 마지막 장면에서 시작합니다(앞 장면을 받았으면 layout이 거기서 옮겨 가기를 시작합니다)
-    if (from) inView = !!from.inView;   // 앞 카드가 화면에 보이고 있었으면 바로 움직입니다
+    if (from) {
+      inView = !!from.inView;   // 앞 카드가 화면에 보이고 있었으면 바로 움직입니다
+      // 보는 사람이 끝 막대 앞으로 보내 둔 막대는 이어 갑니다(같은 이름의 증감 항목).
+      const pk = from.pick != null ? movable.find((c) => c.name === from.pick) : null;
+      if (pk) { user = true; arrange(pk); svg.classList.add('is-picked'); pk.g.classList.add('is-pick'); colsG.append(pk.g); if (end) colsG.append(end.g); }
+    }
     onSize(plot, layout);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (W) layout(W, H); });
     // 화면에 처음 보일 때 움직입니다. 화면 밖에 있는 동안은 멈춰 둡니다.
@@ -503,6 +642,7 @@
         if (!card.isConnected) { io.disconnect(); return; }
         inView = es[es.length - 1].isIntersecting;
         if (!inView && moving) settle();   // 화면 밖에서는 다 옮겨 간 장면으로 둡니다
+        if (!inView && shuf) { shuf = false; svg.classList.remove('is-shuffle'); render(); }
         if (inView) start();
         kick();
       }, { threshold: 0.3 });

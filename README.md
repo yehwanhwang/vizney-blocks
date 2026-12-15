@@ -27,7 +27,7 @@ Copy-paste HTML cards: charts you read through their motion, and the dashboard c
 
 ## 카드
 
-차트 카드의 이름은 차트 종류 뒤에 그 카드의 움직임을 붙여 짓고(Bar Overflow: 막대가 한도를 넘침, Waffle Flip: 와플 칸이 뒤집힘, Bump Race: 범프 차트의 순위 다툼, Waterfall Walk: 워터폴의 단계를 한 걸음씩 걸어감, Funnel Wave: 퍼널의 단계를 물결처럼 흘러내림, Butterfly Fold: 버터플라이의 두 날개를 접었다 펼침, Donut Tick: 도넛이 조각 하나씩 째깍 넘어감, Line Cross: 라인 차트의 두 선이 엇갈림, Heatmap Slice: 히트맵을 짚은 칸에서 가로세로로 잘라 봄, Bar Unstack: 쌓은 막대에서 짚은 계열을 바닥으로 내려 봄, Sankey Trace: 생키에서 짚은 요소로 들어온 것과 나간 것을 따라 그음, Heatmap Ripple: 히트맵에서 짚은 칸보다 높은 칸에만 색이 번져 남음, Area Brush: 면적 차트를 끌어 고른 구간이 칠해지고 그 합계가 세어짐, Treemap Drill: 트리맵의 그룹을 눌러 그 안으로 들어감, Scatter Spotlight: 산점도의 추세선 띠를 넘친 점을 짚음, Gauge Sweep: 게이지의 윤곽선이 지금 속도로 닿을 자리까지 뻗음, Box Plot Peek: 박스 플롯의 상자 안에 숨은 점이 짚을 때 고개를 내밂), 컨트롤은 찾는 말 그대로 짓습니다. 카드 id는 카드 이름을 소문자와 하이픈으로 적은 것입니다(Bump Race → `bump-race`). 카드 코드는 `https://blocks.vizney.com/ko/cards/<id>.txt`(영어는 `/cards/<id>.txt`)에, 그 카드만 그린 페이지는 같은 자리의 `.html`에 있습니다.
+차트 카드의 이름은 차트 종류 뒤에 그 카드의 움직임을 붙여 짓고(Bar Overflow: 막대가 한도를 넘침, Waffle Flip: 와플 칸이 뒤집힘, Bump Race: 범프 차트의 순위 다툼, Waterfall Walk: 워터폴의 단계를 한 걸음씩 걸어감, Funnel Wave: 짚은 단계를 100으로 다시 재며 퍼널의 물이 늘어남, Butterfly Fold: 버터플라이의 두 날개를 접었다 펼침, Donut Tick: 도넛이 조각 하나씩 째깍 넘어감, Line Cross: 라인 차트의 두 선이 엇갈림, Heatmap Slice: 히트맵을 짚은 칸에서 가로세로로 잘라 봄, Bar Unstack: 쌓은 막대에서 짚은 계열을 바닥으로 내려 봄, Sankey Trace: 생키에서 짚은 요소로 들어온 것과 나간 것을 따라 그음, Heatmap Ripple: 히트맵에서 짚은 칸보다 높은 칸에만 색이 번져 남음, Area Brush: 면적 차트를 끌어 고른 구간이 칠해지고 그 합계가 세어짐, Treemap Drill: 트리맵의 그룹을 눌러 그 안으로 들어감, Scatter Spotlight: 산점도의 추세선 띠를 넘친 점을 짚음, Gauge Sweep: 게이지의 윤곽선이 지금 속도로 닿을 자리까지 뻗음, Box Plot Peek: 박스 플롯의 상자 안에 숨은 점이 짚을 때 고개를 내밂), 컨트롤은 찾는 말 그대로 짓습니다. 카드 id는 카드 이름을 소문자와 하이픈으로 적은 것입니다(Bump Race → `bump-race`). 카드 코드는 `https://blocks.vizney.com/ko/cards/<id>.txt`(영어는 `/cards/<id>.txt`)에, 그 카드만 그린 페이지는 같은 자리의 `.html`에 있습니다.
 
 | 카드 | 종류 | 쓰는 때 |
 |---|---|---|
@@ -36,7 +36,7 @@ Copy-paste HTML cards: charts you read through their motion, and the dashboard c
 | [Waffle Flip](https://blocks.vizney.com/ko/cards/waffle-flip.html) | 와플 차트 | 시장 점유율이나 매출 구성비처럼 한 항목의 비중이 두 기간 사이에 얼마나 늘거나 줄었는지. 바뀐 만큼의 칸이 한 칸씩 뒤집힙니다 |
 | [Bump Race](https://blocks.vizney.com/ko/cards/bump-race.html) | 범프 차트 | 상품 · 채널 · 지점의 순위가 기간마다 어떻게 오르내렸는지. 기간을 하나씩 넘기며 앞지르는 순간을 보여 줍니다 |
 | [Waterfall Walk](https://blocks.vizney.com/ko/cards/waterfall-walk.html) | 워터폴 차트 | 시작 값에서 끝 값까지 무엇이 얼마나 늘리고 줄였는지. 점이 다음 항목으로 걸어가며 막대를 하나씩 이어 붙이고, 끝 막대의 말풍선이 끝 값과 증감을 알립니다 |
-| [Funnel Wave](https://blocks.vizney.com/ko/cards/funnel-wave.html) | 퍼널 차트 | 리드에서 계약까지처럼 정해진 순서의 단계를 지나며 처음 100 가운데 얼마가 끝까지 오는지. 물이 흘러 들어와 단계마다 남은 만큼의 높이로 내려가고, 칸마다 첫 단계 대비 비율을 적습니다 |
+| [Funnel Wave](https://blocks.vizney.com/ko/cards/funnel-wave.html) | 퍼널 차트 | 리드에서 계약까지처럼 정해진 순서의 단계를 지나며 얼마가 끝까지 오는지. 칸마다 첫 단계 대비 비율을 적고, 단계를 짚으면 그 단계의 물이 칸 높이까지 늘어나 그 단계를 100으로 다시 잽니다 |
 | [Butterfly Fold](https://blocks.vizney.com/ko/cards/butterfly-fold.html) | 버터플라이 차트 | 여성 · 남성, 온라인 · 오프라인처럼 대비되는 두 그룹의 값을 항목마다 양쪽 막대로 견줄 때. 두 날개가 접혔다 펼쳐지고, 항목을 짚으면 적은 쪽에 반대쪽 색의 점선이 많은 쪽 길이까지 그어져 차이가 보입니다 |
 | [Donut Tick](https://blocks.vizney.com/ko/cards/donut-tick.html) | 도넛 차트 | 채널별 매출이나 결제 수단별 주문처럼 한 시점의 구성비에서 항목 하나씩 짚어 볼 때. 짚은 조각이 조각 하나씩 째깍 넘어가며 12시에 서고, 가운데에 그 비중을 크게 적습니다 |
 | [Line Cross](https://blocks.vizney.com/ko/cards/line-cross.html) | 라인 차트 | 앱과 웹, 자사와 경쟁사처럼 두 항목의 추이를 견주면서 언제 앞뒤가 바뀌었고 지금 얼마나 벌어졌는지 전할 때. 두 선이 시간 순서로 그어지다가 엇갈리는 자리에서 고리가 튀어 오르고, 머리의 숫자와 배지가 선을 따라 셉니다. |

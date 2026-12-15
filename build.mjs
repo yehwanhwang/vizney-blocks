@@ -16,7 +16,7 @@ import { guard } from './guard.mjs';
 const root = new URL('.', import.meta.url).pathname;
 const r = (p) => readFileSync(join(root, p), 'utf8');
 const FONT_DIR = process.env.SPOQA_DIR;
-const VERSION = 'v1.06';
+const VERSION = 'v1.07';
 const SITE = 'https://blocks.vizney.com';
 const REPO = 'https://github.com/yehwanhwang/vizney-blocks';
 const GUIDE = { ko: 'https://kr.vizney.com/chart-guide/', en: 'https://www.vizney.com/chart-guide/' };
@@ -498,8 +498,8 @@ const FIELD_OVERRIDE = {
     en: { title: 'what the values are (e.g. Members)', subtitle: 'what it shows and the two points (e.g. What changed it, Jan 1 → Dec 31)', items: 'the items in reading order: the first is the starting value ({ name, value }), a change is { name, value } (+ up, - down, null when it has no value), and { name, total: true } stands a running total at that point, at the end or as a subtotal (the card computes its value). Names are printed at the bar ends, so keep them short', compare: 'what the callout on the end bar adds: empty for the change against the first item, share for its share of the first item (like a margin on an income statement)', better: 'up (default: items that raise the value are green) · down (items that lower it are green) · neutral (every change in the first color)' },
   },
   'funnel-wave': {
-    ko: { title: '무엇의 퍼널인지(예: 영업 퍼널)', subtitle: '처음 · 끝 단계와 기간(예: 리드에서 계약까지, 2026년 3분기)', items: '단계 2~6개를 순서대로. 단계마다 name과 value(그 단계까지 온 수). 첫 단계 대비 비율 · 단계별 전환율 · 전체 전환율은 카드가 계산한다. 이름은 단계 칸 아래에 적으므로 짧게', unit: '값 뒤에 붙는 말(예: 건)' },
-    en: { title: 'what the funnel is (e.g. Sales Funnel)', subtitle: 'the first and last stages and the period (e.g. From lead to won deal, Q3 2026)', items: '2 to 6 stages in order, each with name and value (how many reached that stage); the card computes the share of the first stage, the stage-to-stage conversion rates and the overall conversion. Names sit under the stage cells, so keep them short', unit: 'the word after the values (e.g. people)' },
+    ko: { title: '무엇의 퍼널인지(예: 영업 퍼널)', subtitle: '처음 · 끝 단계와 기간(예: 리드에서 계약까지, 2026년 3분기)', items: '단계 2~6개를 순서대로. 단계마다 name과 value(그 단계까지 온 수). 첫 단계 대비 비율 · 단계별 전환율 · 전체 전환율은 카드가 계산한다. 이름은 단계 칸 아래에 적으므로 짧게', focus: '처음에 100으로 잴 단계의 name. 비우면 첫 단계', unit: '값 뒤에 붙는 말(예: 건)' },
+    en: { title: 'what the funnel is (e.g. Sales Funnel)', subtitle: 'the first and last stages and the period (e.g. From lead to won deal, Q3 2026)', items: '2 to 6 stages in order, each with name and value (how many reached that stage); the card computes the share of the first stage, the stage-to-stage conversion rates and the overall conversion. Names sit under the stage cells, so keep them short', focus: 'the name of the stage to measure as 100% at first. The first stage when empty', unit: 'the word after the values (e.g. people)' },
   },
   'butterfly-fold': {
     ko: { title: '무엇을 견주는지(예: 카테고리별 주문 수)', subtitle: '두 그룹과 기준(예: 여성 · 남성 회원의 주문, 2026년 10월)', groups: '[왼쪽 그룹, 오른쪽 그룹]의 이름(예: 여성, 남성)', items: '항목 2~10개를 위에서 아래 순서로. 항목마다 name과 left · right(두 그룹의 값, 0 이상, 값이 없으면 null). 견주기가 목적이면 차이(left - right)가 큰 순서로 둔다. 합계 · 차이 · 배수 · 비중은 카드가 계산한다', unit: '값 뒤에 붙는 말(예: 건)' },

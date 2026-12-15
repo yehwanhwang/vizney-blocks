@@ -1,4 +1,4 @@
-  // Waterfall Walk: 첫 항목의 값에서 출발해 항목(items)마다의 증감(value)을 앞 막대가 끝난 높이에 이어 붙이고, total로 표시한 항목에는 그때까지의 누계를
+  // Waterfall Pull: 첫 항목의 값에서 출발해 항목(items)마다의 증감(value)을 앞 막대가 끝난 높이에 이어 붙이고, total로 표시한 항목에는 그때까지의 누계를
   // 카드가 계산해 합계 막대로 세웁니다(예: 연초 회원 수 → 신규 가입 · 지인 추천 · 재가입 → 해지 · 만료 → 연말 회원 수).
   // 합계 막대(첫 항목과 total 항목)는 바닥(0)에서 서는 회색(--vzb-base)입니다. 증감 막대는 앞 막대가 끝난 높이에서 떠서, 결과를 좋게 만든 쪽이
   // 초록(--vzb-good), 나쁘게 만든 쪽이 빨강(--vzb-bad)이고(better: up · down), neutral이면 모두 첫째 데이터 색입니다.
@@ -12,17 +12,22 @@
   // ② 그 높이에서 막대가 오르내리며, 막대 끝에 붙은 이름과 값이 함께 따라가고 값이 보이는 만큼을 셉니다
   // ③ 합계 칸에서는 도착한 높이가 막대로 쏟아져 바닥까지 찹니다. 끝 막대가 다 차면 말풍선이 막대에서 튀어나오고 멈춥니다.
   // 카드가 화면에 보이면 한 번 움직이고, 다시 보기 단추로 되풀이합니다.
+  // 끌어오기: 증감 막대를 누르면 그 막대가 다음 합계 막대(대개 끝 막대) 바로 앞으로 끌려오고, 그 사이의 막대는 그 증감만큼 함께 옮겨 갑니다(Move).
+  // 합계는 그대로이고 순서만 바뀝니다. 끝 막대 옆에 선 막대가 출발하는 높이가 곧 '그 항목을 뺀' 끝 값이라, 그 항목이 끝 값을 얼마나 움직였는지를
+  // 끝 막대 곁에서 읽고, 말풍선 아래 줄에 그 값을 적습니다. 떠 있는 증감 막대는 바닥을 함께 쓰지 않아 끝 막대와 견주기 어렵기 때문입니다.
+  // 끌어온 막대만 제 색으로 두고 나머지 증감 막대는 회색으로 물러납니다. 같은 막대를 다시 누르거나 합계 막대를 누르거나 Esc를 누르면 원래 순서로 돌아갑니다.
+  // 끝 막대의 높이를 '그 항목이 없었다면'의 값으로 바꾸지 않습니다. 가정한 값을 실제 막대로 그리지 않기 위해서입니다.
   // 데이터가 바뀌어 다시 그릴 때(data-vzb-live)는 처음부터 걷지 않고, 막대마다 닿아 있던 높이에서 새 높이로 옮겨 갑니다(Move: 넘치지 않음).
   // 증감 막대는 앞 막대가 끝난 높이에 붙은 채 함께 움직이고, 잇는 점 · 막대 끝의 이름과 값 · 끝 막대의 말풍선이 따라가며, 값과 말풍선의 증감은 화면의 막대를 그대로 셉니다.
   // 같은 자리의 같은 이름이 같은 항목입니다. 항목의 수가 달라지면 옮겨 가지 않고 마지막 장면을 바로 그립니다.
   // 눈금이 함께 바뀌어도 막대의 끝은 화면에서 있던 자리에서 새 자리로 곧장 한 번에 갑니다. 값을 먼저 옮기고 눈금을 나중에 옮기면
   // 막대가 내려갔다가 다시 올라가 통통 튀어 보이기 때문입니다.
-  // 카드를 감싼 요소에 data-vzb-loop가 있으면(갤러리) 끝에서 잠시 쉬고 되풀이합니다.
-  mount('waterfall-walk', (card, d, f) => {
+  // 카드를 감싼 요소에 data-vzb-loop가 있으면(갤러리) 처음 재생 뒤 가장 큰 증감과 반대쪽의 큰 증감을 차례로 끌어와 보이고, 원래 순서로 돌아와 잠시 쉬고 되풀이합니다.
+  mount('waterfall-pull', (card, d, f) => {
     // 걸러서 남은 항목이 없을 때(items가 빈 배열)는 오류가 아니라 빈 화면입니다.
     if (Array.isArray(d.items) && !d.items.length) {
       head(card, d, f, null);
-      card.append(el('p', 'vzb-ww-none', tx(d, '표시할 항목이 없습니다.')));
+      card.append(el('p', 'vzb-wp-none', tx(d, '표시할 항목이 없습니다.')));
       keep(card, () => ({ inView: true, items: [] }));   // 빈 화면에서 다시 채워지면 막대가 바닥에서 자랍니다
       return;
     }
@@ -47,7 +52,7 @@
     const whole = cols.every((c) => c.v == null || Number.isInteger(c.v));
     const part = (v, e) => (e >= 1 ? v : whole ? Math.round(v * e) : v * e);
     const pct = (v) => `${v < 0 ? '-' : ''}${num(Math.abs(v / v0) * 100, 1)}%`;   // 첫 항목의 몇 %인지
-    // 걸어가기: 증감 막대를 누르면(picked) 그 막대가 다음 합계 막대 바로 앞까지 걸어가고, 그 사이의 막대는 그 증감만큼 옮겨 갑니다.
+    // 끌어오기: 증감 막대를 누르면(picked) 그 막대가 다음 합계 막대 바로 앞으로 끌려오고, 그 사이의 막대는 그 증감만큼 옮겨 갑니다.
     // 합계는 그대로이고 순서만 바뀝니다. 끝 막대 옆에 선 막대가 출발하는 높이가 곧 '그 항목을 뺀' 끝 값이라, 그 항목이 끝 값을 얼마나 움직였는지를
     // 끝 막대 곁에서 읽습니다. order는 지금 그리는 순서이고, 칸마다 pos(자리) · from · to(그 순서의 누계)를 다시 적습니다.
     const movable = cols.filter((c) => c.kind === 'step' && c.bar);
@@ -88,19 +93,19 @@
       return { dir: dl.dir, tone: dl.tone, text: a0 > 0 ? dl.text : show(f, Math.abs(a1 - a0)) };
     };
     const chg = chgOf(v1, v0);
-    const btn = el('button', 'vzb-ww-btn');
+    const btn = el('button', 'vzb-wp-btn');
     btn.type = 'button';
     btn.setAttribute('aria-label', tx(d, '처음부터 다시'));
-    const ic = svgEl('svg', { class: 'vzb-ww-ic', viewBox: '0 0 16 16', 'aria-hidden': 'true' });
+    const ic = svgEl('svg', { class: 'vzb-wp-ic', viewBox: '0 0 16 16', 'aria-hidden': 'true' });
     ic.append(svgEl('path', { d: 'M3.7 9a4.4 4.4 0 1 0 1.2-4.2' }), svgEl('path', { d: 'M4.6 2.6v2.6h2.6' }));
     btn.append(ic);
     hd.append(btn);   // 다시 보기 단추는 머리의 오른쪽 위
-    const foot = el('div', 'vzb-foot vzb-fill vzb-ww');
+    const foot = el('div', 'vzb-foot vzb-fill vzb-wp');
     const plot = el('div', 'vzb-plot');
     plot.tabIndex = 0;
     plot.setAttribute('role', 'img');
     plot.setAttribute('aria-label', tx(d, '%1. %2 %3 → %4 %5(%6). 좌우 화살표로 항목을 옮기고, Enter로 증감 항목을 끝 막대 바로 앞으로 옮깁니다. 모든 값은 이어지는 표에 있습니다.', d.title || '', first.name, show(f, v0), last.name, show(f, v1), signed(f, v1 - v0)));
-    const svg = svgEl('svg', { class: 'vzb-ww-svg', 'aria-hidden': 'true' });
+    const svg = svgEl('svg', { class: 'vzb-wp-svg', 'aria-hidden': 'true' });
     plot.append(svg);
     const say = el('span', 'vzb-sr');   // 막대를 옮겼을 때 화면 낭독기에 알립니다
     say.setAttribute('aria-live', 'polite');
@@ -116,37 +121,37 @@
     card.append(sr);
 
     // 그림: 바닥선(0) · 잇는 점 · 막대 · 막대 끝의 글자(이름과 값). 잇는 점은 막대 아래에 둡니다.
-    const base = svgEl('line', { class: 'vzb-ww-base' }), dotsG = svgEl('g', { class: 'vzb-ww-conns' }), colsG = svgEl('g', {});
+    const base = svgEl('line', { class: 'vzb-wp-base' }), dotsG = svgEl('g', { class: 'vzb-wp-conns' }), colsG = svgEl('g', {});
     cols.forEach((c) => {
-      c.g = svgEl('g', { class: `vzb-ww-col is-${c.tone}` });
-      c.path = svgEl('path', { class: 'vzb-ww-bar' });
-      c.lab = svgEl('g', { class: 'vzb-ww-lab' });
-      c.nm = svgText(0, 0, c.name, 'vzb-ww-name', 'middle');
-      c.val = svgText(0, 0, valText(c), 'vzb-ww-val', 'middle');
+      c.g = svgEl('g', { class: `vzb-wp-col is-${c.tone}` });
+      c.path = svgEl('path', { class: 'vzb-wp-bar' });
+      c.lab = svgEl('g', { class: 'vzb-wp-lab' });
+      c.nm = svgText(0, 0, c.name, 'vzb-wp-name', 'middle');
+      c.val = svgText(0, 0, valText(c), 'vzb-wp-val', 'middle');
       c.said = c.val.textContent;
       c.lab.append(c.nm, c.val);
       if (c === end) {
         // 끝 막대의 말풍선: 이름 · 끝 값(굵고 크게) · 증감(화살표와 좋고 나쁨의 색)
-        c.bub = svgEl('path', { class: 'vzb-ww-bub' });
-        c.nm.setAttribute('class', 'vzb-ww-bn');
-        c.val.setAttribute('class', 'vzb-ww-big');
+        c.bub = svgEl('path', { class: 'vzb-wp-bub' });
+        c.nm.setAttribute('class', 'vzb-wp-bn');
+        c.val.setAttribute('class', 'vzb-wp-big');
         c.lab.prepend(c.bub);
         if (chg) {
-          c.chg = svgEl('g', { class: `vzb-ww-chg is-${chg.tone}` });
-          if (chg.dir) { c.arw = svgEl('path', { class: 'vzb-ww-arw', d: chg.dir > 0 ? 'M1.5 8l6-6M3 2h4.5v4.5' : 'M1.5 2l6 6M7.5 3.5v4.5h-4.5' }); c.chg.append(c.arw); }
+          c.chg = svgEl('g', { class: `vzb-wp-chg is-${chg.tone}` });
+          if (chg.dir) { c.arw = svgEl('path', { class: 'vzb-wp-arw', d: chg.dir > 0 ? 'M1.5 8l6-6M3 2h4.5v4.5' : 'M1.5 2l6 6M7.5 3.5v4.5h-4.5' }); c.chg.append(c.arw); }
           c.chgText = svgText(0, 0, chg.text, null, 'start');
           c.chg.append(c.chgText);
           c.lab.append(c.chg);
         }
         // 증감 막대를 옮겨 왔을 때만 적는 줄: 그 항목을 뺀 끝 값
         // 좁은 칸에서는 이름과 값을 두 줄로 나눠 말풍선이 옆 막대를 덮지 않게 합니다.
-        c.wo = svgText(0, 0, '', 'vzb-ww-wo', 'middle');
-        c.wo2 = svgText(0, 0, '', 'vzb-ww-wo', 'middle');
+        c.wo = svgText(0, 0, '', 'vzb-wp-wo', 'middle');
+        c.wo2 = svgText(0, 0, '', 'vzb-wp-wo', 'middle');
         c.lab.append(c.wo, c.wo2);
       }
       c.g.append(c.path, c.lab);
       colsG.append(c.g);
-      c.dots = svgEl('g', { class: 'vzb-ww-dots' });
+      c.dots = svgEl('g', { class: 'vzb-wp-dots' });
       c.dotEls = [];
       dotsG.append(c.dots);
     });
@@ -355,7 +360,7 @@
       if (c.chg) {
         if (ch) c.chg.removeAttribute('opacity'); else c.chg.setAttribute('opacity', 0);
         if (ch) {
-          c.chg.setAttribute('class', `vzb-ww-chg is-${ch.tone}`);
+          c.chg.setAttribute('class', `vzb-wp-chg is-${ch.tone}`);
           c.chgText.textContent = ch.text;
           if (c.arw) { if (ch.dir) { c.arw.removeAttribute('opacity'); c.arw.setAttribute('d', ch.dir > 0 ? 'M1.5 8l6-6M3 2h4.5v4.5' : 'M1.5 2l6 6M7.5 3.5v4.5h-4.5'); } else c.arw.setAttribute('opacity', 0); }
         }
@@ -421,7 +426,7 @@
       });
       if (end && end.chg) {
         end.chg.removeAttribute('opacity');
-        end.chg.setAttribute('class', `vzb-ww-chg is-${chg.tone}`);
+        end.chg.setAttribute('class', `vzb-wp-chg is-${chg.tone}`);
         end.chgText.textContent = chg.text;
         if (end.arw) { end.arw.removeAttribute('opacity'); end.arw.setAttribute('d', chg.dir > 0 ? 'M1.5 8l6-6M3 2h4.5v4.5' : 'M1.5 2l6 6M7.5 3.5v4.5h-4.5'); }
       }
@@ -489,8 +494,8 @@
       });
     }
 
-    // 걸어가는 동안의 한 장면: 막대마다 가운데(sx) · 출발하는 끝(sA) · 도착하는 끝(sB)이 스프링(Move: 넘치지 않음)으로 새 자리에 갑니다.
-    // 높이가 값이라 넘치지 않고, 잇는 점은 걸어가는 동안 숨겼다가 다 간 뒤 새 자리에서 나타납니다. 글자는 막대 끝을 따라갑니다.
+    // 끌려오는 동안의 한 장면: 막대마다 가운데(sx) · 출발하는 끝(sA) · 도착하는 끝(sB)이 스프링(Move: 넘치지 않음)으로 새 자리에 갑니다.
+    // 높이가 값이라 넘치지 않고, 잇는 점은 옮겨 가는 동안 숨겼다가 다 간 뒤 새 자리에서 나타납니다. 글자는 막대 끝을 따라갑니다.
     let shuf = false;
     function renderShuf() {
       cols.forEach((c) => {
@@ -519,7 +524,7 @@
       arrange(pk);
       svg.classList.toggle('is-picked', !!pk);
       cols.forEach((c) => c.g.classList.toggle('is-pick', c === pk));
-      if (pk) colsG.append(pk.g);   // 걸어가는 막대는 다른 막대 위로 지나갑니다
+      if (pk) colsG.append(pk.g);   // 끌려오는 막대는 다른 막대 위로 지나갑니다
       if (end) colsG.append(end.g);   // 끝 막대의 말풍선은 늘 맨 위입니다
       shuf = anim && !!W && inView;
       svg.classList.toggle('is-shuffle', shuf);
@@ -539,7 +544,7 @@
     const TOUR = [...tourPicks.map((c, i) => ({ at: 700 + i * 3000, c })), { at: 700 + tourPicks.length * 3000, c: null }];
     const focusCol = d.focus != null ? movable.find((c) => c.name === String(d.focus)) || null : null;
     let playing = false, seen = false, inView = false, rest = 0, lastStamp = 0, raf = 0, tour = -1, user = false;
-    // 옮겨 가기와 걸어가기는 데이터가 바뀌거나 보는 사람이 누른 데 대한 답이라, 마우스가 올라가 있어도 끝까지 갑니다.
+    // 옮겨 가기와 끌어오기는 데이터가 바뀌거나 보는 사람이 누른 데 대한 답이라, 마우스가 올라가 있어도 끝까지 갑니다.
     const on = () => card.isConnected && inView && (moving || shuf || (playing && !(holds.size && (rest > 0 || tour >= 0))));
     function tick(stamp) {
       raf = 0;
@@ -549,7 +554,7 @@
       if (moving) stepMove(dt);
       else {
         if (shuf) stepShuf(dt);
-        if (!playing || (holds.size && (rest > 0 || tour >= 0))) { /* 걸어가기만 마저 갑니다 */ }
+        if (!playing || (holds.size && (rest > 0 || tour >= 0))) { /* 끌어오기만 마저 갑니다 */ }
         else if (rest > 0) { rest -= dt; if (rest <= 0) { choose(null, false); t = 0; } }
         else if (tour >= 0) {
           const was = tour;
@@ -606,7 +611,7 @@
       },
       () => { svg.classList.remove('is-hover'); plot.classList.remove('is-press'); cols.forEach((x) => x.g.classList.remove('is-on')); },
       false, true);
-    // 누르기: 증감 막대를 누르면 그 막대가 끝 막대 앞으로 걸어가고, 옮겨 둔 막대나 합계 막대를 누르면 원래 순서로 돌아갑니다.
+    // 누르기: 증감 막대를 누르면 그 막대가 끝 막대 앞으로 끌려오고, 끌어온 막대나 합계 막대를 누르면 원래 순서로 돌아갑니다.
     // 키보드는 짚은 막대에서 Enter · Space, 되돌리기는 Esc입니다.
     const press = (c) => {
       user = true;

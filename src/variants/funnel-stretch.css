@@ -1,0 +1,34 @@
+/* Funnel Stretch: 높이 2단위. 머리(제목 · 부제) 아래를 그래프가 모두 씁니다. 큰 숫자 줄은 없습니다.
+   단계는 같은 폭의 칸이고, 칸마다 물의 높이가 기준 단계 대비 비율입니다(처음 기준은 첫 단계). 물의 톤은 칸마다 다릅니다: 첫째 색을 흰색에 섞는 비율(--vzb-fw-p)을
+   스크립트가 단계마다 정해(첫 단계 34% → 끝 단계 100%) 첫 단계가 가장 옅고 끝 단계가 가장 진합니다. 어두운 바탕에서도 바탕색이 아니라 흰색에 섞어
+   노랑이 올리브색으로 탁해지지 않습니다. 물 위에는 첫째 색 2px 표면 선을 긋습니다.
+   칸 위에는 100%의 선(--vzb-grid 1px)을 긋고 그 위 왼쪽에 지금 잣대('Proposal = 100%', 12px)를 적습니다. 물과 표면 선은 그 선에서 잘립니다.
+   기준보다 앞 단계의 물은 칸 위로 넘쳐 잘리고 회색(--vzb-track)으로 물러나며, 그 알약은 감추고 칸 아래 글자는 옅게 둡니다.
+   칸마다 물 위에 기준 대비 비율을 적은 알약(카드 바탕, 첫째 색 1.5px 테두리, 14px 굵게, 높이 24px)이 떠 있고, 기준 단계를 짚었을 때 그 알약은
+   첫째 색으로 채워 살짝 키웁니다. 칸 사이는 카드 바탕색 2px 구분선으로 물과 표면 선을 끊어 나눕니다.
+   칸 아래에는 값(14px 굵게, 단위 12px)과 이름(14px, 옅게)을 적고, 칸이 좁으면 12px로 줄입니다. */
+.vzb-card[data-vzb="funnel-stretch"] { min-height: max(var(--vzb-unit) * 2, 100%); }   /* 2단위가 바닥이고, 놓인 자리가 더 높으면 그 높이를 채웁니다 */
+.vzb-fw.vzb-foot { padding-top: 8px; }
+.vzb-fw .vzb-plot { cursor: pointer; }   /* 칸 어디를 눌러도 그 단계를 기준으로 삼습니다 */
+.vzb-fw-svg { display: block; overflow: visible; font-family: var(--vzb-font); }
+.vzb-fw-div { stroke: var(--vzb-card); stroke-width: 2; }   /* 칸 사이: 카드 바탕색 2px로 물과 표면 선을 끊어 단계를 나눕니다 */
+.vzb-fw-water { fill: color-mix(in srgb, var(--vzb-primary) var(--vzb-fw-p, 100%), #fff); transition: fill var(--vzb-fade); }
+.vzb-fw-water.is-up { fill: var(--vzb-track); }   /* 기준보다 앞 단계: 넘쳐 잘린 물은 회색으로 물러납니다 */
+.vzb-fw-line { fill: none; stroke: var(--vzb-primary); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.vzb-fw-ceil { stroke: var(--vzb-grid); stroke-width: 1; }
+.vzb-fw-ruler { font-size: 12px; fill: var(--vzb-muted); }
+.vzb-fw-pill { transition: opacity var(--vzb-fade); }
+.vzb-fw-svg:not(.is-grown) .vzb-fw-pill, .vzb-fw-pill.is-up { opacity: 0; }
+.vzb-fw-pill rect { fill: var(--vzb-card); stroke: var(--vzb-primary); stroke-width: 1.5; transition: fill var(--vzb-fade); }
+.vzb-fw-pt { font-size: 14px; font-weight: 700; fill: var(--vzb-ink); font-variant-numeric: tabular-nums; transition: fill var(--vzb-fade); }
+.vzb-fw-pin { transform-box: fill-box; transform-origin: center; transition: transform var(--vzb-settle-t) var(--vzb-settle-e); }
+.vzb-fw-pill.is-on .vzb-fw-pin { transform: scale(1.12); }
+.vzb-fw-pill.is-on rect { fill: var(--vzb-primary); }
+.vzb-fw-pill.is-on .vzb-fw-pt { fill: var(--vzb-card); }   /* 채운 알약의 글자: 밝은 바탕은 파랑 위 흰 글자, 어두운 바탕은 노랑 위 검정 글자 */
+.vzb-fw-cnt { font-size: 14px; font-weight: 700; fill: var(--vzb-ink); font-variant-numeric: tabular-nums; }
+.vzb-fw-u { font-size: 12px; font-weight: 400; fill: var(--vzb-muted); }
+.vzb-fw-name { font-size: 14px; fill: var(--vzb-muted); }
+.vzb-fw-svg.is-tight .vzb-fw-cnt, .vzb-fw-svg.is-tight .vzb-fw-name { font-size: 12px; }
+.vzb-fw-lab > text { transition: opacity var(--vzb-fade); }
+.vzb-fw-lab.is-up > text { opacity: 0.4; }
+.vzb-fw-none { margin: auto 0; color: var(--vzb-muted); text-align: center; }

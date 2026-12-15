@@ -105,8 +105,11 @@
       it.labN = svgEl('tspan', { class: 'vzb-br-nm', dx: 5 });
       it.labN.textContent = it.name;
       it.lab.append(it.labR, it.labN);
+      // 값 막대: 이름 아래에 지금 자리(기간 사이도)의 값만큼 늘고 줄어, 순위가 감춘 차이를 보입니다. 0에서 시작하고, 끝에 값을 적습니다.
+      it.bar = svgEl('rect', { class: `vzb-br-gap${cls}`, height: 4 });
+      it.val = svgEl('text', { class: `vzb-br-val${cls}` });
       gHeads.append(it.head);
-      gLabs.append(it.lab);
+      gLabs.append(it.bar, it.val, it.lab);
     };
     items.forEach(draw);
     items.filter((it) => !it.focus).concat(focus).forEach((it) => gLines.append(it.line));
@@ -121,8 +124,11 @@
     const fam = getComputedStyle(card).fontFamily, fx = (v) => v.toFixed(1);
     // 이름표 열과 지금 기간 글자의 폭: 글꼴이 늦게 실리면 처음에는 대체 글꼴로 재게 되므로, 글꼴이 실린 뒤 다시 잽니다(아래 fonts.ready).
     let nameW = 0, nowW = 0;
+    const vAll = items.flatMap((it) => (it.vals || []).filter((v) => v != null)), vTop = Math.max(1e-9, ...vAll.map(Math.abs)), BARW = 84;
+    const vText = (v) => { const [a, u] = f.parts(v); return d.format && d.format !== 'count' ? withUnit(a, u) : a; };   // 막대 끝의 값은 단위를 빼고 적습니다(단위는 부제에 있습니다)
     const measure = () => {
       nameW = Math.max(...items.map((it) => textW(rankText(N), 700, fam, 14) + 5 + textW(it.name, 700, fam, 14)));   // 누구든 짚을 항목(굵게)이 될 수 있습니다
+      nameW = Math.max(nameW, BARW + 6 + Math.max(...vAll.map((v) => textW(vText(v), 700, fam, 12))));   // 막대와 그 끝의 값이 들어갈 폭
       nowW = Math.max(...labels.map((l) => textW(l, 700, fam, 14)));
     };
     measure();
@@ -151,7 +157,7 @@
       svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
       // 오른쪽에는 이름표 자리를 남깁니다. 위아래는 점 반지름만큼 띄웁니다.
       // 오른쪽 자리는 이름표와 재생 단추 가운데 넓은 쪽만큼 남깁니다.
-      const top = 8, bottom = h - 8;
+      const top = 8, bottom = h - 24;   // 맨 아래 이름표의 막대와 값이 들어갈 자리
       RT = Math.max(L + 40, w - Math.max(nameW + 16, ctl.offsetWidth + 14));
       Y = (r) => (N < 2 ? (top + bottom) / 2 : top + ((r - 1) * (bottom - top)) / (N - 1));
       const sw = scrub.clientWidth;
@@ -196,7 +202,7 @@
         if (!(q.o > 0.01)) return;
         const g = { name: q.name, focus: false, ghost: true, o0: q.o, rk: q.ys.map((y) => (y == null ? 0 : 1)), sy: q.ys.map((y) => (y == null ? null : { x: y, v: 0 })) };
         draw(g);
-        if (q.focus) [g.line, g.head, g.lab].forEach((n2) => n2.classList.add('is-focus'));
+        if (q.focus) [g.line, g.head, g.lab, g.bar, g.val].forEach((n2) => n2.classList.add('is-focus'));
         g.labR.textContent = q.rt || '';
         gLines.prepend(g.line);
         ghosts.push(g);
@@ -227,7 +233,7 @@
       if (sR) go(sR, RT);
       const k = fadeK();
       if (k < 1 && (ghosts.length || items.some((it) => it.o0 < 1))) more = true;
-      items.concat(ghosts).forEach((it) => { if (it.ghost || it.o0 < 1) { const o = oOf(it, k).toFixed(3); [it.line, it.head, it.lab].forEach((n2) => { n2.style.opacity = o; }); } });
+      items.concat(ghosts).forEach((it) => { if (it.ghost || it.o0 < 1) { const o = oOf(it, k).toFixed(3); [it.line, it.head, it.lab, it.bar, it.val].forEach((n2) => { n2.style.opacity = o; }); } });
       if (!more) settle(); else setX(sR ? sR.x : RT);
     }
     // 다 옮겨 갔습니다: 옮겨 가는 동안 둔 것(높이 · 투명도 · 사라지던 항목)을 걷어 내, 처음부터 그린 장면과 같게 합니다.
@@ -236,10 +242,10 @@
       sR = null;
       items.forEach((it) => {
         it.sy = null;
-        if (it.o0 < 1) [it.line, it.head, it.lab].forEach((n2) => { n2.style.removeProperty('opacity'); if (!n2.getAttribute('style')) n2.removeAttribute('style'); });
+        if (it.o0 < 1) [it.line, it.head, it.lab, it.bar, it.val].forEach((n2) => { n2.style.removeProperty('opacity'); if (!n2.getAttribute('style')) n2.removeAttribute('style'); });
         it.o0 = 1;
       });
-      ghosts.forEach((g) => { g.line.remove(); g.head.remove(); g.lab.remove(); });
+      ghosts.forEach((g) => { g.line.remove(); g.head.remove(); g.lab.remove(); g.bar.remove(); g.val.remove(); });
       ghosts = [];
       setX(RT);
     }
@@ -284,7 +290,21 @@
         const on = hy != null;
         vis(it.head, on);
         vis(it.lab, on);
+        const va = it.vals ? (ra ? it.vals[i0] : null) : null, vb = it.vals ? (rb ? it.vals[i0 + 1] : null) : null;
+        const v = va != null && vb != null ? va + (vb - va) * s : va != null ? va : vb;
+        vis(it.bar, on && v != null);
+        vis(it.val, on && v != null);
         if (!on) return;
+        if (v != null) {
+          const bw = Math.max(1, (Math.max(0, v) / vTop) * BARW);
+          it.bar.setAttribute('x', fx(hxi + 10));
+          it.bar.setAttribute('y', fx(hy + 12));
+          it.bar.setAttribute('width', fx(bw));
+          it.val.setAttribute('x', fx(hxi + 10 + bw + 6));
+          it.val.setAttribute('y', fx(hy + 18));
+          const vt = vText(Math.round(v));
+          if (it.val.textContent !== vt) it.val.textContent = vt;
+        }
         it.head.setAttribute('cx', fx(hxi));
         it.head.setAttribute('cy', fx(hy));
         it.lab.setAttribute('x', fx(hxi + 10));
@@ -295,8 +315,8 @@
       // 앞지르는 동안 두 이름표가 겹치면, 짚을 항목 · 지금 순위가 높은 항목의 이름표를 남기고 다른 쪽은 잠시 옅게 둡니다.
       const placed = [];
       items.filter((it) => it.hy != null).sort((a, b) => b.focus - a.focus || (a.rk[cur] || N + 1) - (b.rk[cur] || N + 1)).forEach((it) => {
-        const clash = placed.some((y) => Math.abs(y - it.hy) < 13);
-        it.lab.classList.toggle('is-clash', clash);
+        const clash = placed.some((y) => Math.abs(y - it.hy) < 24);
+        [it.lab, it.bar, it.val].forEach((n2) => n2.classList.toggle('is-clash', clash));
         if (!clash) placed.push(it.hy);
       });
       // 구간 막대: 손잡이는 선 끝과 같은 가로 자리입니다. 지금 기간 이름이 처음 · 끝 이름과 겹치면 그쪽 이름을 감춥니다.
@@ -338,7 +358,7 @@
       focus = it;
       items.forEach((x) => {
         x.focus = x === it;
-        [x.line, x.head, x.lab].forEach((n2) => n2.classList.toggle('is-focus', x.focus));
+        [x.line, x.head, x.lab, x.bar, x.val].forEach((n2) => n2.classList.toggle('is-focus', x.focus));
         x.head.setAttribute('r', x.focus ? 5 : 4);
       });
       gLines.append(it.line);
@@ -477,7 +497,7 @@
         tipT = null;
         tipIt = it;
         svg.classList.add('is-hover');
-        items.forEach((x) => [x.line, x.head, x.lab].forEach((n2) => n2.classList.toggle('is-on', x === it)));
+        items.forEach((x) => [x.line, x.head, x.lab, x.bar, x.val].forEach((n2) => n2.classList.toggle('is-on', x === it)));
         const r = plot.getBoundingClientRect(), rk = it.rk[t], pv = t > 0 ? it.rk[t - 1] : 0;
         const mv = rk && pv ? pv - rk : 0;
         const note = [`${labels[t]} · ${show(f, it.vals[t])}`];
@@ -486,7 +506,7 @@
         // 툴팁은 점의 옆에 띄웁니다(앞쪽 기간은 오른쪽, 뒤쪽 기간은 왼쪽). 점 위에 띄우면 오른쪽 끝의 이름표와 같은 순위가 겹쳐 보이기 때문입니다.
         return { x: r.left + xs[t], y: r.top + Y(rk || 1), side: xs[t] < r.width * 0.35 ? 'right' : 'left', label: it.name, value: tb.node, text: tb.text };
       },
-      () => { tipIt = null; svg.classList.remove('is-hover'); items.forEach((x) => [x.line, x.head, x.lab].forEach((n2) => n2.classList.remove('is-on'))); },
+      () => { tipIt = null; svg.classList.remove('is-hover'); items.forEach((x) => [x.line, x.head, x.lab, x.bar, x.val].forEach((n2) => n2.classList.remove('is-on'))); },
       true);
     plot.addEventListener('click', () => setFocus(tipIt));
     plot.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && tipIt) { e.preventDefault(); setFocus(tipIt); } });

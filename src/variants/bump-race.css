@@ -19,10 +19,14 @@
 .vzb-br-head.is-focus { fill: var(--vzb-primary); }
 .vzb-br-lab { font-size: 14px; font-weight: 500; fill: var(--vzb-ink-2); paint-order: stroke; stroke: var(--vzb-card); stroke-width: 3px; stroke-linejoin: round; transition: opacity var(--vzb-fade); }
 .vzb-br-lab.is-focus { font-weight: 700; fill: var(--vzb-ink); }
-.vzb-br-lab.is-clash { opacity: 0.15; }   /* 앞지르는 동안 겹친 이름표는 잠시 옅게 */
+.vzb-br-lab.is-clash, .vzb-br-gap.is-clash, .vzb-br-val.is-clash { opacity: 0.15; }
+.vzb-br-gap { fill: color-mix(in srgb, var(--vzb-ink) 30%, var(--vzb-card)); transition: opacity var(--vzb-fade); }   /* 이름 아래 값 막대: 선과 같은 회색, 짚을 항목은 첫째 색 */
+.vzb-br-gap.is-focus { fill: var(--vzb-primary); }
+.vzb-br-val { font-size: 12px; fill: var(--vzb-muted); font-variant-numeric: tabular-nums; transition: opacity var(--vzb-fade); }
+.vzb-br-val.is-focus { font-weight: 700; fill: var(--vzb-ink); }   /* 앞지르는 동안 겹친 이름표는 잠시 옅게 */
 .vzb-br-rk { font-weight: 700; fill: var(--vzb-muted); font-variant-numeric: tabular-nums; }
 .vzb-br-lab.is-focus .vzb-br-rk { fill: var(--vzb-ink); }
-.vzb-br-svg.is-hover .vzb-br-item:not(.is-on), .vzb-br-svg.is-hover .vzb-br-head:not(.is-on), .vzb-br-svg.is-hover .vzb-br-lab:not(.is-on) { opacity: 0.2; }
+.vzb-br-svg.is-hover .vzb-br-item:not(.is-on), .vzb-br-svg.is-hover .vzb-br-head:not(.is-on), .vzb-br-svg.is-hover .vzb-br-lab:not(.is-on), .vzb-br-svg.is-hover .vzb-br-gap:not(.is-on), .vzb-br-svg.is-hover .vzb-br-val:not(.is-on) { opacity: 0.2; }
 .vzb-br-svg.is-hover .vzb-br-item.is-on:not(.is-focus) { --vzb-c: var(--vzb-ink-2); }   /* 짚은 회색 항목은 진한 회색으로 */
 .vzb-br-plot { cursor: pointer; }
 .vzb-br-bar { display: flex; align-items: flex-start; gap: 8px; margin-top: 20px; }   /* 맨 아래 이름표와 재생 단추가 붙어 보이지 않게 띄웁니다 */

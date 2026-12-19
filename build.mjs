@@ -16,7 +16,7 @@ import { guard } from './guard.mjs';
 const root = new URL('.', import.meta.url).pathname;
 const r = (p) => readFileSync(join(root, p), 'utf8');
 const FONT_DIR = process.env.SPOQA_DIR;
-const VERSION = 'v1.10';
+const VERSION = 'v1.11';
 const SITE = 'https://blocks.vizney.com';
 const REPO = 'https://github.com/yehwanhwang/vizney-blocks';
 const GUIDE = { ko: 'https://kr.vizney.com/chart-guide/', en: 'https://www.vizney.com/chart-guide/' };
@@ -30,7 +30,7 @@ const CONTRIBUTORS = ['oladimeji09'];
 // The card's font (v0.81): an @font-face for the Spoqa Han Sans Neo files on jsDelivr (the same files spoqa.github.io's CSS points to)
 // under the name Vizney Blocks Sans, the first name in --vzb-font. A browser fetches a face only when some text is drawn in it, so a
 // page that changes --vzb-font makes no outside request at all. The earlier <link> to that CSS went out on every page, whatever the font.
-// The files come from jsDelivr's npm path at a pinned version (v1.10): Claude artifacts take fonts from cdn.jsdelivr.net/npm/ but not
+// The files come from jsDelivr's npm path at a pinned version (v1.11): Claude artifacts take fonts from cdn.jsdelivr.net/npm/ but not
 // from /gh/, and a pinned version cannot change under a card that was already copied. The files are the same bytes as the repo's Subset.
 const FONT_SRC = 'https://cdn.jsdelivr.net/npm/spoqa-han-sans@3.3.0/Subset/SpoqaHanSansNeo/SpoqaHanSansNeo-';
 const FONT_FACE = [[400, 'Regular'], [500, 'Medium'], [700, 'Bold']].map(([w, n]) => `@font-face { font-family: 'Vizney Blocks Sans'; font-weight: ${w}; src: local('Spoqa Han Sans Neo ${n}'), url(${FONT_SRC}${n}.woff2) format('woff2'), url(${FONT_SRC}${n}.woff) format('woff'); }`).join('\n');

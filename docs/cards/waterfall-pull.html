@@ -23,7 +23,7 @@
 </head>
 <body>
 <main style="--w:640px">
-<!-- Vizney Blocks v1.09 · Waterfall Chart · Waterfall Pull (waterfall-pull)
+<!-- Vizney Blocks v1.10 · Waterfall Chart · Waterfall Pull (waterfall-pull)
      https://blocks.vizney.com/cards/waterfall-pull.html · © 2026 Vizney · MIT License
      Paste anywhere inside <body> and it draws itself. Change only the JSON below ("lang": "en" keeps the card's own words in English). -->
 <style>
@@ -1034,39 +1034,80 @@
       const tight = slot < 64, nsz = tight ? 12 : 14, vsz = nsz, LBL = nsz + vsz + 8, VAL = vsz + 6;
       svg.classList.toggle('is-tight', tight);
       DOT = tight ? 1.25 : 1.5;
-      // 말풍선의 크기: 넓으면 이름 아래에 끝 값과 증감을 한 줄로, 좁으면 세 줄로 쌓습니다. 이름은 말풍선 안에 온전히 적습니다(그림 폭을 넘으면 줄입니다).
+      // 말풍선의 크기: 넓으면 이름 아래에 끝 값과 증감을 한 줄로(row), 좁으면 세 줄로 쌓습니다. 이름은 말풍선 안에 온전히 적습니다(그림 폭을 넘으면 줄입니다).
       // 말풍선의 이름과 증감은 큰 숫자에 붙는 설명이라 12px, 끝 값은 18px(좁으면 14px)입니다.
-      const big = tight ? 14 : 18, csz = 12, bsz = 12, px = tight ? 7 : 10, py = 6, TAIL = 5, row = !tight;
-      let B = null;
-      if (end) {
-        end.nm.textContent = fit(end.name, bsz, Math.min(160, w - 2 * px - 8));
-        const nW = textW(end.nm.textContent, 500, fam, bsz), vW = textW(valText(end), 700, fam, big), cW = chg ? (chg.dir ? 11 : 0) + textW(chg.text, 500, fam, csz) : 0;
-        const [wa, wb] = woParts();
-        end.wo.textContent = row ? woText() : wa;
-        end.wo2.textContent = row ? '' : wb;
-        const WOH = (bsz + 4) * (row ? 1 : 2), woW = picked ? Math.max(textW(end.wo.textContent, 500, fam, bsz), textW(end.wo2.textContent, 500, fam, bsz)) : 0;
+      const big = tight ? 14 : 18, csz = 12, bsz = 12, px = tight ? 7 : 10, py = 6, TAIL = 5;
+      const nmEnd = end ? fit(end.name, bsz, Math.min(160, w - 2 * px - 8)) : '';
+      // 말풍선 한 벌의 치수: row(한 줄로 펴기)와 pk(끌어온 막대가 있으면 그 항목을 뺀 끝 값의 줄)에 따라 정합니다.
+      const shape = (row, pk) => {
+        const nW = textW(nmEnd, 500, fam, bsz), vW = textW(valText(end), 700, fam, big), cW = chg ? (chg.dir ? 11 : 0) + textW(chg.text, 500, fam, csz) : 0;
+        const wa = pk ? tx(d, '%s 빼면', pk.name) : '', wb = pk ? show(f, end.to - pk.v) : '';
+        const lines = pk ? (row ? [`${wa} ${wb}`] : [wa, wb]) : [];
+        const WOH = (bsz + 4) * (row ? 1 : 2), woW = lines.length ? Math.max(...lines.map((q) => textW(q, 500, fam, bsz))) : 0;
         const l2 = row && chg ? vW + 7 + cW : vW, bwid = Math.max(nW, l2, row ? 0 : cW, woW) + 2 * px;
-        B = { vW, cW, l2, bwid, bh: 2 * py + (bsz + 2) + (big + 2) + (chg && !row ? csz + 3 : 0) + (picked ? WOH : 0) };
-        B.ext = 4 + TAIL + B.bh;
-        // 높이를 잡을 때는 그 줄이 있는 말풍선으로 잽니다. 막대를 옮길 때마다 눈금이 바뀌지 않게 하기 위해서입니다.
-        B.extMax = B.ext + (!picked && movable.length ? WOH : 0);
-      }
+        const bh0 = 2 * py + (bsz + 2) + (big + 2) + (chg && !row ? csz + 3 : 0), bh = bh0 + (pk ? WOH : 0);
+        // 높이를 잡을 때는 그 줄이 있는 말풍선으로 잽니다(extMax). 막대를 옮길 때마다 눈금이 바뀌지 않게 하기 위해서입니다.
+        return { row, vW, cW, l2, bwid, bh, ext: 4 + TAIL + bh, extMax: 4 + TAIL + bh0 + (movable.length ? WOH : 0), lines };
+      };
+      // 막대 끝의 이름(줄인 것)과 글자 폭: 말풍선이 다른 막대의 글자를 덮는지 볼 때도 씁니다.
+      cols.forEach((c) => {
+        if (c !== end) c.nm.textContent = fit(c.name, nsz, Math.max(44, slot * 1.6));
+        c.vw = textW(valText(c), c.kind === 'step' ? 600 : 700, fam, vsz) + 4;
+        c.lw = Math.max(c.vw, textW(c.nm.textContent, c.kind === 'step' ? 400 : 500, fam, nsz) + 4);
+      });
+      // 말풍선은 끝 막대 위(줄어 0 아래로 간 끝이면 아래)에 나오고, 오른쪽 끝의 막대라 몸은 왼쪽 막대 쪽으로 나옵니다.
+      // 항목이 적어 칸이 넓고 끝 값이 낮으면, 말풍선이 바로 앞 막대와 그 글자를 덮을 수 있습니다(손익의 매출 → 비용 → 이익처럼).
+      // 그래서 말풍선의 모양과 높이를 순서(끌어온 막대)마다 다음 순서로 고릅니다. 눈금은 모든 순서의 말풍선이 들어가게 잡아 바뀌지 않습니다.
+      //   ① 한 줄 말풍선이 다른 막대와 글자를 덮지 않으면 그대로 ② 세 줄로 쌓아 폭을 줄이면 덮지 않으면 세 줄
+      //   ③ 막대만 덮지 않으면(글자는 아래에서 비켜 가거나 줄여 적습니다) 한 줄 → 세 줄
+      //   ④ 그래도 막대를 덮으면 말풍선을 막대들 위(아래)로 띄우고 꼬리를 늘입니다. 덜 띄우는 모양을 고릅니다.
+      const offOf = (bwid, cx) => Math.max(-(bwid / 2 - 10), Math.min(bwid / 2 - 10, Math.max(bwid / 2 - 10 - cx, Math.min(w + 10 - cx - bwid / 2, 0))));
+      const ORDERS = [null, ...movable].map((pk) => ({ pk, lv: levelsOf(orderOf(pk)) }));
+      const lvls = [0, ...ORDERS.flatMap((o) => o.lv).flatMap((e) => [e.from, e.to])], lo = Math.min(...lvls), hi = Math.max(...lvls), span = hi - lo || 1;
+      const MODES = end ? (tight ? [false] : [true, false]) : [];
+      // 띄운 높이 L에서 말풍선이 다른 막대(soft면 그 글자까지)를 덮는지: 순서 o, 눈금 (s, top)에서 봅니다.
+      const covers = (row, o, L, s, top, soft) => {
+        const yv = (v) => top + (hi - v) * s, i = o.lv.findIndex((e) => e.c === end), B = shape(row, o.pk);
+        const cx = slot * (i + 0.5), x0 = cx + offOf(B.bwid, cx) - B.bwid / 2, yE = yv(end.to), G = 3;
+        const b = end.below ? [x0, x0 + B.bwid, yE + L + 4 + TAIL, yE + L + 4 + TAIL + B.bh] : [x0, x0 + B.bwid, yE - L - 4 - TAIL - B.bh, yE - L - 4 - TAIL];
+        const hit = (r) => b[0] < r[1] + G && b[1] > r[0] - G && b[2] < r[3] + G && b[3] > r[2] - G;
+        return o.lv.some((e, j) => {
+          if (e.c === end) return false;
+          const c = e.c, ex = slot * (j + 0.5), yA = yv(e.from), yB = yv(e.to);
+          if (c.bar && hit([ex - bw / 2, ex + bw / 2, Math.min(yA, yB), Math.max(yA, yB)])) return true;
+          return soft && hit(c.below ? [ex - c.lw / 2, ex + c.lw / 2, yB + 3, yB + LBL] : [ex - c.lw / 2, ex + c.lw / 2, yB - LBL, yB - 3]);
+        });
+      };
+      const place = (s, top, o) => {
+        for (const soft of [true, false]) for (const row of MODES) if (!covers(row, o, 0, s, top, soft)) return { row, L: 0 };
+        let best = null;
+        MODES.forEach((row) => {
+          for (let L = 2; L <= h; L += 2) if (!covers(row, o, L, s, top, false)) { if (!best || L < best.L || (L === best.L && !row)) best = { row, L }; return; }
+        });
+        return best || { row: MODES[0], L: 0 };
+      };
       // 높이: 0과 모든 막대의 양 끝이 들어가게 하고, 막대 끝 밖의 글자(끝 막대는 말풍선)가 그림 안에 들어가도록 위아래 여백을 늘려 갑니다.
       // 어느 막대를 옮겨도 눈금이 그대로이도록, 옮겨 갈 수 있는 모든 순서의 누계를 함께 넣습니다.
-      const ALL = [null, ...movable].flatMap((pk) => levelsOf(orderOf(pk)));
-      const lvls = [0, ...ALL.flatMap((e) => [e.from, e.to])], lo = Math.min(...lvls), hi = Math.max(...lvls), span = hi - lo || 1;
-      const extOf = (c) => (c === end ? B.extMax : LBL) + 2;
       let PADT = LBL + 4, PADB = lo < 0 ? LBL + 4 : 0, s = 1;
       for (let i = 0; i < 8; i++) {
         s = Math.max(1, h - 1 - PADT - PADB) / span;
         let addT = 0, addB = 0;
-        ALL.forEach(({ c, to }) => {
-          const yy = PADT + (hi - to) * s;
-          if (c.below) addB = Math.max(addB, yy + extOf(c) - (h - 1)); else addT = Math.max(addT, extOf(c) - yy);
-        });
+        ORDERS.forEach((o) => o.lv.forEach(({ c, to }) => {
+          const P = c === end ? place(s, PADT, o) : null;
+          const yy = PADT + (hi - to) * s, ext = (P ? shape(P.row, null).extMax + P.L : LBL) + 2;
+          if (c.below) addB = Math.max(addB, yy + ext - (h - 1)); else addT = Math.max(addT, ext - yy);
+        }));
         if (addT < 0.5 && addB < 0.5) break;
         PADT += Math.max(0, addT);
         PADB += Math.max(0, addB);
+      }
+      const P = end ? place(s, PADT, ORDERS.find((o) => o.pk === picked)) : { row: true, L: 0 }, row = P.row, LIFT = P.L;
+      let B = null;
+      if (end) {
+        end.nm.textContent = nmEnd;
+        B = shape(row, picked);
+        end.wo.textContent = B.lines[0] || '';
+        end.wo2.textContent = B.lines[1] || '';
       }
       s = Math.max(1, h - 1 - PADT - PADB) / span;
       S = s; A = PADT + hi * s; SPAN = span;
@@ -1083,10 +1124,7 @@
         c.x = c.cx - bw / 2;
         c.yA = y(c.from);
         c.yB = y(c.to);
-        // 글자: 값은 막대 끝 바로 밖에, 이름은 그 바깥 줄에. 이름이 너무 길면 줄여 적습니다.
-        if (c !== end) c.nm.textContent = fit(c.name, nsz, Math.max(44, slot * 1.6));
-        c.vw = textW(valText(c), c.kind === 'step' ? 600 : 700, fam, vsz) + 4;
-        c.lw = Math.max(c.vw, textW(c.nm.textContent, c.kind === 'step' ? 400 : 500, fam, nsz) + 4);
+        // 글자: 값은 막대 끝 바로 밖에, 이름은 그 바깥 줄에(이름과 폭은 위에서 잡았습니다).
         c.ext = LBL;
         c.off = 0;
         if (c !== end) {
@@ -1134,21 +1172,39 @@
       });
       // 글자 자리 잡기: 이웃 글자 · 이웃 막대 · 잇는 점과 겹치면 옆으로 조금 밀거나 막대에서 더 띄웁니다. 합계부터, 그다음 큰 증감부터 자리를 잡고,
       // 끝내 자리가 없으면 이름을, 그다음 값을 생략합니다. 말풍선이 가장 먼저 자리를 잡습니다.
+      // 그렇게 잡아 값까지 생략한 막대가 생기면, 막대에서 멀리 띄워야 이름이 들어가는 막대는 값만 적는 쪽으로 한 번 더 잡아 보고, 적은 글자가 많은 쪽을 씁니다.
+      // 큰 증감의 긴 이름이 멀리 내려가 이웃의 값 자리까지 차지하지 않게 하기 위해서입니다(값을 먼저 남기고, 이름은 툴팁에 있습니다).
       const hits = (a, b) => a[0] < b[1] && a[1] > b[0] && a[2] < b[3] && a[3] > b[2];
       const walls = [...conns];
       cols.forEach((c) => { if (c.bar) walls.push([c.x - 1, c.x + bw + 1, Math.min(c.yA, c.yB), Math.max(c.yA, c.yB), c]); });
-      const taken = [];
-      const free = (c, b) => b[0] >= -14 && b[1] <= w + 14 && b[2] >= -12 && b[3] <= h + 12 && !taken.some((o) => hits(o, b)) && !walls.some((o) => o[4] !== c && hits(o, b));
       const moves = [];
       [0, 4, 8, 12, 16, 22, 28].forEach((dy) => [0, 4, -4, 8, -8, 12, -12].forEach((dx) => moves.push([dx, dy])));
       moves.sort((a, b) => Math.abs(a[0]) + a[1] * 1.2 - (Math.abs(b[0]) + b[1] * 1.2));
-      [...cols].sort((a, b) => (b === end) - (a === end) || (a.kind === 'step') - (b.kind === 'step') || Math.abs(b.v || 0) - Math.abs(a.v || 0)).forEach((c) => {
-        const dir = c.below ? 1 : -1;
-        const boxOf = (lw, ext, [dx, dy]) => { const x0 = c.cx + c.off + dx - lw / 2, ye = c.yB + dir * dy; return c.below ? [x0, x0 + lw, ye + 3, ye + ext] : [x0, x0 + lw, ye - ext, ye - 3]; };
-        let pick = moves.find((m) => free(c, boxOf(c.lw, c.ext, m)));
-        if (!pick && c === end) pick = moves[0];   // 말풍선은 늘 둡니다
-        c.nameOn = !!pick;
-        if (!pick) pick = moves.find((m) => free(c, boxOf(c.vw, VAL, m)));   // 이름 없이 값만
+      const near = moves.filter((m) => m[1] <= 8);
+      const seq = [...cols].sort((a, b) => (b === end) - (a === end) || (a.kind === 'step') - (b.kind === 'step') || Math.abs(b.v || 0) - Math.abs(a.v || 0));
+      const arrangeLabels = (short) => {
+        const taken = [], got = new Map();
+        const free = (c, b) => b[0] >= -14 && b[1] <= w + 14 && b[2] >= -12 && b[3] <= h + 12 && !taken.some((o) => hits(o, b)) && !walls.some((o) => o[4] !== c && hits(o, b));
+        seq.forEach((c) => {
+          const dir = c.below ? 1 : -1;
+          const boxOf = (lw, ext, [dx, dy]) => { const x0 = c.cx + c.off + dx - lw / 2, ye = c.yB + dir * dy; return c.below ? [x0, x0 + lw, ye + 3, ye + ext] : [x0, x0 + lw, ye - ext, ye - 3]; };
+          const full = (ms) => ms.find((m) => free(c, boxOf(c.lw, c.ext, m))), bare = (ms) => ms.find((m) => free(c, boxOf(c.vw, VAL, m)));
+          let pick, nameOn;
+          if (c === end) { pick = LIFT ? [0, LIFT] : full(moves) || moves[0]; nameOn = true; }   // 말풍선은 늘 두고, 띄운 말풍선은 그 높이에 둡니다
+          else if (short && !full(near) && bare(near)) { pick = bare(near); nameOn = false; }    // 이름이 멀리 가야 들어가면 값만 가까이
+          else { pick = full(moves); nameOn = !!pick; if (!pick) pick = bare(moves); }           // 이름 없이 값만
+          got.set(c, { pick, nameOn });
+          if (pick) taken.push(boxOf(nameOn ? c.lw : c.vw, nameOn ? c.ext : VAL, pick));
+        });
+        let score = 0;
+        got.forEach((g) => { score += (g.pick ? 2 : 0) + (g.nameOn ? 1 : 0); });
+        return { got, lost: [...got.values()].some((g) => !g.pick), score };
+      };
+      let lab = arrangeLabels(false);
+      if (lab.lost) { const alt = arrangeLabels(true); if (alt.score > lab.score) lab = alt; }
+      cols.forEach((c) => {
+        const { pick, nameOn } = lab.got.get(c), dir = c.below ? 1 : -1;
+        c.nameOn = nameOn;
         c.labOn = !!pick;
         c.dx = pick ? pick[0] : 0;
         c.dy = pick ? dir * pick[1] : 0;
@@ -1159,7 +1215,6 @@
           c.bub.setAttribute('d', `M${fx(x0 + r)},${fx(top)}h${fx(bwid - 2 * r)}a${r},${r} 0 0 1 ${r},${r}v${fx(bh - 2 * r)}a${r},${r} 0 0 1 ${-r},${r}h${fx(-(bwid - 2 * r))}a${r},${r} 0 0 1 ${-r},${-r}v${fx(-(bh - 2 * r))}a${r},${r} 0 0 1 ${r},${-r}Z`
             + `M${fx(tx0 - 5)},${fx(edge)}L${fx(-c.dx)},${fx(tipY)}L${fx(tx0 + 5)},${fx(edge)}Z`);
         }
-        if (pick) taken.push(boxOf(c.nameOn ? c.lw : c.vw, c.nameOn ? c.ext : VAL, pick));
         c.nm.setAttribute('opacity', c.nameOn ? 1 : 0);
       });
       if (from) { begin(from); from = null; kick(); }
@@ -1431,9 +1486,11 @@
           note: c === end ? null : d.compare === 'share' ? (v0 > 0 ? tx(d, '%1의 %2', first.name, pct(c.to)) : null) : { text: `${signed(f, dv)} · ${tx(d, '%s 대비', first.name)}`, tone: ntone },
         };
         const tb = tipBody(spec, c.name);
-        // 툴팁 자리: 막대와 그 이름 · 값 위. 끝 막대는 말풍선 왼쪽에 둡니다. 남겨 둔 레이블을 툴팁이 덮지 않게 하기 위해서입니다.
+        // 툴팁 자리: 막대와 그 이름 · 값 위. 끝 막대는 말풍선 왼쪽에 두고, 왼쪽에 툴팁이 들어갈 자리(250px)가 없으면 말풍선 위에 둡니다.
+        // 남겨 둔 레이블을 툴팁이 덮지 않게 하기 위해서입니다.
         const lr = c.labOn ? c.lab.getBoundingClientRect() : null;
-        if (c === end && lr) return { x: lr.left, y: lr.top + lr.height / 2, side: 'left', label: c.name, value: tb.node, text: tb.text };
+        if (c === end && lr && lr.left >= 250) return { x: lr.left, y: lr.top + lr.height / 2, side: 'left', label: c.name, value: tb.node, text: tb.text };
+        if (c === end && lr) return { x: lr.left + lr.width / 2, y: lr.top - 6, label: c.name, value: tb.node, text: tb.text };
         return { x: r.left + c.cx, y: Math.min(r.top + Math.min(c.yA, c.yB), lr && lr.height ? lr.top : Infinity) - 6, label: c.name, value: tb.node, text: tb.text };
       },
       () => { svg.classList.remove('is-hover'); plot.classList.remove('is-press'); cols.forEach((x) => x.g.classList.remove('is-on')); },

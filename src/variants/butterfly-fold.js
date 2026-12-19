@@ -130,12 +130,16 @@
     svg.append(band, gBar, gTxt);
 
     // 가운데 열과 값의 폭(짚으면 굵어지므로 굵은 글자로 잽니다). 글꼴이 늦게 실리면 실린 뒤 다시 잽니다(아래 fonts.ready).
+    // 줄의 글자는 14px이고, 줄 간격(pitch)이 ROW14보다 좁으면 12px로 줄입니다. 그래도 ROW12보다 좁아질 만큼 줄이 많으면 그래프의 높이를 늘립니다(카드가 길어집니다).
+    // 좁은 폭에서 머리가 여러 줄로 접혀 그래프 높이가 모자라도 줄 글자가 위아래로 겹치지 않게 하기 위해서입니다.
+    const ROW14 = 17, ROW12 = 15;
+    plot.style.minHeight = `${N * ROW12}px`;
     const fam = getComputedStyle(card).fontFamily;
-    let nameW = 0, valW = 0;
+    let nameW = 0, valW = 0, FS = 14, BL = 5;   // 줄 글자 크기와, 줄 가운데에서 글자 기준선까지
     const measure = () => {
-      nameW = Math.max(...items.map((it) => textW(it.name, 700, fam, 14)));
-      items.forEach((it) => { it.lw = it.lab.map((l) => textW(l.textContent, 700, fam, 14)); });
-      valW = Math.max(...items.flatMap((it) => it.lw), ...items.map((it) => textW(it.dif.textContent, 700, fam, 14)));
+      nameW = Math.max(...items.map((it) => textW(it.name, 700, fam, FS)));
+      items.forEach((it) => { it.lw = it.lab.map((l) => textW(l.textContent, 700, fam, FS)); });
+      valW = Math.max(...items.flatMap((it) => it.lw), ...items.map((it) => textW(it.dif.textContent, 700, fam, FS)));
     };
     measure();
     // 가운데 열은 가장 긴 이름에 양옆 10px이고, 그 가장자리가 경첩입니다. 날개는 경첩에서 값 자리(6px + 가장 긴 값)를 남기고 카드 끝까지 뻗습니다.
@@ -155,8 +159,13 @@
       svg.setAttribute('width', w);
       svg.setAttribute('height', h);
       svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-      hd.style.paddingRight = `${per.offsetWidth + 12}px`;   // 제목은 보기 단추 왼쪽까지
+      // 제목은 보기 단추 왼쪽까지이고, 부제는 단추 아래로 카드 폭을 다 씁니다. 좁은 폭에서 부제까지 단추 폭만큼 비우면 머리가 길어져 그래프 자리가 줄기 때문입니다.
+      // 제목이 없으면 부제가 단추 옆에 오므로 머리 전체를 비웁니다.
+      const ttl = hd.querySelector('.vzb-title');
+      (ttl && ttl.textContent ? ttl : hd).style.paddingRight = `${per.offsetWidth + 12}px`;
       placePill();
+      const fs = h / N >= ROW14 ? 14 : 12;
+      if (fs !== FS) { FS = fs; BL = fs === 14 ? 5 : 4; svg.classList.toggle('is-sm', fs === 12); measure(); }
       cx = w / 2;
       body = nameW / 2 + 10;
       hl = cx - body;
@@ -167,7 +176,7 @@
       PD = (body + span) * PK;
       T_BODY = body; T_HH = hh0;
       if (moving) settle();   // 옮겨 가는 중에 크기가 바뀌면 새 크기의 마지막 장면으로 둡니다
-      items.forEach((it, r) => { it.nm.setAttribute('x', fx(cx)); it.nm.setAttribute('y', fx(rowY(r) + 5)); });
+      items.forEach((it, r) => { it.nm.setAttribute('x', fx(cx)); it.nm.setAttribute('y', fx(rowY(r) + BL)); });
       band.setAttribute('x', 0);
       band.setAttribute('width', fx(w));
       band.setAttribute('height', fx(Math.max(0, pitch - 2)));
@@ -216,7 +225,7 @@
       items.concat(lost).forEach((it, r) => {
         const yc = it.sy ? it.sy.x : rowY(r), fading = moving && (it.lost || it.o0 < 1), op = fading ? oOf(it, fk) : 1;
         const k = it.q < 0 ? 0 : ease(it.u), Ls = [0, 1].map((s) => (it.sl ? it.sl[s].x : sc(it.v[s] || 0)));
-        if (it.sy) it.nm.setAttribute('y', fx(yc + 5));
+        if (it.sy) it.nm.setAttribute('y', fx(yc + BL));
         if (fading) it.nm.style.opacity = op.toFixed(3);
         [0, 1].forEach((s) => {
           const dir = s ? 1 : -1, hx = s ? hr : hl, L = Ls[s], none = it.v[s] == null && !(it.sl && L > 0.5);
@@ -235,7 +244,7 @@
           // 값: 제 막대 끝에서 6px 밖. 접을 때 넘어가는 막대의 값은 먼저 흐려지고, 긴 막대의 값은 차이로 바뀝니다(흐려졌다가 차이가 나타남).
           const lab = it.lab[s], q = it.q;
           lab.setAttribute('x', fx(hx + dir * (L + 6)));
-          lab.setAttribute('y', fx(yc + 5));
+          lab.setAttribute('y', fx(yc + BL));
           const ko = q < 0 ? 1 : s === q ? 1 - band01(k, 0, 0.25) : 1 - band01(k, 0.45, 0.7);
           lab.style.opacity = (op * ko).toFixed(3);
         });
@@ -244,7 +253,7 @@
           const s = 1 - it.q, dir = s ? 1 : -1, hx = s ? hr : hl;
           it.dif.setAttribute('text-anchor', s ? 'start' : 'end');
           it.dif.setAttribute('x', fx(hx + dir * (Math.max(Ls[0], Ls[1]) + 6)));
-          it.dif.setAttribute('y', fx(yc + 5));
+          it.dif.setAttribute('y', fx(yc + BL));
           if (it.sn && it.sn[0] && it.sn[1]) { const tv = difText(whole(Math.abs(it.sn[0].x - it.sn[1].x), it.gap)); if (it.dif.textContent !== tv) it.dif.textContent = tv; }
           it.dif.style.opacity = (op * band01(k, 0.7, 0.95)).toFixed(3);
         }
@@ -334,7 +343,7 @@
         if (it.o0 < 1) [it.nm, ...it.bar].forEach(clear);
         it.sy = it.sl = it.sn = null;
         it.o0 = 1;
-        it.nm.setAttribute('y', fx(rowY(r) + 5));
+        it.nm.setAttribute('y', fx(rowY(r) + BL));
         it.lab.forEach((l, s) => { const tv = it.v[s] == null ? '–' : bare(it.v[s]); if (l.textContent !== tv) l.textContent = tv; });
         if (it.dif.textContent !== difText(it.gap)) it.dif.textContent = difText(it.gap);
       });

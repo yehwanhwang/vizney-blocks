@@ -247,6 +247,22 @@
     if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k' && qdlg) { e.preventDefault(); openSearch(); }
   });
 
+  // 질문으로 고르기(v1.12): 질문을 누르면 그 카드 타일로 부드럽게 내려가 가운데에 두고, 노랑 링을 잠깐 둘러 눈이 닿게 합니다.
+  // 포커스도 타일로 옮겨, 키보드로 고른 사람은 다음 Tab이 그 타일의 단추로 갑니다. 스크립트가 없으면 보통 링크로 갑니다.
+  $$('.ask-list a[data-ask]').forEach((a) => a.addEventListener('click', (e) => {
+    const tile = document.getElementById(a.dataset.ask);
+    if (!tile) return;
+    e.preventDefault();
+    history.replaceState(null, '', `#${tile.id}`);
+    tile.tabIndex = -1;
+    tile.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    tile.focus({ preventScroll: true });
+    $$('.gt.is-asked').forEach((x) => x.classList.remove('is-asked'));
+    void tile.offsetWidth;
+    tile.classList.add('is-asked');
+    tile.addEventListener('animationend', () => tile.classList.remove('is-asked'), { once: true });
+  }));
+
   // 카드 찾기: 이름 · id · 차트 종류 · 쓰임 설명에서 찾고, 이름이 맞는 카드를 먼저 둡니다. 고르면 첫 화면의 그 카드 타일로 갑니다.
   const q = $('#q'), pop = $('#q-pop');
   if (q && pop) {

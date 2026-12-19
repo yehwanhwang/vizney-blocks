@@ -144,6 +144,24 @@ svg.ic { flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke
 .ghead h1 { margin: 0; font-size: clamp(34px, 1.36vw + 27px, 44px); line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; }
 .ghead p { margin: 10px 0 0; max-width: 600px; font-size: 16px; line-height: 1.6; color: var(--ink); }
 .gal { padding-top: 49px; }
+/* Start from a question (v1.12): between the title area and the gallery, the questions a reader asks, each with the name of the
+   chart card that answers it. Pressing one scrolls to that tile and rings it in yellow for a moment, so the eye lands on it.
+   Four to a row, two from 860px down; on phones one row to swipe, so the gallery is not pushed far down. */
+.ask { padding-top: 40px; }
+.ask h2 { margin: 0 0 12px; font-size: 14px; line-height: 1.4; font-weight: 700; color: var(--muted); }
+.ask-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ask-list a { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 2px; height: 100%; min-height: 64px; padding: 10px 16px; border: 1px solid #e3e5ea; border-radius: 12px; background: #ffffff; color: var(--ink); text-decoration: none; }
+.ask-list a:hover { border-color: var(--ink); color: var(--ink); }
+.ask-q { font-size: 14px; line-height: 1.45; font-weight: 500; }
+.ask-n { font-size: 12px; line-height: 1.4; color: var(--muted); }
+.ask + .gal { padding-top: 32px; }
+.gt.is-asked { animation: gt-asked 2.4s ease-out; }
+@keyframes gt-asked {
+  0% { box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px rgba(255, 204, 0, 0), 0 0 0 7px rgba(27, 27, 27, 0); }
+  10%, 70% { box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px var(--yellow), 0 0 0 7px var(--ink); }
+  100% { box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px rgba(255, 204, 0, 0), 0 0 0 7px rgba(27, 27, 27, 0); }
+}
+.gt[tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }   /* 질문에서 옮긴 포커스는 타일을 다음 Tab의 출발점으로 삼을 뿐이라 링은 위 애니메이션이 대신합니다 */
 .gal-grid { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .gal-grid > .gt.is-wide { grid-column: span 2; }   /* 가로로 긴 차트는 2칸(3열에서 2칸, 2열에서 한 줄 전체) */
 .gal-grid > .gt.is-full { grid-column: 1 / -1; }   /* 여러 단계를 가로로 길게 읽는 차트는 한 줄 전체(3칸) */
@@ -273,6 +291,7 @@ svg.ic { flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke
   .gal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 860px) {
+  .ask-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fields-in { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 720px) {
@@ -282,6 +301,11 @@ svg.ic { flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke
   .ghead-acts .btn { padding: 0 12px; }
   .ghead p { margin-top: 14px; }
   .gal { padding-top: 32px; }
+  .ask { padding-top: 28px; }
+  .ask + .gal { padding-top: 24px; }
+  .ask-list { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -16px; padding: 2px 16px 6px; scroll-padding-inline: 16px; }
+  .ask-list::-webkit-scrollbar { display: none; }
+  .ask-list li { flex: 0 0 236px; scroll-snap-align: start; }
   .gal-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .gal-grid > .gt.is-wide { grid-column: auto; }
   .gt, .gt-box { border-radius: 18px; }

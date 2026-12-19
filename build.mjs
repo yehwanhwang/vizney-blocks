@@ -16,7 +16,7 @@ import { guard } from './guard.mjs';
 const root = new URL('.', import.meta.url).pathname;
 const r = (p) => readFileSync(join(root, p), 'utf8');
 const FONT_DIR = process.env.SPOQA_DIR;
-const VERSION = 'v1.11';
+const VERSION = 'v1.12';
 const SITE = 'https://blocks.vizney.com';
 const REPO = 'https://github.com/yehwanhwang/vizney-blocks';
 const GUIDE = { ko: 'https://kr.vizney.com/chart-guide/', en: 'https://www.vizney.com/chart-guide/' };
@@ -141,7 +141,7 @@ const WORDS = {
     html: 'ko', og: 'ko_KR', other: { lang: 'en', label: 'English' },
     skip: '본문으로 건너뛰기', menu: '주 메뉴', more: '더 보기', find: '카드 찾기', found: '찾은 카드',
     footFont: '글꼴 VZ Sans(Spoqa Han Sans Neo 부분 글꼴)', footThanks: '기여', footNav: '바닥글', footBlog: '블로그', footContact: '문의',
-    copy: '복사', aiLink: 'AI용 링크', close: '닫기', gTitle: 'Blocks', gDesc: GDESC.ko, sponsor: '후원', aiCopy: 'AI용 링크 복사', toLight: '밝은 바탕으로 보기', gAria: '카드 갤러리', tPrompt: '프롬프트 복사', tCode: '코드 복사', tPromptS: '프롬프트', tCodeS: '코드', codeText: '코드(텍스트)',
+    copy: '복사', aiLink: 'AI용 링크', close: '닫기', gTitle: 'Blocks', gDesc: GDESC.ko, sponsor: '후원', aiCopy: 'AI용 링크 복사', toLight: '밝은 바탕으로 보기', gAria: '카드 갤러리', askTitle: '질문으로 고르기', tPrompt: '프롬프트 복사', tCode: '코드 복사', tPromptS: '프롬프트', tCodeS: '코드', codeText: '코드(텍스트)',
     usageTitle: '쓰는 법', usageSub: '설치할 것은 없습니다. 카드 하나가 스타일, 데이터, 스크립트를 모두 담은 HTML 조각입니다.',
     step1: '복사해서 붙이기', step1p: '카드의 <b>코드 복사</b>를 눌러 HTML의 &lt;body&gt; 안 원하는 자리에 붙여 넣습니다.',
     step2: 'JSON만 바꾸기', step2p: '카드 안 JSON의 값만 바꿉니다. 넘친 양, 비중, 순위는 카드가 계산합니다.', step2code: '"limit": 40000000,\n"labels": ["25.11", …],\n"values": [34200000, …]',
@@ -174,7 +174,7 @@ const WORDS = {
     html: 'en', og: 'en_US', other: { lang: 'ko', label: '한국어' },
     skip: 'Skip to content', menu: 'Main menu', more: 'More', find: 'Find a card', found: 'Cards found',
     footFont: 'Font VZ Sans (a subset of Spoqa Han Sans Neo)', footThanks: 'Contributions', footNav: 'Footer', footBlog: 'Blog', footContact: 'Contact',
-    copy: 'Copy', aiLink: 'AI link', close: 'Close', gTitle: 'Blocks', gDesc: GDESC.en, sponsor: 'Sponsor', aiCopy: 'Copy AI link', toLight: 'Show on light', gAria: 'Card gallery', tPrompt: 'Copy prompt', tCode: 'Copy code', tPromptS: 'Prompt', tCodeS: 'Code', codeText: 'Code (text)',
+    copy: 'Copy', aiLink: 'AI link', close: 'Close', gTitle: 'Blocks', gDesc: GDESC.en, sponsor: 'Sponsor', aiCopy: 'Copy AI link', toLight: 'Show on light', gAria: 'Card gallery', askTitle: 'Start from a question', tPrompt: 'Copy prompt', tCode: 'Copy code', tPromptS: 'Prompt', tCodeS: 'Code', codeText: 'Code (text)',
     usageTitle: 'How to use', usageSub: 'Nothing to install. One card is an HTML snippet that carries its own styles, data and script.',
     step1: 'Copy and paste', step1p: 'Press <b>Copy code</b> on a card and paste it anywhere inside the &lt;body&gt; of your HTML.',
     step2: 'Change only the JSON', step2p: 'Edit the values in the card’s JSON. The card computes the amount over the limit, the shares and the ranks.', step2code: '"limit": 40000,\n"labels": ["Nov \'25", …],\n"values": [34200, …]',
@@ -375,6 +375,20 @@ const LOOP = new Set(GALLERY);
 // so that rows alternate 2 + 1 and 1 + 2. A wide block left without a partner sits alone; narrow blocks left over go three to a row.
 const SPAN = { 'bar-overflow': 2, 'waffle-flip': 2, 'bump-race': 2, 'waterfall-pull': 2, 'funnel-stretch': 2, 'butterfly-fold': 2, 'line-cross': 2, 'heatmap-slice': 2, 'bar-unstack': 2, 'sankey-trace': 3, 'heatmap-ripple': 2, 'treemap-drill': 2, 'scatter-spotlight': 2, 'box-plot-peek': 2 };
 const wideOf = (id) => SPAN[id] === 2, fullOf = (id) => SPAN[id] === 3;
+// v1.12: Start from a question. Above the gallery, the questions a dashboard reader asks, each with the chart card that answers
+// it; pressing one goes to that tile. The wording is the same as Vizney's chart picker (Vizney project): when a question changes
+// here, tell the Vizney project. Only chart cards, and every id must be in GALLERY.
+const ASK = [
+  ['funnel-stretch', 'Where do we lose people on the way?', '어느 단계에서 사람이 빠지나요?'],
+  ['bump-race', 'Who climbed and who fell?', '누가 오르고 누가 내려갔나요?'],
+  ['waterfall-pull', 'What moved the number from start to end?', '처음부터 끝까지 무엇이 숫자를 바꿨나요?'],
+  ['waffle-flip', 'How much did our share change?', '우리 비중은 얼마나 달라졌나요?'],
+  ['gauge-sweep', 'Will we reach the goal at this pace?', '지금 속도로 목표에 닿을까요?'],
+  ['scatter-spotlight', 'Which ones are off the trend?', '추세에서 벗어난 것은 어디인가요?'],
+  ['line-cross', 'When did one overtake the other?', '언제 순서가 뒤집혔나요?'],
+  ['bar-overflow', 'Did we go over the limit?', '한도를 넘었나요?'],
+];
+if (ASK.some(([id]) => !GALLERY.includes(id))) throw new Error('build.mjs: every card in ASK must be in GALLERY');
 // A block that spans the whole row (3) sits in a row of its own, right after the row that holds the block listed before it.
 const ORDER = (() => {
   const list = GALLERY.filter((id) => !fullOf(id)), wide = list.filter(wideOf), narrow = list.filter((id) => !wideOf(id)), rows = [];
@@ -403,6 +417,12 @@ const galleryHead = (L) => `<section class="wrap ghead" aria-labelledby="ghead-t
 <div class="ghead-acts">
 ${SPONSOR ? `<a class="btn is-primary is-lg" href="${SPONSOR}" target="_blank" rel="noopener">${L.t.sponsor}${HEART}</a>\n` : ''}<a class="btn is-lg" href="${L.base}/llms.txt" data-act="copy-llms">${L.t.aiCopy}</a>
 </div>
+</section>`;
+const askRow = (L) => `<section class="wrap ask" aria-labelledby="ask-title">
+<h2 id="ask-title">${L.t.askTitle}</h2>
+<ul class="ask-list">
+${ASK.map(([id, en, ko]) => `<li><a href="#${id}" data-ask="${id}"><span class="ask-q">${h(L.lang === 'en' ? en : ko)}</span><span class="ask-n">${h(L.byId[id].name)}</span></a></li>`).join('\n')}
+</ul>
 </section>`;
 const gallery = (m, L) => `<section class="wrap gal" id="cards" aria-label="${L.t.gAria}">
 <ul class="gal-grid">
@@ -697,6 +717,7 @@ for (const L of LOCALES) {
     ids: GALLERY,
     body: `<main id="main">
 ${galleryHead(L)}
+${askRow(L)}
 ${gallery(m, L)}
 ${usage(m, L)}
 </main>`,

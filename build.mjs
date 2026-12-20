@@ -16,7 +16,7 @@ import { guard } from './guard.mjs';
 const root = new URL('.', import.meta.url).pathname;
 const r = (p) => readFileSync(join(root, p), 'utf8');
 const FONT_DIR = process.env.SPOQA_DIR;
-const VERSION = 'v1.12';
+const VERSION = 'v1.13';
 const SITE = 'https://blocks.vizney.com';
 const REPO = 'https://github.com/yehwanhwang/vizney-blocks';
 const GUIDE = { ko: 'https://kr.vizney.com/chart-guide/', en: 'https://www.vizney.com/chart-guide/' };
@@ -424,11 +424,15 @@ const askRow = (L) => `<section class="wrap ask" aria-labelledby="ask-title">
 ${ASK.map(([id, en, ko]) => `<li><a href="#${id}" data-ask="${id}"><span class="ask-q">${h(L.lang === 'en' ? en : ko)}</span><span class="ask-n">${h(L.byId[id].name)}</span></a></li>`).join('\n')}
 </ul>
 </section>`;
+// v1.13: in one column (720px and narrower) a tile has no neighbor to line up with, so a control that opens nothing downward
+// gets a short frame (240px, site.css .is-short) instead of 424px of empty black. Date Picker and Select Menu open a calendar or
+// a list below the button and keep the full frame.
+const DROPS = new Set(['date-picker', 'select-menu']);
 const gallery = (m, L) => `<section class="wrap gal" id="cards" aria-label="${L.t.gAria}">
 <ul class="gal-grid">
 ${ORDER.map((id) => {
     const v = L.byId[id];
-    return `<li class="gt is-dark${tierOf(v) === 0 ? ' is-bare' : ''}${wideOf(id) ? ' is-wide' : ''}${fullOf(id) ? ' is-wide is-full' : ''}" id="${id}" data-gal="${id}" aria-labelledby="gt-${id}">
+    return `<li class="gt is-dark${tierOf(v) === 0 ? ` is-bare${DROPS.has(id) ? '' : ' is-short'}` : ''}${wideOf(id) ? ' is-wide' : ''}${fullOf(id) ? ' is-wide is-full' : ''}" id="${id}" data-gal="${id}" aria-labelledby="gt-${id}">
 <div class="gt-box"><div class="gt-in">
 <div class="gt-pv" data-mount="${id}"${LOOP.has(id) ? ' data-vzb-loop' : ''} style="min-height:${tierPx(v)}px"></div>
 </div></div>
@@ -656,14 +660,31 @@ ${noted.join('\n')}
 `;
 };
 
+// v1.13: every card carries the same shared parts (font faces, tokens, base.css, core.js, chart · slider · roll), about 70% of
+// its code. The page sends each shared part once (VZB.parts) and each card as a list of its own text and part numbers (VZB.code),
+// and site.js joins them back. The joined code is checked here to be the card code to the letter, so what is copied never changes.
+const packCode = (codes, lang) => {
+  const pieces = [...new Set([FONT_FACE, tokensBy[lang], baseCss, core, ...parts.flatMap((p) => [partCss[p], partJs[p]])])]
+    .filter((s) => s && s.length >= 200).sort((a, b) => b.length - a.length);
+  const used = pieces.filter((p) => Object.values(codes).filter((c) => c.includes(p)).length > 1);
+  const code = Object.fromEntries(Object.entries(codes).map(([id, src]) => {
+    let seq = [src];
+    used.forEach((p, k) => { seq = seq.flatMap((s) => (typeof s !== 'string' ? [s] : s.split(p).flatMap((x, i) => (i ? [k, x] : [x])))); });
+    seq = seq.filter((s) => s !== '');
+    if (seq.map((s) => (typeof s === 'number' ? used[s] : s)).join('') !== src) throw new Error(`build.mjs: packed code of ${id} does not join back`);
+    return [id, seq];
+  }));
+  return { parts: used, code };
+};
+
 // Page data for site.js: the search index (each card leads to its tile on the home page), the words site.js prints, and the
-// code and the prompt head of the cards this page shows.
+// code (packed, see packCode) and the prompt head of the cards this page shows.
 const data = (ids, L) => `<script>window.VZB = ${esc({
   site: SITE,
   base: L.base,
   t: L.t.js,
   index: GALLERY.map((id) => L.byId[id]).map((v) => ({ id: v.id, name: v.name, catName: L.cat[v.cat].name, when: plain(v.when), url: `${L.base}/#${v.id}` })),
-  code: Object.fromEntries(ids.map((id) => [id, L.byId[id].code])),
+  ...packCode(Object.fromEntries(ids.map((id) => [id, L.byId[id].code])), L.lang),
   prompt: Object.fromEntries(ids.map((id) => [id, promptHead(L.byId[id], L)])),
 })};</script>`;
 

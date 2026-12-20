@@ -1,10 +1,12 @@
 (() => {
   'use strict';
   // window.VZB: site(공개 주소), base(언어별 경로: 영어 '' · 한국어 '/ko'), t(이 스크립트가 적는 문구),
-  // index([{ id, name, catName(차트 종류), when, url(첫 화면의 그 카드 타일) }]), code({ 카드 id: 코드 }),
-  // prompt({ 카드 id: 프롬프트 복사에서 코드 앞에 붙는 머리말 }).
+  // index([{ id, name, catName(차트 종류), when, url(첫 화면의 그 카드 타일) }]), parts(카드가 함께 쓰는 공통 부품 원문),
+  // code({ 카드 id: [그 카드만의 글자, 또는 parts의 번호, …] }), prompt({ 카드 id: 프롬프트 복사에서 코드 앞에 붙는 머리말 }).
+  // v1.13: 공통 부품은 페이지에 한 번만 싣고, 카드 코드는 여기서 이어 붙여 원래 코드 그대로 되돌립니다(build.mjs의 packCode).
   const V = window.VZB || {};
-  const code = V.code || {};
+  const parts = V.parts || [];
+  const code = Object.fromEntries(Object.entries(V.code || {}).map(([id, seq]) => [id, Array.isArray(seq) ? seq.map((s) => (typeof s === 'number' ? parts[s] : s)).join('') : seq]));
   const index = V.index || [];
   const SITE = V.site || 'https://blocks.vizney.com';
   const BASE = V.base || '';
@@ -72,7 +74,15 @@
   if (qdlg) {
     if (qbtn) qbtn.addEventListener('click', openSearch);
     qdlg.addEventListener('click', (e) => { if (e.target === qdlg) qdlg.close(); });
-    qdlg.addEventListener('close', () => { const q = $('#q'); q.value = ''; q.dispatchEvent(new Event('input')); if (qbtn) qbtn.focus(); });
+    // 카드를 골라 닫을 때는 돋보기로 포커스를 돌려놓지 않고 그 타일로 갑니다(v1.13). 돌려놓으면 맨 위의 돋보기로 화면이 되돌아갑니다.
+    // 창이 닫히며 브라우저가 포커스를 돋보기로 되돌리므로, 닫힌 뒤(close 이벤트)에 갑니다.
+    qdlg.addEventListener('close', () => {
+      const q = $('#q'), tile = qdlg.vzbGo;
+      qdlg.vzbGo = null;
+      q.value = '';
+      q.dispatchEvent(new Event('input'));
+      if (tile) jumpTo(tile); else if (qbtn) qbtn.focus();
+    });
   }
 
   // 카드 그리기: 코드 그대로 붙입니다. 사이트는 --vzb-font를 VZ Sans로 두므로 카드의 @font-face(Spoqa 파일)는 받지 않습니다(v0.81).
@@ -109,8 +119,7 @@
     const id = tile.dataset.gal, host = $('[data-mount]', tile), btn = $('[data-act="theme"]', tile);
     tile.classList.toggle('is-dark', dark);
     current[id] = dark ? withField(code[id], 'theme', 'dark') : code[id];
-    mount(host, current[id]);
-    fitTile(tile);
+    if (tile.vzbShown) { mount(host, current[id]); fitTile(tile); }
     btn.setAttribute('aria-label', dark ? T.toLight : T.toDark);
     btn.title = dark ? T.toLight : T.toDark;
   }
@@ -140,9 +149,21 @@
     later();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
   }
+  // v1.13: 타일은 화면에 다가올 때(위아래 한 화면 남짓 앞) 그립니다. 처음부터 23장을 모두 그리면 휴대폰에서 첫 화면이 늦게 준비되기 때문입니다.
+  // 틀의 높이는 카드를 그리기 전과 같아(424px), 그리는 순간 아래 내용이 밀리지 않습니다. 복사하는 코드는 그리기 전에도 준비돼 있습니다.
+  function reveal(tile) {
+    if (tile.vzbShown) return;
+    tile.vzbShown = true;
+    mount($('[data-mount]', tile), current[tile.dataset.gal]);
+    fitTile(tile);
+  }
+  const near = 'IntersectionObserver' in window
+    ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { near.unobserve(e.target); reveal(e.target); } }), { rootMargin: '1000px 0px' })
+    : null;
   $$('.gt[data-gal]').forEach((tile) => {
     if (!code[tile.dataset.gal]) return;
     setTheme(tile, tile.classList.contains('is-dark'));
+    if (near) near.observe(tile); else reveal(tile);
   });
 
   // 복사
@@ -249,10 +270,8 @@
 
   // 질문으로 고르기(v1.12): 질문을 누르면 그 카드 타일로 부드럽게 내려가 가운데에 두고, 노랑 링을 잠깐 둘러 눈이 닿게 합니다.
   // 포커스도 타일로 옮겨, 키보드로 고른 사람은 다음 Tab이 그 타일의 단추로 갑니다. 스크립트가 없으면 보통 링크로 갑니다.
-  $$('.ask-list a[data-ask]').forEach((a) => a.addEventListener('click', (e) => {
-    const tile = document.getElementById(a.dataset.ask);
-    if (!tile) return;
-    e.preventDefault();
+  // 카드 찾기에서 고른 카드도 같은 길로 갑니다(v1.13).
+  function jumpTo(tile) {
     history.replaceState(null, '', `#${tile.id}`);
     tile.tabIndex = -1;
     tile.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -261,6 +280,12 @@
     void tile.offsetWidth;
     tile.classList.add('is-asked');
     tile.addEventListener('animationend', () => tile.classList.remove('is-asked'), { once: true });
+  }
+  $$('.ask-list a[data-ask]').forEach((a) => a.addEventListener('click', (e) => {
+    const tile = document.getElementById(a.dataset.ask);
+    if (!tile) return;
+    e.preventDefault();
+    jumpTo(tile);
   }));
 
   // 카드 찾기: 이름 · id · 차트 종류 · 쓰임 설명에서 찾고, 이름이 맞는 카드를 먼저 둡니다. 고르면 첫 화면의 그 카드 타일로 갑니다.
@@ -268,17 +293,27 @@
   if (q && pop) {
     const kbd = $('.search kbd');
     if (kbd && !/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) kbd.textContent = 'Ctrl K';
+    // 이름과 단어 첫머리가 맞는 카드를 먼저 둡니다(v1.13). 글자가 단어 가운데에만 맞는 카드(rank → 'shrank')는 맨 뒤로 갑니다.
+    // 한국어는 조사가 붙으므로(순위를) 단어 첫머리로 맞추면 됩니다.
     const norm = (s) => String(s || '').toLowerCase().replace(/[\s\-·_]/g, '');
-    const rows = index.map((x) => ({ x, n: norm(x.name), i: norm(x.id), c: norm(x.catName), w: norm(x.when) }));
+    const words = (s) => String(s || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const starts = (ws, ts) => ts.every((t) => ws.some((w) => w.startsWith(t)));
+    const rows = index.map((x) => ({ x, n: norm(x.name), i: norm(x.id), c: norm(x.catName), w: norm(x.when), nw: words(x.name), cw: words(x.catName), ww: words(x.when) }));
     let hits = [], sel = -1;
     const find = (s) => {
-      const t = norm(s);
+      const t = norm(s), ts = words(s);
       if (!t) return [];
-      const rank = (r) => (r.n.startsWith(t) || r.i.startsWith(t) ? 0 : r.n.includes(t) || r.i.includes(t) ? 1 : r.c.includes(t) ? 2 : r.w.includes(t) ? 3 : 9);
+      const rank = (r) => (r.n.startsWith(t) || r.i.startsWith(t) ? 0 : ts.length && starts(r.nw, ts) ? 1 : r.n.includes(t) || r.i.includes(t) ? 2
+        : ts.length && starts(r.cw, ts) ? 3 : ts.length && starts(r.ww, ts) ? 4 : r.c.includes(t) || r.w.includes(t) ? 5 : 9);
       return rows.map((r) => [rank(r), r]).filter(([k]) => k < 9).sort((a, b) => a[0] - b[0]).slice(0, 8).map(([, r]) => r.x);
     };
     const close = () => { pop.hidden = true; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); };
-    const go = (url) => { close(); if (qdlg && qdlg.open) qdlg.close(); location.href = url; };
+    const go = (url) => {
+      close();
+      const tile = document.getElementById(url.split('#')[1] || '');
+      if (!tile) { if (qdlg && qdlg.open) qdlg.close(); location.href = url; return; }
+      if (qdlg && qdlg.open) { qdlg.vzbGo = tile; qdlg.close(); } else jumpTo(tile);
+    };
     const render = () => {
       pop.replaceChildren(...(hits.length ? hits.map((r, k) => {
         const li = el('li');

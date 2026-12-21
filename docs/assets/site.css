@@ -1,6 +1,6 @@
-@font-face{font-family:'VZ Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/vz-sans-400.woff?v=b9bf1dd6b5) format('woff');}
-@font-face{font-family:'VZ Sans';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/vz-sans-500.woff?v=b9bf1dd6b5) format('woff');}
-@font-face{font-family:'VZ Sans';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/vz-sans-700.woff?v=b9bf1dd6b5) format('woff');}
+@font-face{font-family:'VZ Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/vz-sans-400.woff?v=042cc201ad) format('woff');}
+@font-face{font-family:'VZ Sans';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/vz-sans-500.woff?v=042cc201ad) format('woff');}
+@font-face{font-family:'VZ Sans';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/vz-sans-700.woff?v=042cc201ad) format('woff');}
 /* Vizney Blocks site: the Vizney common header (the blog's header, kr.vizney.com · www.vizney.com: the blog is the
    reference and Blocks follows it), then a white page that opens like a blog category page. Text and frame are ink and grays;
    the one UI accent is the Vizney yellow #ffcc00 of the blog's post images (primary buttons, focus, link underlines).
@@ -200,6 +200,8 @@ svg.ic { flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke
 .gt.is-bare .vzb-dp.is-open .vzb-dp-pop, .gt.is-bare .vzb-sm.is-open .vzb-sm-pop { transition-delay: 0.26s; }   /* 단추가 다 올라간 뒤에 달력 · 목록이 열립니다. 올라가는 동안 열리면 달력이 타일 아래 줄(이름)에 잠깐 걸칩니다 */
 .gt.is-bare [data-mount]:has(.vzb-dp.is-open) { padding-bottom: var(--gt-dp-pad, 0px); }   /* 열리면 달력 높이만큼 아래를 비워 단추가 위로 올라갑니다 */
 .gt.is-bare .vzb-dp.is-up .vzb-dp-pop { top: calc(100% + 8px); bottom: auto; transform-origin: 50% 0; }
+.gt.is-bare .vzb-ps { justify-content: center; }   /* Period Stepper는 단추를 타일 가운데에 두고, 넘기는 동안 뜨는 기간 띠는 타일 안에서 늘 아래로 엽니다 */
+.gt.is-bare .vzb-ps.is-up .vzb-ps-strip { top: calc(100% + 8px); bottom: auto; transform-origin: 50% 0; }
 .gt.is-bare .vzb-sm { justify-content: center; }   /* Select Menu도 Date Picker처럼, 열리면 목록 높이만큼 아래를 비워 단추가 위로 올라갑니다 */
 .gt.is-bare [data-mount]:has(.vzb-sm) { transition: padding-bottom 0.3s cubic-bezier(0.23, 1, 0.32, 1) 0.18s; }
 .gt.is-bare [data-mount]:has(.vzb-sm.is-open) { padding-bottom: var(--gt-dp-pad, 0px); }

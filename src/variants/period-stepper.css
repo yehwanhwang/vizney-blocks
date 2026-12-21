@@ -1,0 +1,45 @@
+/* Period Stepper: 카드 틀 없이 조작부만 그립니다. 단추는 높이 40px · 모서리 20px(--vzb-radius-control)의 회색 알약으로, 양 끝에 이전 · 다음 단추(40px, 20px 아이콘),
+   가운데에 기간(14px)을 둡니다. 폭은 260px(놓인 자리가 더 좁으면 그 폭)로 늘 같아, 기간 글자가 바뀌어도 단추가 늘고 줄지 않습니다.
+   넘기면 기간 글자가 시간의 방향으로 밀려나고(Settle), 앞 글자는 흐려지며 반대쪽으로 빠집니다.
+   넘기는 동안 단추 아래 8px에 기간 띠가 떠오릅니다(카드 바탕 · 테두리 · 그림자, Date Picker의 달력과 같은 창). 띠의 칸은 48px 폭에 14px 글자이고,
+   가운데의 글자색 알약(고른 기간의 자리)은 제자리에 있으며, 칸이 그 아래로 미끄러져 지나갑니다. 알약 안의 글자는 카드 바탕색으로 적은 겹을 알약 모양으로 잘라 보입니다.
+   칸 위 줄(12px)에는 해 · 달이 바뀌는 칸에 윗단위를 적고, 지금(max)의 칸에는 아래에 작은 점을, min · max 밖의 칸은 흐리게 둡니다. 띠의 양 끝은 흐려집니다. */
+.vzb-card[data-vzb="period-stepper"] { min-height: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.vzb-ps { display: flex; min-width: 0; }
+.vzb-ps-box { position: relative; flex: none; width: 260px; max-width: 100%; }
+.vzb-ps-pill { display: flex; align-items: center; box-sizing: border-box; width: 100%; height: 40px; border-radius: var(--vzb-radius-control, 20px); background: var(--vzb-track); color: var(--vzb-ink); user-select: none; -webkit-user-select: none; }
+.vzb-ps-arrow { flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin: 0; padding: 0; border: 0; border-radius: var(--vzb-radius-control, 20px); background: none; color: var(--vzb-ink); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform var(--vzb-pop-t) var(--vzb-pop-e), background-color var(--vzb-fade), color var(--vzb-fade); }
+.vzb-ps-arrow:hover:not(:disabled) { background: var(--vzb-other); }
+.vzb-ps-arrow:active:not(:disabled), .vzb-ps-arrow.is-press { transform: scale(0.88); transition-duration: var(--vzb-press); }
+.vzb-ps-arrow:disabled { color: var(--vzb-muted); cursor: default; }
+.vzb-ps-arrow:focus-visible, .vzb-ps-mid:focus-visible { outline: 2px solid var(--vzb-focus, var(--vzb-primary)); outline-offset: -2px; }
+.vzb-ps-ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.vzb-ps-mid { position: relative; flex: 1 1 auto; min-width: 0; height: 40px; margin: 0; padding: 0; border: 0; border-radius: var(--vzb-radius-control, 20px); background: none; color: var(--vzb-ink); font: 600 14px/1 var(--vzb-font); overflow: hidden; cursor: text; -webkit-tap-highlight-color: transparent; transition: background-color var(--vzb-fade); }
+.vzb-ps-mid:hover { background: color-mix(in srgb, var(--vzb-ink) 6%, transparent); }
+.vzb-ps-mid[hidden], .vzb-ps-in[hidden] { display: none; }
+.vzb-ps-stage { position: absolute; inset: 0; }
+.vzb-ps-tx { position: absolute; inset: 0; display: block; padding: 0 4px; line-height: 40px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; transition: transform var(--vzb-settle-t) var(--vzb-settle-e), opacity var(--vzb-fade); }
+.vzb-ps-tx.is-from-r, .vzb-ps-tx.is-from-l { opacity: 0; transition: none; }
+.vzb-ps-tx.is-from-r { transform: translateX(45%); }
+.vzb-ps-tx.is-from-l { transform: translateX(-45%); }
+.vzb-ps-tx.is-to-l, .vzb-ps-tx.is-to-r { opacity: 0; }
+.vzb-ps-tx.is-to-l { transform: translateX(-45%); }
+.vzb-ps-tx.is-to-r { transform: translateX(45%); }
+.vzb-ps-in { flex: 1 1 auto; min-width: 0; box-sizing: border-box; height: 32px; margin: 0 2px; padding: 0 8px; border: 1px solid var(--vzb-edge); border-radius: var(--vzb-radius-control, 16px); background: var(--vzb-card); color: var(--vzb-ink); font: 500 14px/1 var(--vzb-font); font-variant-numeric: tabular-nums; text-align: center; outline: none; transition: border-color var(--vzb-fade), box-shadow var(--vzb-fade); }
+.vzb-ps-in::placeholder { color: var(--vzb-muted); }
+.vzb-ps-in:focus { border-color: var(--vzb-ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--vzb-ink) 14%, transparent); }
+.vzb-ps-in.is-bad { border-color: var(--vzb-alert); box-shadow: 0 0 0 3px color-mix(in srgb, var(--vzb-alert) 18%, transparent); }   /* 읽을 수 없거나 고를 수 없는 기간 */
+.vzb-ps-strip { position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 3; box-sizing: border-box; padding: 6px 0 8px; border: 1px solid var(--vzb-edge); border-radius: min(var(--vzb-radius), 16px); background: var(--vzb-card); box-shadow: var(--vzb-shadow-float, 0 12px 32px rgba(27, 27, 27, 0.18)); color: var(--vzb-ink); overflow: hidden; opacity: 0; visibility: hidden; transform: translateY(-6px) scale(0.97); transform-origin: 50% 0; transition: opacity var(--vzb-fade), transform var(--vzb-fade) ease-in, visibility 0s var(--vzb-fade); }
+.vzb-ps.is-up .vzb-ps-strip { top: auto; bottom: calc(100% + 8px); transform: translateY(6px) scale(0.97); transform-origin: 50% 100%; }
+.vzb-ps.is-strip .vzb-ps-strip { opacity: 1; visibility: visible; transform: none; transition: opacity var(--vzb-fade), transform var(--vzb-settle-t) var(--vzb-settle-e), visibility 0s; }
+.vzb-ps-groups, .vzb-ps-lane { position: relative; -webkit-mask-image: linear-gradient(90deg, transparent, var(--vzb-ink) 18%, var(--vzb-ink) 82%, transparent); mask-image: linear-gradient(90deg, transparent, var(--vzb-ink) 18%, var(--vzb-ink) 82%, transparent); }
+.vzb-ps-groups { height: 16px; margin-bottom: 2px; }
+.vzb-ps-g { position: absolute; left: 0; top: 0; display: flex; justify-content: center; width: 48px; font: 500 12px/16px var(--vzb-font); color: var(--vzb-muted); white-space: nowrap; }
+.vzb-ps-lane { height: 32px; }
+.vzb-ps-row { position: absolute; inset: 0; }
+.vzb-ps-cell { position: absolute; left: 0; top: 0; display: flex; align-items: center; justify-content: center; width: 48px; height: 32px; color: var(--vzb-ink-2); font: 500 14px/1 var(--vzb-font); font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
+.vzb-ps-cell.is-out { color: var(--vzb-muted); opacity: 0.45; cursor: default; pointer-events: none; }
+.vzb-ps-cell.is-now::after { content: ""; position: absolute; left: 50%; bottom: 2px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
+.vzb-ps-win { position: absolute; top: 0; bottom: 0; left: 50%; width: 52px; margin-left: -26px; border-radius: var(--vzb-radius-control, 16px); background: var(--vzb-ink); pointer-events: none; }
+.vzb-ps-top { clip-path: inset(0 calc(50% - 26px) round var(--vzb-radius-control, 16px)); pointer-events: none; }
+.vzb-ps-top .vzb-ps-cell { color: var(--vzb-card); font-weight: 700; }

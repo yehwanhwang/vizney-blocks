@@ -33,7 +33,7 @@ import { join } from 'node:path';
 const HEX = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/;
 const COLOR_OK = /^#f{3}$|^#f{6}$|^rgba\(\s*255\s*,\s*255\s*,\s*255\s*,|^rgba\(\s*(27\s*,\s*27\s*,\s*27|17\s*,\s*24\s*,\s*39)\s*,/i;
 // Selectors whose roundness is the shape itself (a dot, a burst particle, a 1px text mark), not a corner a brand would square.
-const ROUND = new Set(['.vzb-key.is-dot', '.vzb-dl-burst i', '.vzb-sm-hit']);
+const ROUND = new Set(['.vzb-key.is-dot', '.vzb-dl-burst i', '.vzb-sm-hit', '.vzb-ps-cell.is-now::after']);
 const COMPUTED = ['delta', 'change', 'share', 'pct', 'percent', 'ratio', 'rate', 'total', 'sum', 'rank'];
 // Known gaps the guard reports as warnings instead of failing: card id → why, to be fixed as a card change.
 const KNOWN = {};

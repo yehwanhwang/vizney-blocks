@@ -1,0 +1,8 @@
+{
+  "lang": "en",
+  "label": "Report month",
+  "name": "month",
+  "unit": "month",
+  "min": "2025-01-01",
+  "max": "today"
+}

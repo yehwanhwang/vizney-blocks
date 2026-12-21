@@ -16,7 +16,7 @@ import { guard } from './guard.mjs';
 const root = new URL('.', import.meta.url).pathname;
 const r = (p) => readFileSync(join(root, p), 'utf8');
 const FONT_DIR = process.env.SPOQA_DIR;
-const VERSION = 'v1.13';
+const VERSION = 'v1.14';
 const SITE = 'https://blocks.vizney.com';
 const REPO = 'https://github.com/yehwanhwang/vizney-blocks';
 const GUIDE = { ko: 'https://kr.vizney.com/chart-guide/', en: 'https://www.vizney.com/chart-guide/' };
@@ -346,7 +346,7 @@ const footer = (m, L) => `<footer class="foot">
 <span>Vizney Blocks ${VERSION} · © 2026 <a ${ext(L.blog)}>Vizney</a> · MIT License</span>
 <span>${L.t.footFont} · <a href="${m.file('OFL.txt')}">SIL Open Font License</a></span>
 ${CONTRIBUTORS.length ? `<span>${L.t.footThanks} · ${CONTRIBUTORS.map((id) => `<a ${ext(`https://github.com/${id}`)}>@${id}</a>`).join(' ')}</span>
-` : ''}<nav aria-label="${L.t.footNav}"><a ${ext(L.blog)}>${L.t.footBlog}</a><a ${ext(STYLES)}>Vizney Styles</a><a href="${m.llms}">llms.txt</a><a ${ext(REPO)}>GitHub</a><a ${ext(`${L.blog}contact-us/`)}>${L.t.footContact}</a></nav>
+` : ''}<nav aria-label="${L.t.footNav}"><a ${ext(L.blog)}>${L.t.footBlog}</a><a ${ext(STYLES)}>Vizney Styles</a><a href="${m.llms}">llms.txt</a><a ${ext(REPO)}>GitHub</a>${SPONSOR ? `<a ${ext(SPONSOR)}>${L.t.sponsor}</a>` : ''}<a ${ext(`${L.blog}contact-us/`)}>${L.t.footContact}</a></nav>
 </div>
 </footer>`;
 
@@ -405,17 +405,18 @@ const ORDER = (() => {
   return rows.flat();
 })();
 // The title area: the title and the description at the left, two buttons at the right (laid out as on Vizney Styles).
-// Sponsor is the yellow one and opens GitHub Sponsors; Copy AI link copies the address of llms.txt (without scripts it is a plain
-// link to that file). SPONSOR stays empty until the Sponsors profile is live: while it is empty the button is not drawn.
+// v1.14: Copy AI link is the yellow one and copies the address of llms.txt (without scripts it is a plain link to that file);
+// How to use goes down to the usage section. Sponsor moved to the footer: the first yellow button on the page should be the thing
+// a visitor came to do. SPONSOR may be left empty: then the footer has no Sponsor link.
 const SPONSOR = 'https://github.com/sponsors/yehwanhwang';
-const HEART = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 20.5 3.6 12.3a5 5 0 0 1 7.1-7.1L12 6.5l1.3-1.3a5 5 0 0 1 7.1 7.1z"/></svg>';
 const galleryHead = (L) => `<section class="wrap ghead" aria-labelledby="ghead-title">
 <div class="ghead-copy">
 <h1 id="ghead-title">${L.t.gTitle}</h1>
 <p>${L.t.gDesc}</p>
 </div>
 <div class="ghead-acts">
-${SPONSOR ? `<a class="btn is-primary is-lg" href="${SPONSOR}" target="_blank" rel="noopener">${L.t.sponsor}${HEART}</a>\n` : ''}<a class="btn is-lg" href="${L.base}/llms.txt" data-act="copy-llms">${L.t.aiCopy}</a>
+<a class="btn is-primary is-lg" href="${L.base}/llms.txt" data-act="copy-llms">${L.t.aiCopy}</a>
+<a class="btn is-lg" href="#usage">${L.t.usageTitle}</a>
 </div>
 </section>`;
 const askRow = (L) => `<section class="wrap ask" aria-labelledby="ask-title">

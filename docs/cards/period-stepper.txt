@@ -1,4 +1,4 @@
-<!-- Vizney Blocks v1.14 · Controls · Period Stepper (period-stepper)
+<!-- Vizney Blocks v1.15 · Controls · Period Stepper (period-stepper)
      https://blocks.vizney.com/cards/period-stepper.html · © 2026 Vizney · MIT License
      Paste anywhere inside <body> and it draws itself. Change only the JSON below ("lang": "en" keeps the card's own words in English). -->
 <style>

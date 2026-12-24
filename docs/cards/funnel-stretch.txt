@@ -1,4 +1,4 @@
-<!-- Vizney Blocks v1.15 · Funnel Chart · Funnel Stretch (funnel-stretch)
+<!-- Vizney Blocks v1.17 · Funnel Chart · Funnel Stretch (funnel-stretch)
      https://blocks.vizney.com/cards/funnel-stretch.html · © 2026 Vizney · MIT License
      Paste anywhere inside <body> and it draws itself. Change only the JSON below ("lang": "en" keeps the card's own words in English). -->
 <style>

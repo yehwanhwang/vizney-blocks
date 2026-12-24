@@ -49,6 +49,7 @@ Copy-paste HTML cards: charts you read through their motion, and the dashboard c
 | [Gauge Sweep](https://blocks.vizney.com/ko/cards/gauge-sweep.html) | 게이지 차트 | 월 중간의 매출처럼 쌓여 가는 지표 하나가 이대로 가면 목표에 닿는지 볼 때. 호는 오늘까지의 값에 서고, 윤곽선이 지금 속도로 닿을 자리까지 뻗으며 목표와의 차이를 셉니다 |
 | [Box Plot Peek](https://blocks.vizney.com/ko/cards/box-plot-peek.html) | 박스 플롯 | 카테고리별 주문 금액이나 매장별 배송 일수처럼 그룹마다 값이 어디에 몰리고 얼마나 흩어졌는지를 견줄 때. 상자 안에 숨어 있던 실제 값의 점이, 마우스를 올린 그룹에서만 좌우로 나왔다 숨습니다 |
 | [Date Picker](https://blocks.vizney.com/ko/cards/date-picker.html) | 컨트롤 | 주문일이나 기준일처럼 날짜로 화면을 거를 때. 날짜 둘을 고르는 동안 기간과 일수가 따라오고, 고르면 띠가 시작일에서 끝일까지 그어집니다. 날짜를 직접 치거나 연월 제목을 눌러 먼 달 · 해로 바로 갈 수 있습니다 |
+| [Period Stepper](https://blocks.vizney.com/ko/cards/period-stepper.html) | 컨트롤 | 보고 월이나 분기처럼 한 기간씩 앞뒤로 넘겨 보는 화면. 넘기는 동안 아래에 기간 띠가 떠 몇 칸 왔는지와 이번 기간 · 데이터 끝이 보이고, 누르고 있으면 빠르게 넘어가며 값은 뗄 때 한 번 보냅니다. 가운데 글자를 눌러 기간을 직접 칠 수 있습니다 |
 | [Range Slider](https://blocks.vizney.com/ko/cards/range-slider.html) | 컨트롤 | 주문 금액이나 수량처럼 이어지는 값으로 화면을 거를 때. 끄는 동안 범위에 드는 분포가 레일 위에 뜨고, 값을 눌러 금액을 직접 칠 수 있습니다 |
 | [Filter Chips](https://blocks.vizney.com/ko/cards/filter-chips.html) | 컨트롤 | 채널이나 지역처럼 몇 개 안 되는 이름으로 화면을 거를 때. 전체 칩이 지금 몇 개를 골랐는지 보여 줍니다 |
 | [Select Menu](https://blocks.vizney.com/ko/cards/select-menu.html) | 컨트롤 | 국가 · 지역 · 매장처럼 이름이 수십 개인 필터. 검색하면 맞는 항목만 남고(한글 초성 검색), 항목마다 데이터 양을 막대로 보여 줍니다 |
@@ -57,7 +58,7 @@ Copy-paste HTML cards: charts you read through their motion, and the dashboard c
 
 카드마다의 규칙과 필드는 [llms.txt](https://blocks.vizney.com/ko/llms.txt)의 그 카드 줄에 있습니다.
 
-v0.56에서 이전 방향의 카드와 차트 페이지를 모두 지웠습니다. 지금 있는 스물세 장이 전부이고, 카드는 하나씩 다시 더해 갑니다. 갤러리를 다시 채우는 동안에는 카드 이름이 바뀌면 id와 주소도 함께 바뀌고, 예전 주소는 남기지 않습니다(없는 주소는 첫 화면으로 안내하는 404 화면이 받습니다). 지운 내용은 [releases/v0.56.md](releases/v0.56.md)에 있습니다.
+v0.56에서 이전 방향의 카드와 차트 페이지를 모두 지웠습니다. 지금 있는 스물네 장이 전부이고, 카드는 하나씩 다시 더해 갑니다. 갤러리를 다시 채우는 동안에는 카드 이름이 바뀌면 id와 주소도 함께 바뀌고, 예전 주소는 남기지 않습니다(없는 주소는 첫 화면으로 안내하는 404 화면이 받습니다). 지운 내용은 [releases/v0.56.md](releases/v0.56.md)에 있습니다.
 
 ## 컨트롤과 차트 잇기
 

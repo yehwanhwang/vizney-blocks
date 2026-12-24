@@ -279,7 +279,8 @@
     $$('.gt.is-asked').forEach((x) => x.classList.remove('is-asked'));
     void tile.offsetWidth;
     tile.classList.add('is-asked');
-    tile.addEventListener('animationend', () => tile.classList.remove('is-asked'), { once: true });
+    const end = (e) => { if (e.animationName !== 'gt-asked') return; tile.classList.remove('is-asked'); tile.removeEventListener('animationend', end); };   // 카드 안의 다른 애니메이션이 끝난 것은 세지 않습니다
+    tile.addEventListener('animationend', end);
   }
   $$('.ask-list a[data-ask]').forEach((a) => a.addEventListener('click', (e) => {
     const tile = document.getElementById(a.dataset.ask);

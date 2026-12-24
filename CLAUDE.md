@@ -488,7 +488,7 @@
 - **헤더:** Vizney 공통 헤더를 씁니다. 블로그 헤더를 브라우저로 잰 값을 그대로 옮긴 것이고, Vizney Styles도 같은 값을 씁니다.
   - 768px 이상은 두 줄입니다. 80px 줄에는 왼쪽 지구본·돋보기와 가운데 흰 Vizney 로고, 56px 줄에는 메뉴를 둡니다.
   - 767px 이하는 64px 한 줄(로고·지구본·돋보기·햄버거)과 전체 화면 메뉴입니다.
-  - 메뉴는 Chart Guide · Blocks · Styles · Tips & Tricks · Knowledge Base · Contact 순서로, 같은 탭에서 엽니다. 지금 사이트(Blocks)는 밑줄 없이 `aria-current`로만 표시합니다.
+  - 메뉴는 Trends · Chart Guide · Blocks · Styles · Tips & Tricks · Knowledge Base · Contact 순서로, 같은 탭에서 엽니다. 지금 사이트(Blocks)는 밑줄 없이 `aria-current`로만 표시합니다.
   - 지구본은 같은 페이지의 다른 언어로 갑니다.
   - 헤더에는 Vizney 메뉴만 두고, 이 사이트의 이름·메뉴·버튼은 넣지 않습니다.
   - 규격 값은 바꾸지 않습니다. 블로그가 바뀌었을 때만 블로그 실측값에 맞춰 Styles와 함께 고칩니다.

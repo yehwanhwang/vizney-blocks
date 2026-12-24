@@ -16,7 +16,7 @@ import { guard } from './guard.mjs';
 const root = new URL('.', import.meta.url).pathname;
 const r = (p) => readFileSync(join(root, p), 'utf8');
 const FONT_DIR = process.env.SPOQA_DIR;
-const VERSION = 'v1.15';
+const VERSION = 'v1.16';
 const SITE = 'https://blocks.vizney.com';
 const REPO = 'https://github.com/yehwanhwang/vizney-blocks';
 const GUIDE = { ko: 'https://kr.vizney.com/chart-guide/', en: 'https://www.vizney.com/chart-guide/' };
@@ -136,6 +136,15 @@ const STEP3 = (note) => `document.addEventListener(
   src.textContent =
     JSON.stringify(d);
 });`;
+// v1.16: the same code with its lines left whole, for a step wide enough to hold them (site.css picks one by the width of the step).
+const STEP3_ROOMY = (note) => `document.addEventListener('vzb-change', (e) =&gt; {
+  const src =
+    document.querySelector('#spend script');
+  const d = JSON.parse(src.textContent);
+  // ${note}
+  d.values = totals(e.detail.value);
+  src.textContent = JSON.stringify(d);
+});`;
 const WORDS = {
   ko: {
     html: 'ko', og: 'ko_KR', other: { lang: 'en', label: 'English' },
@@ -145,7 +154,7 @@ const WORDS = {
     usageTitle: '쓰는 법', usageSub: '설치할 것은 없습니다. 카드 하나가 스타일, 데이터, 스크립트를 모두 담은 HTML 조각입니다.',
     step1: '복사해서 붙이기', step1p: '카드의 <b>코드 복사</b>를 눌러 HTML의 &lt;body&gt; 안 원하는 자리에 붙여 넣습니다.',
     step2: 'JSON만 바꾸기', step2p: '카드 안 JSON의 값만 바꿉니다. 넘친 양, 비중, 순위는 카드가 계산합니다.', step2code: '"limit": 40000000,\n"labels": ["25.11", …],\n"values": [34200000, …]',
-    step3: '컨트롤과 잇기', step3p: '컨트롤은 값이 바뀌면 <code>vzb-change</code> 이벤트를 보냅니다. 그 값으로 차트 카드 안 JSON의 글자를 바꾸면 카드가 다시 그려집니다. 아래의 <code>#spend</code>는 차트 카드 코드를 감싼 요소입니다.', step3code: STEP3('고른 값으로 다시 계산'),
+    step3: '컨트롤과 잇기', step3p: '컨트롤은 값이 바뀌면 <code>vzb-change</code> 이벤트를 보냅니다. 그 값으로 차트 카드 안 JSON의 글자를 바꾸면 카드가 다시 그려집니다. 아래의 <code>#spend</code>는 차트 카드 코드를 감싼 요소입니다.', step3code: STEP3('고른 값으로 다시 계산'), step3roomy: STEP3_ROOMY('고른 값으로 다시 계산'),
     step4: 'AI에게 맡기기', step4p: '채팅 AI에는 카드의 <b>프롬프트 복사</b>로 규칙과 코드를 함께 붙여 넣습니다. 주소를 열 수 있는 AI에는 llms.txt 주소를 주고, 코딩 에이전트에는 스킬을 설치합니다.', step4code: (base) => `blocks.vizney.com${base}/\n  llms.txt\n\nnpx skills add\n  yehwanhwang/vizney-blocks`,
     fields: '공통 필드와 배치',
     fieldList: [
@@ -178,7 +187,7 @@ const WORDS = {
     usageTitle: 'How to use', usageSub: 'Nothing to install. One card is an HTML snippet that carries its own styles, data and script.',
     step1: 'Copy and paste', step1p: 'Press <b>Copy code</b> on a card and paste it anywhere inside the &lt;body&gt; of your HTML.',
     step2: 'Change only the JSON', step2p: 'Edit the values in the card’s JSON. The card computes the amount over the limit, the shares and the ranks.', step2code: '"limit": 40000,\n"labels": ["Nov \'25", …],\n"values": [34200, …]',
-    step3: 'Connect a control', step3p: 'A control sends a <code>vzb-change</code> event when its value changes. Rewrite the JSON text inside a chart card from that value and the card draws again. <code>#spend</code> below is an element wrapped around the chart card code.', step3code: STEP3('from the picked values'),
+    step3: 'Connect a control', step3p: 'A control sends a <code>vzb-change</code> event when its value changes. Rewrite the JSON text inside a chart card from that value and the card draws again. <code>#spend</code> below is an element wrapped around the chart card code.', step3code: STEP3('from the picked values'), step3roomy: STEP3_ROOMY('from the picked values'),
     step4: 'Hand it to an AI', step4p: 'Paste a card’s <b>Copy prompt</b> (rules and code together) into a chat AI. Give llms.txt to an AI that can open addresses, and install the skill in a coding agent.', step4code: (base) => `blocks.vizney.com${base}/\n  llms.txt\n\nnpx skills add\n  yehwanhwang/vizney-blocks`,
     fields: 'Common fields and layout',
     fieldList: [
@@ -343,10 +352,11 @@ ${N.items.map(([t, href, here]) => `<li><a href="${href}"${here ? ' aria-current
 
 const footer = (m, L) => `<footer class="foot">
 <div class="wrap foot-in">
+<nav aria-label="${L.t.footNav}"><a ${ext(L.blog)}>${L.t.footBlog}</a><a ${ext(STYLES)}>Vizney Styles</a><a href="${m.llms}">llms.txt</a><a ${ext(REPO)}>GitHub</a>${SPONSOR ? `<a ${ext(SPONSOR)}>${L.t.sponsor}</a>` : ''}<a ${ext(`${L.blog}contact-us/`)}>${L.t.footContact}</a></nav>
 <span>Vizney Blocks ${VERSION} · © 2026 <a ${ext(L.blog)}>Vizney</a> · MIT License</span>
 <span>${L.t.footFont} · <a href="${m.file('OFL.txt')}">SIL Open Font License</a></span>
 ${CONTRIBUTORS.length ? `<span>${L.t.footThanks} · ${CONTRIBUTORS.map((id) => `<a ${ext(`https://github.com/${id}`)}>@${id}</a>`).join(' ')}</span>
-` : ''}<nav aria-label="${L.t.footNav}"><a ${ext(L.blog)}>${L.t.footBlog}</a><a ${ext(STYLES)}>Vizney Styles</a><a href="${m.llms}">llms.txt</a><a ${ext(REPO)}>GitHub</a>${SPONSOR ? `<a ${ext(SPONSOR)}>${L.t.sponsor}</a>` : ''}<a ${ext(`${L.blog}contact-us/`)}>${L.t.footContact}</a></nav>
+` : ''}
 </div>
 </footer>`;
 
@@ -454,7 +464,7 @@ const usage = (m, L) => `<section class="wrap sec" id="usage" aria-labelledby="u
   …
 &lt;/div&gt;</pre></li>
 <li class="step"><span class="num" aria-hidden="true">2</span><h3>${L.t.step2}</h3><p>${L.t.step2p}</p><pre class="snip">${L.t.step2code}</pre></li>
-<li class="step"><span class="num" aria-hidden="true">3</span><h3>${L.t.step3}</h3><p>${L.t.step3p}</p><pre class="snip">${L.t.step3code}</pre></li>
+<li class="step"><span class="num" aria-hidden="true">3</span><h3>${L.t.step3}</h3><p>${L.t.step3p}</p><pre class="snip is-roomy">${L.t.step3roomy}</pre><pre class="snip is-tight">${L.t.step3code}</pre></li>
 <li class="step"><span class="num" aria-hidden="true">4</span><h3>${L.t.step4}</h3><p>${L.t.step4p}</p><pre class="snip">${L.t.step4code(L.base)}</pre></li>
 </ol>
 <details class="fields">

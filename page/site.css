@@ -6,7 +6,6 @@
 :root {
   --page: #ffffff;
   --soft: #f4f5f7;
-  --tray: #eff0f3;
   --tile: #f6f7f9;
   --ink: #1b1b1b;
   --ink-2: #4a4a4a;
@@ -34,17 +33,17 @@ a:hover { color: var(--ink); text-decoration-color: var(--ink); }
 :focus-visible:not(.vzb-card, .vzb-card *) { outline: 3px solid var(--yellow); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
 code { font-family: var(--mono); font-size: 0.86em; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.skip { position: absolute; left: 16px; top: -60px; z-index: 100; padding: 10px 14px; border-radius: 10px; background: var(--ink); color: #ffffff; font-size: 14px; text-decoration: none; }
+.skip { position: absolute; left: 16px; top: -60px; z-index: 100; padding: 10px 14px; border-radius: 12px; background: var(--ink); color: #ffffff; font-size: 14px; text-decoration: none; }
 .skip:focus { top: 12px; color: #ffffff; }
 .wrap { box-sizing: border-box; max-width: 1280px; margin: 0 auto; padding-inline: max(40px, env(safe-area-inset-left, 0px)); }
 svg.ic { flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Buttons: outline by default, yellow when primary. */
-.btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 14px; border: 1px solid #e3e5ea; border-radius: 10px; background: #ffffff; color: var(--ink); font: 500 14px/1 var(--font); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 14px; border: 1px solid #e3e5ea; border-radius: 12px; background: #ffffff; color: var(--ink); font: 500 14px/1 var(--font); text-decoration: none; white-space: nowrap; cursor: pointer; }
 .btn:hover { color: var(--ink); border-color: #cfd2d8; }
 .btn.is-primary { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
 .btn.is-primary:hover { background: var(--yellow-2); border-color: var(--yellow-2); color: var(--ink); }
-.btn.is-lg { height: 48px; padding: 0 22px; border-radius: 12px; font-size: 15px; }
+.btn.is-lg { height: 48px; padding: 0 22px; font-size: 15px; }
 .btn.is-done { border-color: var(--ink); }
 .btn.is-primary.is-done { background: var(--yellow-2); border-color: var(--ink); }
 
@@ -86,7 +85,7 @@ svg.ic { flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke
 .vz-head .vz-drop :focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; box-shadow: none; }
 
 /* Card search: the header's magnifier (or ⌘K) opens it. */
-.qdlg { box-sizing: border-box; width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 20vh); margin: 10vh auto auto; padding: 8px; border: 0; border-radius: 16px; background: #ffffff; box-shadow: 0 40px 90px -30px rgba(17, 24, 39, 0.5); color: var(--ink); }
+.qdlg { box-sizing: border-box; width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 20vh); margin: 10vh auto auto; padding: 8px; border: 0; border-radius: 20px; background: #ffffff; box-shadow: 0 40px 90px -30px rgba(17, 24, 39, 0.5); color: var(--ink); }
 .qdlg[open] { display: flex; flex-direction: column; }
 .qdlg::backdrop { background: rgba(17, 24, 39, 0.4); }
 .search { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 10px 0 14px; color: var(--muted); }
@@ -96,7 +95,7 @@ svg.ic { flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke
 .search input::-webkit-search-cancel-button { display: none; }
 .search kbd { font: 12px/1.4 var(--mono); color: var(--muted); background: #ffffff; border: 1px solid #e3e5ea; border-radius: 6px; padding: 1px 6px; }
 .search-pop { flex: 1 1 auto; overflow: auto; margin: 0; padding: 6px 0 0; list-style: none; border-top: 1px solid var(--line-2); }
-.search-pop a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 12px; border-radius: 9px; text-decoration: none; color: var(--ink); }
+.search-pop a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 12px; border-radius: 12px; text-decoration: none; color: var(--ink); }
 .search-pop a b { font-weight: 500; font-size: 14px; }
 .search-pop a span { font-size: 12px; color: var(--muted); text-align: right; }
 .search-pop a small { grid-column: 1 / -1; font-size: 12.5px; line-height: 1.5; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -155,23 +154,23 @@ svg.ic { flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke
 .ask-q { font-size: 14px; line-height: 1.45; font-weight: 500; }
 .ask-n { font-size: 12px; line-height: 1.4; color: var(--muted); }
 .ask + .gal { padding-top: 32px; }
-.gt.is-asked { animation: gt-asked 2.4s ease-out; }
+.gt.is-asked .gt-box { animation: gt-asked 2.4s ease-out; }   /* 링은 틀에 두릅니다. 이름 줄까지 두르면 받침 없는 글자에 링이 붙습니다(v1.16) */
 @keyframes gt-asked {
   0% { box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px rgba(255, 204, 0, 0), 0 0 0 7px rgba(27, 27, 27, 0); }
   10%, 70% { box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px var(--yellow), 0 0 0 7px var(--ink); }
   100% { box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px rgba(255, 204, 0, 0), 0 0 0 7px rgba(27, 27, 27, 0); }
 }
 .gt[tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }   /* 질문에서 옮긴 포커스는 타일을 다음 Tab의 출발점으로 삼을 뿐이라 링은 위 애니메이션이 대신합니다 */
-.gal-grid { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.gal-grid { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 24px; }   /* 줄 사이(36px)를 이름 줄과 틀 사이(10px)보다 넉넉히 벌려, 이름이 위 카드의 것으로 읽히게 합니다(v1.16) */
 .gal-grid > .gt.is-wide { grid-column: span 2; }   /* 가로로 긴 차트는 2칸(3열에서 2칸, 2열에서 한 줄 전체) */
 .gal-grid > .gt.is-full { grid-column: 1 / -1; }   /* 여러 단계를 가로로 길게 읽는 차트는 한 줄 전체(3칸) */
-.gt { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-width: 0; border-radius: 20px; background: var(--tray); }
+.gt { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-width: 0; }
 /* 틀은 카드 하나: 틀(.gt-box) 안에 보이는 것이 복사되는 카드 그대로입니다. 틀의 바탕은 카드의 바탕과 같은 색이고(밝은 바탕 흰색, 어두운 바탕 Vizney 검정),
    갤러리에서만 카드의 테두리와 그림자를 지웁니다. 틀 안에 테두리 카드가 한 번 더 들어가면 틀이 두 겹이 되기 때문입니다. 복사하는 코드는 바꾸지 않습니다.
-   블록 이름과 바탕 전환 · 복사 단추는 틀 밖, 틀 아래로 이어진 받침(.gt의 바탕) 한 줄에 둡니다. 받침이 틀과 같은 폭 · 같은 모서리로 틀 밑에 물려 있어
-   이름과 단추가 그 카드의 것으로 보이고, 카드의 제목(틀 안)과 블록 이름(틀 밖)이 같은 면에 놓이지 않습니다.
-   받침은 늘 같은 회색입니다. 카드를 밝게 · 어둡게 바꿔도 받침과 그 위의 이름 · 단추는 그대로이고, 흰 카드와도 검정 카드와도 색으로 갈립니다.
-   바탕 전환은 카드를 다른 바탕에서 미리 보는 단추라, 갤러리의 것(이름 · 단추)까지 함께 바뀌면 안 되기 때문입니다. */
+   블록 이름과 바탕 전환 · 복사 단추는 틀 밖, 틀 바로 아래 페이지 바탕에 한 줄로 둡니다(v1.16). 받침 면은 두지 않습니다. 타일마다 회색 띠와 테두리 단추가
+   되풀이되면 카드보다 띠가 먼저 보이기 때문입니다. 이름 줄은 틀과 같은 폭이고 틀에 가깝게(10px) 붙어 그 카드의 것으로 보이며,
+   카드의 제목(틀 안)과 블록 이름(틀 밖)은 같은 면에 놓이지 않습니다.
+   이름 줄은 페이지의 것이라, 카드를 밝게 · 어둡게 바꿔도 이름과 단추는 그대로입니다. 밝은 카드는 틀의 테두리로 페이지와 갈립니다. */
 .gt .gt-pv > .vzb-card { border-color: transparent; box-shadow: none; }
 .gt-box { box-sizing: border-box; grid-column: 1 / -1; position: relative; display: grid; align-content: center; min-width: 0; min-height: 424px; border: 1px solid var(--line); border-radius: 20px; background: #ffffff; }   /* 틀의 높이는 모두 424px로 같습니다. 가장 긴 펼침인 Date Picker의 단추 + 달력(382px)이 위아래 여유를 두고 들어가는 높이입니다. 컨트롤은 틀 가운데에 둡니다 */
 /* 차트 카드는 틀을 다 채웁니다: 카드가 틀의 폭과 높이까지 늘어나고(카드는 놓인 자리를 채우게 되어 있습니다), 늘어난 높이는 그림이 씁니다. 틀과 카드 사이에 여백을 두지 않아
@@ -204,28 +203,28 @@ svg.ic { flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke
 .gt.is-bare [data-mount]:has(.vzb-sm.is-open) { padding-bottom: var(--gt-dp-pad, 0px); }
 .gt.is-bare .vzb-sm.is-up .vzb-sm-pop { top: calc(100% + 8px); bottom: auto; transform-origin: 50% 0; }
 .gt-pv { display: grid; }
-.gt-meta { display: flex; align-items: center; gap: 4px; min-width: 0; padding: 8px 6px 8px 20px; }   /* 받침 왼쪽에 블록 이름, 오른쪽에 바탕 전환 · 복사 단추 */
+.gt-meta { display: flex; align-items: center; gap: 4px; min-width: 0; padding: 10px 0 0 4px; }   /* 틀 아래 왼쪽에 블록 이름, 오른쪽에 바탕 전환 · 복사 단추 */
 .gt-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; color: var(--ink); text-decoration: none; }
 .gt-theme { flex: none; margin-left: auto; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
-.gt-theme:hover { color: var(--ink); background: #e6e8ec; }
+.gt-theme:hover { color: var(--ink); background: var(--soft); }
 .gt-theme .ic { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .gt .ic-sun, .gt.is-dark .ic-moon { display: none; }
 .gt.is-dark .ic-sun { display: block; }
 /* Dark tile (the default): the frame is Vizney black around a card drawn on Vizney black, as in the blog's dark post images. */
 .gt.is-dark .gt-box { background: #1b1b1b; border-color: #1b1b1b; }
 .gt.is-dark .gt-box :focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; box-shadow: none; }   /* 어두운 틀 안의 포커스는 노랑 링만 둡니다 */
-/* 복사 단추 둘: 프롬프트 · 코드. 한 칸 타일의 받침 한 줄에 이름과 함께 들어가도록 짧게 적고(복사 아이콘 + 무엇을), 화면 낭독기와 툴팁에는 '프롬프트 복사' · '코드 복사'로 알립니다 */
-.gt-acts { display: flex; gap: 6px; padding: 8px 10px 8px 0; }
-.gt-acts .btn { height: 32px; padding: 0 10px; gap: 5px; border-radius: 8px; font-size: 13px; }
+/* 복사 단추 둘: 프롬프트 · 코드. 테두리와 바탕 없이 글자만 두고, 올리면 옅은 바탕이 깔립니다. 한 칸 타일의 이름 줄에 이름과 함께 들어가도록 짧게 적고(복사 아이콘 + 무엇을), 화면 낭독기와 툴팁에는 '프롬프트 복사' · '코드 복사'로 알립니다 */
+.gt-acts { display: flex; gap: 2px; padding: 10px 0 0; }
+.gt-acts .btn { height: 32px; padding: 0 8px; gap: 5px; border-color: transparent; border-radius: 8px; background: none; color: var(--muted); font-size: 13px; }
+.gt-acts .btn:hover, .gt-acts .btn.is-done { border-color: transparent; background: var(--soft); color: var(--ink); }
 .gt-acts .btn span { white-space: nowrap; }
-/* 한 칸 타일이 좁아지는 폭(3열의 1081~1259px, 2열의 721~879px)에서는 받침을 촘촘히 둡니다: 단추는 아이콘 없이 글자만, 이름은 14px.
+/* 한 칸 타일이 좁아지는 폭(3열의 1081~1259px, 2열의 721~879px)에서는 이름 줄을 촘촘히 둡니다: 단추는 아이콘 없이 글자만, 이름은 14px.
    가장 긴 이름(Download Button)이 줄지 않고 한 줄에 들어가게 하기 위해서입니다. 좁은 전화 화면(379px 이하)에서도 단추는 글자만 둡니다(아래). */
 @media (min-width: 1081px) and (max-width: 1259px), (min-width: 721px) and (max-width: 879px) {
-  .gt:not(.is-wide) .gt-meta { gap: 2px; padding-left: 16px; }
+  .gt:not(.is-wide) .gt-meta { gap: 2px; }
   .gt:not(.is-wide) .gt-name { font-size: 14px; }
   .gt:not(.is-wide) .gt-theme { width: 28px; }
-  .gt:not(.is-wide) .gt-acts { gap: 4px; padding-right: 8px; }
-  .gt:not(.is-wide) .gt-acts .btn { padding: 0 9px; }
+  .gt:not(.is-wide) .gt-acts .btn { padding: 0 7px; }
   .gt:not(.is-wide) .gt-acts .btn .ic { display: none; }
 }
 .lost { min-height: 46vh; }
@@ -239,12 +238,21 @@ svg.ic { flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke
 .sec-hd p { margin: 10px 0 0; max-width: 640px; font-size: 16px; color: var(--muted); }
 
 /* Usage */
-.steps { margin: 28px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-.step { display: flex; flex-direction: column; gap: 10px; padding: 24px; border: 1px solid var(--line); border-radius: 20px; }
+.steps { margin: 28px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }   /* 두 칸씩 두 줄(v1.16). 네 칸을 한 줄에 두면 칸이 좁아 3번의 코드가 13줄로 길어지고, 높이를 맞춘 나머지 칸은 절반 넘게 빕니다 */
+.step { container-type: inline-size; display: flex; flex-direction: column; gap: 10px; padding: 24px; border: 1px solid var(--line); border-radius: 20px; }
 .num { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: var(--yellow); color: var(--ink); font-size: 14px; font-weight: 700; }
 .step h3 { margin: 4px 0 0; font-size: 17px; }
 .step p { margin: 0; font-size: 14px; color: var(--muted); }
 .snip { margin: 6px 0 0; padding: 14px; border-radius: 12px; background: var(--tile); font: 12.5px/1.6 var(--mono); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+/* 3번의 코드는 두 벌입니다: 칸이 넓으면 줄을 덜 꺾은 것(8줄, 가장 긴 줄 48자), 좁으면 28자에 맞춰 손으로 꺾은 것(13줄). 저절로 꺾이면 들여쓰기가 무너지기 때문입니다 */
+.snip.is-roomy { display: none; }
+@container (min-width: 392px) {
+  .snip.is-roomy { display: block; }
+  .snip.is-tight { display: none; }
+}
+@media (max-width: 980px) {   /* 두 칸으로는 3번의 넓은 코드가 들어가지 않는 폭부터는 한 칸씩 쌓습니다 */
+  .steps { grid-template-columns: minmax(0, 1fr); }
+}
 .fields { margin-top: 16px; border: 1px solid var(--line); border-radius: 20px; }
 .fields > summary { display: flex; align-items: center; gap: 8px; padding: 18px 24px; list-style: none; font-size: 15px; font-weight: 500; cursor: pointer; border-radius: 20px; }
 .fields > summary::-webkit-details-marker { display: none; }
@@ -264,12 +272,12 @@ svg.ic { flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke
 /* Footer */
 .foot { margin-top: 120px; border-top: 1px solid var(--line-2); }
 .foot-in { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; padding-block: 28px 40px; font-size: 13px; color: var(--muted); }
-.foot-in nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.foot-in nav { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 6px 18px; }   /* 링크 한 줄을 위에, 저작권 · 글꼴 · 기여를 그 아래에, 모두 왼쪽에 맞춥니다(v1.16) */
 .foot-in a { color: var(--ink-2); text-decoration-color: currentColor; text-decoration-thickness: auto; text-underline-offset: auto; }
 
 /* Code dialog: line numbers, the data JSON tinted and colored, the rest quiet. */
 .acts { display: flex; gap: 6px; }
-.dlg { box-sizing: border-box; width: min(960px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 0; border-radius: 18px; box-shadow: 0 40px 90px -30px rgba(17, 24, 39, 0.5); color: var(--ink); }
+.dlg { box-sizing: border-box; width: min(960px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 0; border-radius: 20px; box-shadow: 0 40px 90px -30px rgba(17, 24, 39, 0.5); color: var(--ink); }
 .dlg[open] { display: flex; flex-direction: column; }
 .dlg::backdrop { background: rgba(17, 24, 39, 0.4); }
 .dlg-hd { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 20px; padding: 20px 20px 16px 24px; border-bottom: 1px solid var(--line-2); }
@@ -308,26 +316,23 @@ svg.ic { flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke
   .ask-list { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -16px; padding: 2px 16px 6px; scroll-padding-inline: 16px; }
   .ask-list::-webkit-scrollbar { display: none; }
   .ask-list li { flex: 0 0 236px; scroll-snap-align: start; }
-  .gal-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .gal-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .gal-grid > .gt.is-wide { grid-column: auto; }
   .gt.is-short .gt-box { min-height: 240px; }   /* 한 열에서는 맞출 옆 타일이 없어, 아래로 펼치지 않는 컨트롤은 틀을 줄입니다(v1.13). Range Slider의 분포 창과 레일도 들어가는 높이입니다 */
-  .gt, .gt-box { border-radius: 18px; }
-  .gt-meta { gap: 2px; padding: 6px 4px 6px 16px; }
+  .gt-meta { gap: 2px; padding: 8px 0 0 2px; }
   .gt-name { font-size: 14px; }
   .gt-theme { width: 28px; }
-  .gt-acts { padding: 6px 8px 6px 0; }
+  .gt-acts { padding: 8px 0 0; }
   .hero { padding-top: 44px; }
   .hero .lede { font-size: 16px; }
   .sec { padding-top: 80px; }
   .sec h2 { font-size: 26px; }
-  .foot-in nav { margin-left: 0; }
   .fields > summary { padding: 16px 18px; }
   .fields-in { padding: 4px 18px 18px; }
   .fields dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .fields dd { margin-bottom: 10px; }
 }
 @media (max-width: 379px) {   /* 좁은 전화 화면에서도 블록 이름이 줄지 않게 복사 단추는 아이콘 없이 글자만 둡니다 */
-  .gt-acts { gap: 4px; }
-  .gt-acts .btn { padding: 0 9px; }
+  .gt-acts .btn { padding: 0 7px; }
   .gt-acts .btn .ic { display: none; }
 }

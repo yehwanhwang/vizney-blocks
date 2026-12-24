@@ -1,4 +1,4 @@
-<!-- Vizney Blocks 스킬의 한국어판. 스킬 입구는 같은 폴더의 SKILL.md(영어)이고, 한국어로 일할 때 이 파일을 따른다. Vizney Blocks(blocks.vizney.com)의 HTML 카드로 움직임으로 읽는 차트와 대시보드 컨트롤을 화면에 넣는다. 차트(Bar Overflow · Bar Unstack · Waffle Flip · Bump Race · Waterfall Pull · Funnel Stretch · Butterfly Fold · Donut Tick · Line Cross · Heatmap Slice · Heatmap Ripple · Sankey Trace · Area Brush · Treemap Drill · Scatter Spotlight · Gauge Sweep · Box Plot Peek)를 그리거나 컨트롤(Date Picker · Period Stepper · Range Slider · Filter Chips · Select Menu · Segment Toggle · Download Button)을 둘 때, 사용자가 Vizney Blocks를 언급할 때 쓴다. 카드 코드는 그대로 두고 JSON 데이터만 바꾸며, 컨트롤과 차트는 짧은 페이지 스크립트로 잇는다. -->
+<!-- Vizney Blocks 스킬의 한국어판. 스킬 입구는 같은 폴더의 SKILL.md(영어)이고, 한국어로 일할 때 이 파일을 따른다. Vizney Blocks(blocks.vizney.com)의 HTML 카드로 움직임으로 읽는 차트와 대시보드 컨트롤을 화면에 넣는다. 차트(Bar Overflow · Bar Unstack · Waffle Flip · Bump Race · Waterfall Pull · Funnel Stretch · Butterfly Fold · Donut Tick · Line Cross · Heatmap Slice · Heatmap Ripple · Sankey Trace · Area Brush · Treemap Drill · Scatter Spotlight · Gauge Sweep · Box Plot Peek)를 그리거나 컨트롤(Date Picker · Period Stepper · Range Slider · Filter Chips · Select Menu · Segment Toggle · Toggle Switch · Download Button)을 둘 때, 사용자가 Vizney Blocks를 언급할 때 쓴다. 카드 코드는 그대로 두고 JSON 데이터만 바꾸며, 컨트롤과 차트는 짧은 페이지 스크립트로 잇는다. -->
 
 # Vizney Blocks 카드로 화면 만들기
 
@@ -8,7 +8,7 @@ Vizney Blocks는 움직임으로 읽는 차트와 대시보드 컨트롤을 담�
 
 ## 카드
 
-지금 있는 카드는 차트 17종과 컨트롤 7종이 전부다. 요청에 맞는 카드가 없으면 카드를 억지로 맞추지 않는다. 그 부분은 직접 만들고, 카드로 만들지 않았다고 사용자에게 알린다.
+지금 있는 카드는 차트 17종과 컨트롤 8종이 전부다. 요청에 맞는 카드가 없으면 카드를 억지로 맞추지 않는다. 그 부분은 직접 만들고, 카드로 만들지 않았다고 사용자에게 알린다.
 
 ### 차트
 
@@ -38,6 +38,7 @@ Vizney Blocks는 움직임으로 읽는 차트와 대시보드 컨트롤을 담�
 - Filter Chips (`filter-chips`) — 정해 둔 항목 가운데 여러 개를 칩으로 고르는 컨트롤입니다. 채널이나 지역처럼 몇 개 안 되는 이름으로 화면을 거를 때 씁니다. 맨 앞의 전체 칩이 지금 몇 개를 골랐는지 보여 줍니다.
 - Select Menu (`select-menu`) — 항목이 많아 칩으로 다 늘어놓기 어려울 때, 목록을 펼쳐 검색하고 고르는 컨트롤입니다. 국가 · 지역 · 매장 · 상품처럼 이름이 수십 개인 필터에 씁니다. 가만히 있을 때는 고른 것을 적은 단추 하나이고, 누르면 그 아래에 검색칸과 목록이 떠오릅니다. 항목이 8개 안팎이면 한눈에 보이는 Filter Chips가 낫습니다.
 - Segment Toggle (`segment-toggle`) — 둘에서 다섯 가운데 하나만 고르는 컨트롤입니다. 일 · 주 · 월 같은 단위나 매출 · 주문 수 · 고객 수 같은 지표처럼, 화면이 보여 줄 것을 하나로 바꿀 때 씁니다. 고를 수 있는 것이 모두 늘 보이고, 늘 하나가 골라져 있습니다.
+- Toggle Switch (`toggle-switch`) — 한 가지를 켜고 끄는 컨트롤입니다(전년 비교 보기, 취소 주문 제외, 누적으로 보기). 차트에 무엇을 더하거나 빼서 볼지 정하는 자리에 씁니다. 둘 이상 가운데 하나를 고르려면 Segment Toggle을 씁니다.
 - Download Button (`download-button`) — 화면에 있는 차트 카드의 데이터를 파일로 내려받는 단추입니다. 처음에는 아이콘만 있고, 마우스를 올리면 CSV · JSON · PNG 가운데 받을 형식이 나옵니다. 컨트롤로 거른 지금 데이터를 그대로 받을 때 씁니다.
 
 카드마다의 규칙과 필드는 https://blocks.vizney.com/ko/llms.txt 의 그 카드 줄에 있다. 카드를 쓰기 전에 그 줄을 읽는다.
@@ -81,7 +82,7 @@ Vizney Blocks는 움직임으로 읽는 차트와 대시보드 컨트롤을 담�
 ## 규칙
 
 - 내려받은 카드 코드를 그대로 붙여 넣고 JSON 값만 바꾼다. 스타일과 스크립트는 고치지 않는다. 같은 카드를 여러 장 쓸 때는 카드 코드를 통째로 다시 붙여 넣고 각 JSON만 바꾼다.
-- 카드는 놓인 자리를 채운다. 폭은 자리의 폭이고, 차트 카드의 높이는 1 · 1.5 · 2단위(1단위 168px, --vzb-unit) 가운데 하나가 바닥이다(Area Brush 1.5단위, 나머지 차트 카드는 2단위다). 자리가 그보다 높으면(높이가 정해진 요소 안에 카드만 두었거나, 격자 줄이 옆 카드에 맞춰 늘어났을 때) 카드가 그 높이까지 늘어나고, 늘어난 만큼 그림이 커진다. 감싼 요소에 min-height만 있으면 단위 높이 그대로다. 컨트롤(Date Picker · Period Stepper · Range Slider · Filter Chips · Select Menu · Segment Toggle · Download Button)은 카드 머리와 틀 없이 조작부만 그리고, 높이는 조작부 자체의 높이다. 바탕을 비워 두므로 Vizney 색으로 쓸 때는 theme을 놓을 자리의 바탕에 맞춘다(어두운 바탕이면 "dark"). 색 바탕 위라면 "내 화면에 맞추기"를 따른다.
+- 카드는 놓인 자리를 채운다. 폭은 자리의 폭이고, 차트 카드의 높이는 1 · 1.5 · 2단위(1단위 168px, --vzb-unit) 가운데 하나가 바닥이다(Area Brush 1.5단위, 나머지 차트 카드는 2단위다). 자리가 그보다 높으면(높이가 정해진 요소 안에 카드만 두었거나, 격자 줄이 옆 카드에 맞춰 늘어났을 때) 카드가 그 높이까지 늘어나고, 늘어난 만큼 그림이 커진다. 감싼 요소에 min-height만 있으면 단위 높이 그대로다. 컨트롤(Date Picker · Period Stepper · Range Slider · Filter Chips · Select Menu · Segment Toggle · Toggle Switch · Download Button)은 카드 머리와 틀 없이 조작부만 그리고, 높이는 조작부 자체의 높이다. 바탕을 비워 두므로 Vizney 색으로 쓸 때는 theme을 놓을 자리의 바탕에 맞춘다(어두운 바탕이면 "dark"). 색 바탕 위라면 "내 화면에 맞추기"를 따른다.
 - 여러 장은 감싸는 요소에 격자를 준다: display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap:16px. 차트 카드는 340px보다 좁히지 않는다. 가로로 길게 읽는 차트(13개월 막대, 가로 20칸 와플, 순위 선)는 두 칸이나 전체 폭을 주면 더 잘 읽힌다. 컨트롤은 차트 위 필터 줄이나 머리글에 그대로 놓는다.
 - 화면의 서식은 카드를 고치지 않고 :root의 --vzb-* 변수로 맞춘다: 바탕 --vzb-card, 글자 --vzb-ink, 강조 --vzb-primary, 서체 --vzb-font와 --vzb-title-*, 모서리 --vzb-radius · --vzb-radius-control · --vzb-radius-mark(순서는 "내 화면에 맞추기"). 변수 목록과 칠하는 곳은 https://blocks.vizney.com/ko/tokens.css 에 있다(카드 코드의 :where(:root) 블록과 같은 내용). JSON의 theme은 Vizney의 바탕을 고른다. 비우면 흰 바탕에 파랑이 첫째 데이터 색이고, "dark"면 Vizney 검정 바탕에 노랑이다. 내 화면 색에 맞출 때는 밝든 어둡든 비운다.
 - 움직임에는 역할이 있고, 역할마다 값이 하나씩 같은 변수 목록에 있다. 손이 닿는 것: --vzb-follow(끄는 동안 손에 붙음, 넘침 없음), --vzb-settle(놓이거나 열리거나 넓어질 때 살짝 넘쳤다 자리를 잡음), --vzb-pop(놓인 단추 · 고른 항목 · 떠오르는 말풍선이 뚜렷이 튐), --vzb-fade와 --vzb-press(시간). 값을 나타내는 것: --vzb-move. 넘치지 않는다. 높이나 자리가 곧 값이라, 튀면 잠깐 틀린 값을 보이기 때문이다. 리듬: --vzb-lead(카드가 시작하기 전의 뜸), --vzb-seq(항목이 차례로 움직일 때 나눠 쓰는 전체 시간), --vzb-rest(되풀이 전의 쉼). 스프링은 '세기 잦아듦' 두 숫자로 적고, CSS 전환에는 미리 계산된 시간과 곡선을 쓴다(예: transition: transform var(--vzb-pop-t) var(--vzb-pop-e)). 카드 둘레에 직접 만드는 요소(KPI 타일, 표, 탭)도 같은 변수로 움직이고, '값은 튀지 않는다'는 규칙을 지킨다.

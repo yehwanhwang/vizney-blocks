@@ -226,6 +226,15 @@
     "Tab stops on the picked item; the left and right arrow keys pick the next one, and Home and End the first and last. Put the name screen readers read in `label`."
    ]
   },
+  "toggle-switch": {
+   "when": "A control that turns one thing on or off (Compare to last year, Exclude canceled orders, Show cumulative). Use it where the screen decides what to add to or take away from a chart. To pick one of two or more, use Segment Toggle.",
+   "rules": [
+    "Write what it turns on and off in `label`. The name is drawn left of the switch, and screen readers read it too. `value` is the starting state (`true` or `false`); empty is off.",
+    "Each change sends a `vzb-change` event: `detail.name` is `name`, `detail.value` is `true` or `false`. The current value is also in the card's `data-vzb-value`. When the knob is dragged, the value is sent once, on release.",
+    "Turning it on slides the knob to the right, fills the track in the text color as far as the knob has gone, and draws a check inside the knob when it arrives. Turning it off erases the check first and the knob goes back. A color change alone leaves it unclear which side is on, so the direction the knob went and the check say it was turned on. The track and the knob are drawn in the text and card colors so they do not compete with the data colors of the charts.",
+    "The name and the switch are one row (40px high), and clicking anywhere on it toggles. On the keyboard, Space or Enter toggles, the right arrow turns it on and the left arrow turns it off."
+   ]
+  },
   "heatmap-slice": {
    "when": "A card that shows where values pile up across two dimensions, such as weekday by hour, as the shade of each cell, and stands the row and column of the picked cell up as bars so their sizes can be compared. Use it when the reader scans the pattern and then needs to compare within a line, such as how many times Friday evening is of Friday lunch. When every cell's exact value must be read at once, a table is better.",
    "rules": [

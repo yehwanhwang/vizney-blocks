@@ -16,7 +16,7 @@ import { guard } from './guard.mjs';
 const root = new URL('.', import.meta.url).pathname;
 const r = (p) => readFileSync(join(root, p), 'utf8');
 const FONT_DIR = process.env.SPOQA_DIR;
-const VERSION = 'v1.19';
+const VERSION = 'v1.20';
 const SITE = 'https://blocks.vizney.com';
 const REPO = 'https://github.com/yehwanhwang/vizney-blocks';
 const GUIDE = { ko: 'https://kr.vizney.com/chart-guide/', en: 'https://www.vizney.com/chart-guide/' };
@@ -320,10 +320,11 @@ const IC = {
 // The header is the Vizney blog header (kr.vizney.com · www.vizney.com, Ghost Casper with the Stacked navigation), the
 // common header of every Vizney site, with the values measured on the blog. 768px and up: two rows
 // (80px with the globe and search on the left and the logo in the middle, a 1px rule, 56px with the menu); 767px and down:
-// one 64px row (logo, globe, search, burger) and a full-screen menu. Only Vizney links in it, in the same tab.
+// one 64px row (logo, globe, search, burger) and a full-screen menu. Only the blog's main menu in it, in the same tab
+// (Blocks itself left that menu in v1.20, so no item is marked as the current site).
 const VIZNEY_NAV = {
-  ko: { home: 'https://kr.vizney.com/', items: [['Trends', 'https://kr.vizney.com/trends/'], ['Chart Guide', 'https://kr.vizney.com/chart-guide/'], ['Blocks', 'https://blocks.vizney.com/ko/', true], ['Gallery', 'https://kr.vizney.com/gallery/'], ['Tips & Tricks', 'https://kr.vizney.com/tips/'], ['Knowledge Base', 'https://kr.vizney.com/kb/'], ['Contact', 'https://kr.vizney.com/contact-us/']], other: 'Switch to English', otherLang: 'en' },
-  en: { home: 'https://www.vizney.com/', items: [['Trends', 'https://www.vizney.com/trends/'], ['Chart Guide', 'https://www.vizney.com/chart-guide/'], ['Blocks', 'https://blocks.vizney.com/', true], ['Gallery', 'https://www.vizney.com/gallery/'], ['Tips & Tricks', 'https://www.vizney.com/tips/'], ['Knowledge Base', 'https://www.vizney.com/kb/'], ['Contact', 'https://www.vizney.com/contact-us/']], other: '한글로 보기', otherLang: 'ko' },
+  ko: { home: 'https://kr.vizney.com/', items: [['Trends', 'https://kr.vizney.com/trends/'], ['Chart Guide', 'https://kr.vizney.com/chart-guide/'], ['Tips & Tricks', 'https://kr.vizney.com/tips/'], ['Knowledge Base', 'https://kr.vizney.com/kb/'], ['Gallery', 'https://kr.vizney.com/gallery/'], ['Contact', 'https://kr.vizney.com/contact-us/']], other: 'Switch to English', otherLang: 'en' },
+  en: { home: 'https://www.vizney.com/', items: [['Trends', 'https://www.vizney.com/trends/'], ['Chart Guide', 'https://www.vizney.com/chart-guide/'], ['Tips & Tricks', 'https://www.vizney.com/tips/'], ['Knowledge Base', 'https://www.vizney.com/kb/'], ['Gallery', 'https://www.vizney.com/gallery/'], ['Contact', 'https://www.vizney.com/contact-us/']], other: '한글로 보기', otherLang: 'ko' },
 };
 // The blog's icons: the globe of its language switch, the search of Ghost (20px, stroke 2) and Ghost's "more" dots.
 const GLOBE = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>';
@@ -338,7 +339,7 @@ const header = (m, L, alt) => {
 <a class="vz-logo" href="${N.home}"><img src="${m.logo}" alt="Vizney" width="106" height="40"></a>
 <button class="vz-burger" type="button" aria-label="${L.t.menu}" aria-expanded="false" aria-controls="vz-menu"></button>
 <nav class="vz-menu" id="vz-menu" aria-label="Vizney"><ul class="vz-nav">
-${N.items.map(([t, href, here]) => `<li><a href="${href}"${here ? ' aria-current="true"' : ''}>${h(t)}</a></li>`).join('\n')}
+${N.items.map(([t, href]) => `<li><a href="${href}">${h(t)}</a></li>`).join('\n')}
 <li class="vz-more" hidden><button type="button" aria-label="${L.t.more}" aria-expanded="false" aria-controls="vz-drop">${DOTS}</button><ul class="vz-drop" id="vz-drop"></ul></li>
 </ul></nav>
 </div>

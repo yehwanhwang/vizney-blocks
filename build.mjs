@@ -16,13 +16,12 @@ import { guard } from './guard.mjs';
 const root = new URL('.', import.meta.url).pathname;
 const r = (p) => readFileSync(join(root, p), 'utf8');
 const FONT_DIR = process.env.SPOQA_DIR;
-const VERSION = 'v1.18';
+const VERSION = 'v1.19';
 const SITE = 'https://blocks.vizney.com';
 const REPO = 'https://github.com/yehwanhwang/vizney-blocks';
 const GUIDE = { ko: 'https://kr.vizney.com/chart-guide/', en: 'https://www.vizney.com/chart-guide/' };
 // The Vizney blog, the home of every Vizney line (Korean readers go to kr.vizney.com), and the sister line.
 const BLOG = { ko: 'https://kr.vizney.com/', en: 'https://www.vizney.com/' };
-const STYLES = 'https://styles.vizney.com/';
 const NOTICE = '© 2026 Vizney · MIT License';
 // People outside Vizney who contributed cards or fixes (GitHub ids). They are thanked in one line of the site footer and in the README;
 // the cards themselves carry no byline, because every card is reworked to the house rules after it is merged.
@@ -319,12 +318,12 @@ const IC = {
 };
 
 // The header is the Vizney blog header (kr.vizney.com · www.vizney.com, Ghost Casper with the Stacked navigation), the
-// common header of every Vizney site: Blocks and Styles use the same values, measured on the blog. 768px and up: two rows
+// common header of every Vizney site, with the values measured on the blog. 768px and up: two rows
 // (80px with the globe and search on the left and the logo in the middle, a 1px rule, 56px with the menu); 767px and down:
 // one 64px row (logo, globe, search, burger) and a full-screen menu. Only Vizney links in it, in the same tab.
 const VIZNEY_NAV = {
-  ko: { home: 'https://kr.vizney.com/', items: [['Trends', 'https://kr.vizney.com/trends/'], ['Chart Guide', 'https://kr.vizney.com/chart-guide/'], ['Blocks', 'https://blocks.vizney.com/ko/', true], ['Styles', 'https://styles.vizney.com/?lang=ko'], ['Tips & Tricks', 'https://kr.vizney.com/tips/'], ['Knowledge Base', 'https://kr.vizney.com/kb/'], ['Contact', 'https://kr.vizney.com/contact-us/']], other: 'Switch to English', otherLang: 'en' },
-  en: { home: 'https://www.vizney.com/', items: [['Trends', 'https://www.vizney.com/trends/'], ['Chart Guide', 'https://www.vizney.com/chart-guide/'], ['Blocks', 'https://blocks.vizney.com/', true], ['Styles', 'https://styles.vizney.com/'], ['Tips & Tricks', 'https://www.vizney.com/tips/'], ['Knowledge Base', 'https://www.vizney.com/kb/'], ['Contact', 'https://www.vizney.com/contact-us/']], other: '한글로 보기', otherLang: 'ko' },
+  ko: { home: 'https://kr.vizney.com/', items: [['Trends', 'https://kr.vizney.com/trends/'], ['Chart Guide', 'https://kr.vizney.com/chart-guide/'], ['Blocks', 'https://blocks.vizney.com/ko/', true], ['Gallery', 'https://kr.vizney.com/gallery/'], ['Tips & Tricks', 'https://kr.vizney.com/tips/'], ['Knowledge Base', 'https://kr.vizney.com/kb/'], ['Contact', 'https://kr.vizney.com/contact-us/']], other: 'Switch to English', otherLang: 'en' },
+  en: { home: 'https://www.vizney.com/', items: [['Trends', 'https://www.vizney.com/trends/'], ['Chart Guide', 'https://www.vizney.com/chart-guide/'], ['Blocks', 'https://blocks.vizney.com/', true], ['Gallery', 'https://www.vizney.com/gallery/'], ['Tips & Tricks', 'https://www.vizney.com/tips/'], ['Knowledge Base', 'https://www.vizney.com/kb/'], ['Contact', 'https://www.vizney.com/contact-us/']], other: '한글로 보기', otherLang: 'ko' },
 };
 // The blog's icons: the globe of its language switch, the search of Ghost (20px, stroke 2) and Ghost's "more" dots.
 const GLOBE = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>';
@@ -352,7 +351,7 @@ ${N.items.map(([t, href, here]) => `<li><a href="${href}"${here ? ' aria-current
 
 const footer = (m, L) => `<footer class="foot">
 <div class="wrap foot-in">
-<nav aria-label="${L.t.footNav}"><a ${ext(L.blog)}>${L.t.footBlog}</a><a ${ext(STYLES)}>Vizney Styles</a><a href="${m.llms}">llms.txt</a><a ${ext(REPO)}>GitHub</a>${SPONSOR ? `<a ${ext(SPONSOR)}>${L.t.sponsor}</a>` : ''}<a ${ext(`${L.blog}contact-us/`)}>${L.t.footContact}</a></nav>
+<nav aria-label="${L.t.footNav}"><a ${ext(L.blog)}>${L.t.footBlog}</a><a href="${m.llms}">llms.txt</a><a ${ext(REPO)}>GitHub</a>${SPONSOR ? `<a ${ext(SPONSOR)}>${L.t.sponsor}</a>` : ''}<a ${ext(`${L.blog}contact-us/`)}>${L.t.footContact}</a></nav>
 <span>Vizney Blocks ${VERSION} · © 2026 <a ${ext(L.blog)}>Vizney</a> · MIT License</span>
 <span>${L.t.footFont} · <a href="${m.file('OFL.txt')}">SIL Open Font License</a></span>
 ${CONTRIBUTORS.length ? `<span>${L.t.footThanks} · ${CONTRIBUTORS.map((id) => `<a ${ext(`https://github.com/${id}`)}>@${id}</a>`).join(' ')}</span>
@@ -414,7 +413,7 @@ const ORDER = (() => {
   });
   return rows.flat();
 })();
-// The title area: the title and the description at the left, two buttons at the right (laid out as on Vizney Styles).
+// The title area: the title and the description at the left, two buttons at the right.
 // v1.14: Copy AI link is the yellow one and copies the address of llms.txt (without scripts it is a plain link to that file);
 // How to use goes down to the usage section. Sponsor moved to the footer: the first yellow button on the page should be the thing
 // a visitor came to do. SPONSOR may be left empty: then the footer has no Sponsor link.
